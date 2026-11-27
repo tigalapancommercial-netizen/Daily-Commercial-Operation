@@ -1037,6 +1037,14 @@ aside button span{white-space:normal;line-height:1.22;overflow-wrap:break-word;f
   #vApp #visitTbl .dco-visit-table td.dco-visit-area-cell .sc{font-size:12px}
 }
 </style>
+<style id="dco-v34-week-css">
+#fWeekBox input,#histWeekBox input,#prHistWeekBox input,#prHistMonthBox input{width:100%;min-width:0}
+.dco-week-caption{display:flex;align-items:center;align-self:end;min-height:37px;padding:7px 10px;border:1px solid #dbe4f1;border-radius:10px;background:#f5f7ff;color:#3d4d76;font-weight:650;font-size:11px;line-height:1.4}
+#filterCard .dco-week-caption{grid-column:span 2}
+#historyStrip #histRangeLabel{grid-column:span 2}
+#prHistoryFilters #prHistRangeLabel{grid-column:span 2}
+@media(max-width:650px){#filterCard .dco-week-caption,#historyStrip #histRangeLabel,#prHistoryFilters #prHistRangeLabel{grid-column:1/-1}}
+</style>
 </head>
 <body>
 <div id="load"></div><div id="toast"></div><div id="lb" class="lb" onclick="this.classList.remove('on')"><img id="lbimg"></div>
@@ -1087,8 +1095,10 @@ aside button span{white-space:normal;line-height:1.22;overflow-wrap:break-word;f
   <main>
     <div class="card" id="filterCard" style="padding:10px 14px"><div class="row">
       <div class="mgr" style="flex:1 1 170px"><label>Toko</label><select id="fToko" onchange="refresh()"><option value="SEMUA">Semua toko</option></select></div>
-      <div style="flex:1 1 150px"><label>Periode</label><select id="fPeriode" onchange="setPeriode(this.value);refresh()"><option value="bulan">Bulan ini</option><option value="hari">Hari ini</option><option value="7">7 hari terakhir</option><option value="30">30 hari terakhir</option><option value="bulanLalu">Bulan lalu</option><option value="tahun">Tahun ini</option><option value="semua">Semua waktu</option><option value="custom">Rentang tanggal…</option></select></div>
-      <div><label>Dari</label><input type="date" id="fFrom" onchange="$('fPeriode').value='custom'"></div><div><label>Sampai</label><input type="date" id="fTo" onchange="$('fPeriode').value='custom'"></div>
+      <div style="flex:1 1 150px"><label>Periode</label><select id="fPeriode" onchange="dcoMainPeriodChange(this.value)"><option value="bulan">Bulan ini</option><option value="minggu">Minggu (Senin–Minggu)</option><option value="hari">Hari ini</option><option value="7">7 hari terakhir</option><option value="30">30 hari terakhir</option><option value="bulanLalu">Bulan lalu</option><option value="tahun">Tahun ini</option><option value="semua">Semua waktu</option><option value="custom">Rentang tanggal…</option></select></div>
+      <div id="fWeekBox" class="hid"><label>Pilih minggu</label><input type="week" id="fWeek" onchange="dcoMainWeekChange()"></div>
+      <div><label>Dari</label><input type="date" id="fFrom" onchange="dcoMainDateChange()"></div><div><label>Sampai</label><input type="date" id="fTo" onchange="dcoMainDateChange()"></div>
+      <div id="fWeekRange" class="dco-week-caption hid" aria-live="polite"></div>
       <div class="onlyMs"><label>Status</label><select id="fStatus"><option value="SEMUA">Semua status</option></select></div>
       <div class="onlyMs"><label>Validasi</label><select id="fVal"><option value="">Semua</option><option value="Y">Sudah</option><option value="N">Belum</option></select></div>
       <div class="onlyMs"><label>Khusus</label><select id="fKhusus"><option value="">—</option><option value="open">Masih open</option><option value="terlambat">Terlambat</option><option value="hariIni">Jatuh tempo hari ini</option><option value="belumValid">Selesai belum validasi</option><option value="kritis">Kritis/Tinggi open</option></select></div>
@@ -1096,13 +1106,14 @@ aside button span{white-space:normal;line-height:1.22;overflow-wrap:break-word;f
       <div style="flex:0"><button class="btn p" onclick="refresh()">Terapkan</button></div><div style="flex:0"><button class="btn" onclick="resetFilter()">Reset</button></div></div></div>
     <div id="historyStrip" class="card hist-strip hid">
       <div class="hist-head"><div><b>Riwayat &amp; Tracking</b><small>Pilih periode untuk semua data yang ditampilkan.</small></div><button type="button" class="btn s" onclick="histReset()">Reset</button></div>
-      <div class="hist-grid"><label>Filter<select id="histMode" onchange="histModeChange()"><option value="hari">Tanggal</option><option value="bulan" selected>Bulan</option><option value="tahun">Tahun</option><option value="semua">Semua waktu</option><option value="rentang">Rentang tanggal</option></select></label>
+      <div class="hist-grid"><label>Filter<select id="histMode" onchange="histModeChange()"><option value="hari">Tanggal</option><option value="bulan" selected>Bulan</option><option value="minggu">Minggu</option><option value="tahun">Tahun</option><option value="semua">Semua waktu</option><option value="rentang">Rentang tanggal</option></select></label>
        <label id="histDayBox" class="hid">Tanggal<input type="date" id="histDay" onchange="histApply()"></label>
        <label id="histMonthBox">Bulan<input type="month" id="histMonth" onchange="histApply()"></label>
+       <label id="histWeekBox" class="hid">Minggu<input type="week" id="histWeek" onchange="histApply()"></label>
        <label id="histYearBox" class="hid">Tahun<select id="histYear" onchange="histApply()"></select></label>
        <label id="histFromBox" class="hid">Dari<input type="date" id="histFrom" onchange="histApply()"></label>
        <label id="histToBox" class="hid">Sampai<input type="date" id="histTo" onchange="histApply()"></label>
-       <button type="button" class="btn p" onclick="histApply()">Terapkan</button>
+       <button type="button" class="btn p" onclick="histApply()">Terapkan</button><span id="histRangeLabel" class="dco-week-caption" aria-live="polite"></span>
       </div>
     </div>
     <section id="pDash"><div class="skel"></div><div class="skel"></div></section>
@@ -1130,11 +1141,16 @@ aside button span{white-space:normal;line-height:1.22;overflow-wrap:break-word;f
         <div class="pr-toolbar">
           <div><label>Jenis laporan</label><select id="prHistType" onchange="loadPeriodHistory()"><option value="">Semua laporan</option><option value="WEEKLY_SALES">Weekly Sales</option><option value="WEEKLY_GENSET">Weekly Genset</option><option value="MONTHLY_SALES">Monthly Sales</option><option value="MONTHLY_APAR">Monthly APAR</option></select></div>
           <div class="mgr"><label>Toko</label><select id="prHistStore" onchange="loadPeriodHistory()"><option value="SEMUA">Semua toko</option></select></div>
-          <div><label>Dari periode</label><input type="date" id="prHistFrom" onchange="loadPeriodHistory()"></div>
-          <div><label>Sampai periode</label><input type="date" id="prHistTo" onchange="loadPeriodHistory()"></div>
+          <div><label>Periode pencarian</label><select id="prHistMode" onchange="dcoPeriodHistModeChange()"><option value="semua">Semua waktu</option><option value="minggu">Minggu</option><option value="bulan">Bulan</option><option value="rentang">Rentang tanggal</option></select></div>
+          <div id="prHistWeekBox" class="hid"><label>Pilih minggu</label><input type="week" id="prHistWeek" onchange="dcoPeriodHistModeChange()"></div>
+          <div id="prHistMonthBox" class="hid"><label>Pilih bulan</label><input type="month" id="prHistMonth" onchange="dcoPeriodHistModeChange()"></div>
+          <div><label>Dari periode</label><input type="date" id="prHistFrom" onchange="dcoPeriodHistDateChange()"></div>
+          <div><label>Sampai periode</label><input type="date" id="prHistTo" onchange="dcoPeriodHistDateChange()"></div>
+          <div id="prHistRangeLabel" class="dco-week-caption" aria-live="polite"></div>
           <div><label>Status validasi</label><select id="prHistStatus" onchange="prRenderHistory()"><option value="">Semua status</option><option value="Pending">Menunggu</option><option value="Rejected">Perlu revisi</option><option value="Approved">Tervalidasi</option></select></div>
           <div><label>Cari laporan</label><input id="prHistSearch" placeholder="Toko, pengisi, periode..." oninput="prRenderHistory()"></div>
         </div>
+        <p class="mu" style="margin:7px 0 0;font-size:11px">Filter tanggal berdasarkan <b>awal periode laporan</b>. Untuk Monthly Report, gunakan filter Bulan agar seluruh laporan bulanan mudah ditemukan.</p>
         <div class="row" style="margin-top:8px"><button class="btn s" onclick="prHistoryReset()">↻ Semua periode</button><button class="btn s p" onclick="loadPeriodHistory()">Cari Riwayat</button></div>
       </div>
       <div id="prHistory" class="hid"></div>
@@ -1246,6 +1262,43 @@ function call(a,p,silent){
 function fmtTgl(s){if(!s)return '';var p=String(s).split(' ')[0].split('-');return p.length===3?(+p[2])+' '+BULAN[+p[1]-1].slice(0,3)+' '+p[0]:s;}
 function fmtD(s){var d=new Date(s+'T00:00:00');return HARI[d.getDay()]+'<br>'+(+s.slice(8))+'/'+(+s.slice(5,7));}
 function addDays(s,n){var d=new Date(s+'T00:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+
+/* v34 - ISO 8601 week; Mon-Sun inclusive, correct at year rollover. */
+function dcoWeekRange(week){
+ var match=/^(\d{4})-W(\d{2})$/.exec(String(week||''));if(!match)return null;
+ var year=+match[1],number=+match[2];if(number<1||number>53)return null;
+ var jan4=new Date(Date.UTC(year,0,4)),dow=(jan4.getUTCDay()+6)%7;
+ var monday=new Date(Date.UTC(year,0,4-dow+(number-1)*7));
+ var nextJan4=new Date(Date.UTC(year+1,0,4)),nextMon=new Date(Date.UTC(year+1,0,4-(nextJan4.getUTCDay()+6)%7));
+ if(monday>=nextMon)return null;
+ return {from:monday.toISOString().slice(0,10),to:new Date(monday.getTime()+6*86400000).toISOString().slice(0,10)};
+}
+function dcoDateToWeek(date){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(String(date||'')))return '';
+ var d=new Date(date+'T00:00:00Z');if(isNaN(d.getTime()))return '';
+ d.setUTCDate(d.getUTCDate()+4-(d.getUTCDay()||7));var isoYear=d.getUTCFullYear();
+ var yearStart=new Date(Date.UTC(isoYear,0,1));var week=Math.ceil((((d-yearStart)/86400000)+1)/7);
+ return isoYear+'-W'+String(week).padStart(2,'0');
+}
+function dcoWeekLabel(week,range){return 'Minggu '+week.split('-W').pop()+' ('+fmtTgl(range.from)+' – '+fmtTgl(range.to)+')';}
+function dcoDateRangeValid(from,to){
+ var ok=function(value){if(!value)return true;if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;var d=new Date(value+'T00:00:00Z');return !isNaN(d.getTime())&&d.toISOString().slice(0,10)===value;};
+ return ok(from)&&ok(to)&&(!from||!to||from<=to);
+}
+function dcoMainWeekDisplay(){
+ var isWeek=$('fPeriode')&&$('fPeriode').value==='minggu';
+ if($('fWeekBox'))$('fWeekBox').classList.toggle('hid',!isWeek);
+ var w=$('fWeek')&&$('fWeek').value,r=dcoWeekRange(w);
+ if($('fWeekRange')){$('fWeekRange').classList.toggle('hid',!isWeek);$('fWeekRange').textContent=isWeek&&r?dcoWeekLabel(w,r):'';}
+}
+function dcoMainPeriodChange(v){setPeriode(v);dcoMainWeekDisplay();if(v==='custom')return;refresh();}
+function dcoMainWeekChange(){var week=$('fWeek').value,r=dcoWeekRange(week);if(!r)return toast('Pilih nomor minggu yang valid',true);$('fPeriode').value='minggu';$('fFrom').value=r.from;$('fTo').value=r.to;dcoMainWeekDisplay();refresh();}
+function dcoMainDateChange(){var from=$('fFrom').value,to=$('fTo').value;
+ $('fPeriode').value='custom';dcoMainWeekDisplay();
+ if(!dcoDateRangeValid(from,to))return toast('Rentang tanggal tidak valid: tanggal awal harus sebelum tanggal akhir',true);
+ refresh();
+}
+
 function isLate(r){return r.dueDate&&r.status!=='Selesai'&&r.status!=='Dibatalkan'&&r.dueDate<S.meta.today;}
 function isMgr(){return S.me&&(S.me.role==='MASTER'||S.me.role==='SPV');}function isMaster(){return S.me&&S.me.role==='MASTER';}
 function fotoUrl(id,w){return window.__dcoFotoUrl?window.__dcoFotoUrl(id,w):'https://drive.google.com/thumbnail?id='+id+'&sz=w'+(w||800);}
@@ -1307,26 +1360,29 @@ function fillFilters(){var m=S.meta,opt=function(el,arr,first){el.innerHTML=(fir
   if($('isToko'))opt($('isToko'),m.toko,'<option value="SEMUA">Semua toko</option>');if($('jdStore'))opt($('jdStore'),m.toko,'<option value="SEMUA">Semua toko</option>');if(isMgr())$('jdPic').value='SEMUA';
   opt($('fStatus'),m.cfg.status,'<option value="SEMUA">Semua status</option>');opt($('bulkStatus'),m.cfg.status,'<option value="">Set status…</option>');setPeriode('bulan');$('ckTgl').value=m.today;$('dsTgl').value=m.today;}
 function setPeriode(v){var t=S.meta.today,y=+t.slice(0,4),mo=+t.slice(5,7),f='',to='';
-  if(v==='bulan'){f=t.slice(0,8)+'01';to=t.slice(0,8)+('0'+new Date(y,mo,0).getDate()).slice(-2);}else if(v==='hari'){f=to=t;}else if(v==='7'){f=addDays(t,-6);to=t;}else if(v==='30'){f=addDays(t,-29);to=t;}
+  if(v==='bulan'){f=t.slice(0,8)+'01';to=t.slice(0,8)+('0'+new Date(y,mo,0).getDate()).slice(-2);}else if(v==='hari'){f=to=t;}else if(v==='7'){f=addDays(t,-6);to=t;}else if(v==='30'){f=addDays(t,-29);to=t;}else if(/^\d+$/.test(String(v))&&+v>=1&&+v<=31){f=addDays(t,-(+v-1));to=t;}
   else if(v==='bulanLalu'){var d=new Date(y,mo-2,1),mm=('0'+(d.getMonth()+1)).slice(-2);f=d.getFullYear()+'-'+mm+'-01';to=d.getFullYear()+'-'+mm+'-'+('0'+new Date(d.getFullYear(),d.getMonth()+1,0).getDate()).slice(-2);}
+  else if(v==='minggu'){var wk=$('fWeek').value||dcoDateToWeek(t),range=dcoWeekRange(wk);if(!range){wk=dcoDateToWeek(t);range=dcoWeekRange(wk);}if(!range)return;$('fWeek').value=wk;f=range.from;to=range.to;}
   else if(v==='tahun'){f=y+'-01-01';to=y+'-12-31';}
-  else if(v==='custom')return;$('fPeriode').value=v;$('fFrom').value=f;$('fTo').value=to;}
+  else if(v==='custom'){dcoMainWeekDisplay();return;}$('fPeriode').value=['7','30','bulan','hari','bulanLalu','minggu','tahun','semua'].indexOf(String(v))>=0?v:'custom';$('fFrom').value=f;$('fTo').value=to;dcoMainWeekDisplay();}
 function resetFilter(){$('fQ').value='';$('fToko').value='SEMUA';$('fStatus').value='SEMUA';$('fVal').value='';$('fKhusus').value='';setPeriode('bulan');refresh();}
 function filter(){return {from:$('fFrom').value,to:$('fTo').value,toko:$('fToko').value,status:$('fStatus').value,validasi:$('fVal').value,khusus:$('fKhusus').value,q:$('fQ').value.trim()};}
+function dcoTrackingArgs(){var f=filter(),to=f.to||S.meta.today;return {from:f.from||addDays(to,1-S.trkDays),to:to,toko:f.toko};}
 function goWith(tab,f){f=f||{};
   if(tab==='ceklis'||tab==='dso'){var tg=tab==='ceklis'?'ckTgl':'dsTgl',tk=tab==='ceklis'?'ckToko':'dsToko';if(f.tanggal)$(tg).value=f.tanggal;if(f.toko&&f.toko!=='SEMUA'&&isMgr())$(tk).value=f.toko;if(tab==='dso'){S.dsMode=f.riwayat?'riwayat':'isi';if(f.form)S.dsForm=f.form;S.dsJaw={};}else S.ckMode='isi';}
   else if(tab==='jadwal'){if(f.tanggal)S.jdStart=weekStart(f.tanggal);}
-  else{if(f.toko!=null&&isMgr())$('fToko').value=f.toko;if(f.from||f.to){$('fFrom').value=f.from||'';$('fTo').value=f.to||'';$('fPeriode').value='custom';}if(f.periode)setPeriode(f.periode);$('fStatus').value=f.status||'SEMUA';$('fVal').value=f.validasi||'';$('fKhusus').value=f.khusus||'';$('fQ').value=f.q||'';}
+  else{if(f.toko!=null&&isMgr())$('fToko').value=f.toko;if(f.from||f.to){$('fFrom').value=f.from||'';$('fTo').value=f.to||'';$('fPeriode').value='custom';dcoMainWeekDisplay();}if(f.periode)setPeriode(f.periode);$('fStatus').value=f.status||'SEMUA';$('fVal').value=f.validasi||'';$('fKhusus').value=f.khusus||'';$('fQ').value=f.q||'';}
   if(f.tambah)S.afterLoad=function(){openForm();};$('notifBox').classList.remove('on');go(tab);}
 function go(t){if(S.me&&!isMgr()&&STORE_TABS.indexOf(t)<0)t='ceklis';S.tab=t;S.sel={};$('pageTitle').textContent=TITLE[t];document.querySelectorAll('[data-t]').forEach(function(b){b.classList.toggle('on',b.dataset.t===t);});
   var show=function(id,on){$(id).classList.toggle('hid',!on);};show('pDash',t==='dash');show('pPeriod',t==='period');show('pCeklis',t==='ceklis');show('pDso',t==='dso');show('pList',t==='MASALAH');show('pVisit',t==='visit');show('pIssues',t==='issues');show('pJadwal',t==='jadwal');show('pRutin',t==='rutin');show('pCampaign',t==='campaign');show('pSet',t==='set');
   show('filterCard',t==='dash'||t==='MASALAH'||t==='visit');document.querySelectorAll('.onlyMs').forEach(function(e){e.classList.toggle('hid',t!=='MASALAH');});window.scrollTo(0,0);return refresh();}
 function refresh(manual){
+ if(S.meta&&['dash','MASALAH','visit'].indexOf(S.tab)>=0&&!dcoDateRangeValid($('fFrom').value,$('fTo').value)){toast('Periksa rentang tanggal: tanggal awal lebih besar dari tanggal akhir',true);return Promise.resolve(false);}
  var t=S.tab, seq=S.refreshSeq=(S.refreshSeq||0)+1,ic=$('refIc');ic.classList.add('spin');
  var active=function(){return seq===S.refreshSeq&&S.tab===t;},p;
  if(t==='dash')p=Promise.all([
     call('list',{type:'MASALAH',filter:filter()}),
-    call('tracking',{to:S.meta.today,from:addDays(S.meta.today,-(S.trkDays-1)),toko:$('fToko').value}),
+    call('tracking',dcoTrackingArgs()),
     call('notif')
  ]).then(function(r){if(!active())return;S.notif=r[2];S.tr=r[1];renderNotif();renderDash(r[0],r[1]);});
  else if(t==='MASALAH')p=call('list',{type:t,filter:filter()}).then(function(rows){if(!active())return;S.masalahAllRows=rows;S.rows=rows;if(t==='MASALAH')S.masalahAllRows=rows;renderList(t);});
@@ -1358,13 +1414,13 @@ function toggleNotif(){var b=$('notifBox');b.classList.toggle('on');if(b.classLi
 document.addEventListener('click',function(e){if(!e.target.closest('.notif')&&!e.target.closest('#btnNotif'))$('notifBox').classList.remove('on');});
 
 // ===== DASHBOARD =====
-function setTrk(n){S.trkDays=n;refresh();}function setTrkMode(m){S.trkMode=m;renderDash(S._ms,S.tr);}
+function setTrk(n){S.trkDays=n;if(n===7)setPeriode('7');else if(n===30)setPeriode('30');else{$('fFrom').value=addDays(S.meta.today,1-n);$('fTo').value=S.meta.today;$('fPeriode').value='custom';dcoMainWeekDisplay();}refresh();}function setTrkMode(m){S.trkMode=m;renderDash(S._ms,S.tr);}
 function renderDash(ms,tr){S._ms=ms;var td=S.meta.today,cnt=function(a,f){return a.filter(f).length;},f=filter(),base={toko:f.toko,from:f.from,to:f.to},forms=tr.forms,nT=tr.toko.length;
   var lapT=0,ckD=0,ckT=0,dsoS=0,dsoP=0;tr.toko.forEach(function(t){var c=tr.grid[t][td];if(!c)return;if(c.msLapor)lapT++;ckD+=c.ckDone;ckT+=c.ckTot;forms.forEach(function(fm){var v=c.dso[fm.id];if(v){dsoS++;if(v[0]==='S')dsoP++;}});});
   var vals=Object.keys(tr.score).map(function(t){return tr.score[t].total;}).filter(function(v){return v!=null;}),avg=vals.length?Math.round(vals.reduce(function(a,b){return a+b;},0)/vals.length):null;
   var k=function(label,val,cls,ico,tab,ff,small){return '<div class="'+cls+'" onclick=\'goWith("'+tab+'",'+JSON.stringify(ff||{})+')\'><em>'+ico+'</em><span>'+label+'</span><b>'+val+'</b>'+(small?'<small>'+small+'</small>':'')+'</div>';};
   var msOpen=cnt(ms,function(r){return r.status!=='Selesai'&&r.status!=='Dibatalkan';}),msLate=cnt(ms,isLate);
-  var h='<div class="kpi">'+k('Skor rata-rata toko',avg==null?'–':avg+'%',avg>=85?'g2':avg>=70?'g4':'g5','🏆','dash',{},S.trkDays+' hari · '+nT+' toko')
+  var h='<div class="kpi">'+k('Skor rata-rata toko',avg==null?'–':avg+'%',avg>=85?'g2':avg>=70?'g4':'g5','🏆','dash',{},(tr.from&&tr.to?fmtTgl(tr.from)+' – '+fmtTgl(tr.to):S.trkDays+' hari')+' · '+nT+' toko')
     +k('Lapor briefing hari ini',lapT+'/'+nT,lapT>=nT?'g2':'g5','📣','MASALAH',{periode:'hari',toko:'SEMUA'},(nT-lapT)+' toko belum')
     +k('Checklist hari ini',ckT?Math.round(ckD*100/ckT)+'%':'–',ckT&&ckD>=ckT?'g2':'g4','✅','ceklis',{tanggal:td},ckD+'/'+ckT+' item selesai')
     +k('DSO terkirim hari ini',dsoS+'/'+(nT*forms.length),dsoS>=nT*forms.length?'g2':'g3','📷','dso',{tanggal:td},forms.length+' form × '+nT+' toko')
@@ -1387,7 +1443,7 @@ function renderScorecard(tr){var w=tr.bobot,ord=tr.toko.slice().sort(function(a,
     +'<td class="'+(isMgr()?'clk':'')+'" '+(isMgr()?'onclick=\'goWith("visit",{toko:"'+esc(t)+'",periode:"semua"})\'':'')+'>'+sc(s.visit)+(s.visitRating?'<div class="mu">'+esc(s.visitRating)+' · '+fmtTgl(s.visitTgl)+'</div>':'<div class="mu">belum ada</div>')+'</td><td class="clk" onclick=\'goWith("MASALAH",{toko:"'+esc(t)+'",periode:"semua",khusus:"open"})\'><b>'+s.msOpen+'</b> / <span class="'+(s.msOverdue?'late':'')+'">'+s.msOverdue+'</span></td></tr>';});
   return h+'</table></div></div>';}
 function renderTracking(tr){var td=S.meta.today,forms=tr.forms,m=S.trkMode,past=function(d){return d<=td;},nd=tr.dates.filter(past).length||1;
-  var h='<div class="card"><div class="row" style="align-items:center;margin-bottom:4px"><div style="flex:1"><h3 style="margin:0">📅 Tracking Harian per Toko</h3><span class="mu">Pilih indikator agar mudah dibaca · klik sel untuk membuka detailnya</span></div><div style="flex:0"><div class="seg">'+[['ringkas','Ringkas'],['lapor','📣 Lapor'],['ceklis','✅ Checklist'],['dso','📷 DSO']].map(function(x){return '<button class="'+(m===x[0]?'on':'')+'" onclick="setTrkMode(\''+x[0]+'\')">'+x[1]+'</button>';}).join('')+'</div></div><div style="flex:0"><div class="seg">'+[7,14,30].map(function(x){return '<button class="'+(S.trkDays===x?'on':'')+'" onclick="setTrk('+x+')">'+x+' hr</button>';}).join('')+'</div></div></div>';
+  var h='<div class="card"><div class="row" style="align-items:center;margin-bottom:4px"><div style="flex:1"><h3 style="margin:0">📅 Tracking Harian per Toko</h3><span class="mu">Pilih indikator agar mudah dibaca · klik sel untuk membuka detailnya</span></div><div style="flex:0"><div class="seg">'+[['ringkas','Ringkas'],['lapor','📣 Lapor'],['ceklis','✅ Checklist'],['dso','📷 DSO']].map(function(x){return '<button class="'+(m===x[0]?'on':'')+'" onclick="setTrkMode(\''+x[0]+'\')">'+x[1]+'</button>';}).join('')+'</div></div><div style="flex:0"><div class="seg">'+[7,14,30].map(function(x){return '<button class="'+(tr.dates.length===x?'on':'')+'" onclick="setTrk('+x+')">'+x+' hr</button>';}).join('')+'</div></div></div>';
   if(m==='dso'||m==='ringkas')h+='<div class="legend"><span>DSO:</span>'+forms.map(function(f){return '<span><span class="chips"><i class="A">'+f.nama[0]+'</i></span>'+esc(f.nama)+'</span>';}).join('')+'<span class="chips"><i class="A">✓</i>approved</span><span class="chips"><i class="S">✓</i>terkirim</span><span class="chips"><i class="R">✕</i>ditolak</span><span class="chips"><i>·</i>belum</span><span class="chips"><i class="S l">!</i>terlambat</span></div>';
   if(m==='lapor'||m==='ringkas')h+='<div class="legend"><span>Lapor briefing:</span><span>'+pill('✔ Lapor','g')+'</span><span>'+pill('NIHIL','n')+'</span><span>'+pill('✖ Belum','r')+'</span>'+(m==='ringkas'?'<span>Checklist: '+pill('2/3','y')+' selesai/total</span>':'')+'</div>';
   h+='<div class="tbl" style="max-height:62vh"><table class="trk"><tr><th>Toko</th>'+tr.dates.map(function(d){return '<th class="'+(d===td?'ok':'')+'">'+fmtD(d)+'</th>';}).join('')+'<th>Total</th></tr>';
@@ -1790,7 +1846,7 @@ renderDash=function(ms,tr){if(!tr)return;S._ms=ms;S.tr=tr;var date=S.dashDate||S
 var refreshBeforeV6=refresh;
 refresh=function(manual){if(S.tab!=='dash')return refreshBeforeV6(manual);
  var icon=$('refIc');icon.classList.add('spin');var date=S.dashDate||S.meta.today;
- return Promise.all([call('list',{type:'MASALAH',filter:filter()},true),call('tracking',{to:S.meta.today,from:addDays(S.meta.today,-(S.trkDays-1)),toko:$('fToko').value},true),call('notif',{},true),call('storeSummary',{tanggal:date},true)])
+ return Promise.all([call('list',{type:'MASALAH',filter:filter()},true),call('tracking',dcoTrackingArgs(),true),call('notif',{},true),call('storeSummary',{tanggal:date},true)])
  .then(function(r){S.notif=r[2];S.tr=r[1];S.storeSummary=r[3];renderNotif();renderDash(r[0],r[1]);if(manual)toast('Dashboard diperbarui','ok');})
  .catch(function(e){toast('Gagal memuat dashboard: '+e.message,true);}).then(function(){icon.classList.remove('spin');});};
 // All-store Assignment Checklist monitoring, with one-click jump to each store.
@@ -3229,7 +3285,7 @@ let cp={id:'',items:[],detail:null,kind:'overview',rows:[],total:0,hasMore:false
 let hist={mode:'bulan',from:'',to:'',initialized:false};
 function histInit(){if(hist.initialized||!S.meta)return;
  const d=S.meta.today||new Date().toISOString().slice(0,10);hist.initialized=true;
- by('histDay').value=d;by('histMonth').value=d.slice(0,7);
+ by('histDay').value=d;by('histMonth').value=d.slice(0,7);by('histWeek').value=dcoDateToWeek(d);
  const yr=+d.slice(0,4);by('histYear').innerHTML=Array.from({length:16},(_,i)=>yr+2-i).map(y=>'<option value="'+y+'">'+y+'</option>').join('');by('histYear').value=String(yr);
  by('histFrom').value=d.slice(0,8)+'01';by('histTo').value=d;histCompute(false);
 }
@@ -3237,33 +3293,38 @@ function histCompute(validate=true){if(!S.meta)return {from:'',to:''};const m=by
  const d=by('histDay').value,mm=by('histMonth').value,y=by('histYear').value;
  if(m==='hari'){hist.from=d;hist.to=d;}
  else if(m==='bulan'){const yyyy=Number(mm.slice(0,4)),mon=Number(mm.slice(5,7));hist.from=mm+'-01';hist.to=mm+'-'+String(new Date(yyyy,mon,0).getDate()).padStart(2,'0');}
+ else if(m==='minggu'){const w=dcoWeekRange(by('histWeek').value);if(!w)throw Error('Pilih minggu yang valid');hist.from=w.from;hist.to=w.to;}
  else if(m==='tahun'){hist.from=y+'-01-01';hist.to=y+'-12-31';}
  else if(m==='semua'){hist.from='';hist.to='';}
  else {hist.from=by('histFrom').value;hist.to=by('histTo').value;}
  if(validate&&(hist.from&&!dateOk(hist.from)||hist.to&&!dateOk(hist.to)||hist.from&&hist.to&&hist.from>hist.to))throw Error('Rentang riwayat tidak valid');
  return {from:hist.from,to:hist.to};
 }
-function histRange(){histInit();try{return histCompute();}catch(e){return {from:'',to:''};}}
+function histRange(){histInit();try{return histCompute();}catch(e){toast(e.message,true);return {from:'9999-12-31',to:'9999-12-31'};}}
 function histModeChange(){histInit();const m=by('histMode').value;
- [['histDayBox','hari'],['histMonthBox','bulan'],['histYearBox','tahun'],['histFromBox','rentang'],['histToBox','rentang']].forEach(([id,key])=>by(id).classList.toggle('hid',key!==m));
+ [['histDayBox','hari'],['histMonthBox','bulan'],['histWeekBox','minggu'],['histYearBox','tahun'],['histFromBox','rentang'],['histToBox','rentang']].forEach(([id,key])=>by(id).classList.toggle('hid',key!==m));
  if(m==='rentang'&&!by('histFrom').value){by('histFrom').value=S.meta.today.slice(0,8)+'01';by('histTo').value=S.meta.today;}
+ if(m==='minggu'&&!by('histWeek').value)by('histWeek').value=dcoDateToWeek(S.meta.today);
  histApply();}
 function histVisible(){if(!S.meta||!by('historyStrip'))return;const tab=S.tab;
- const show=tab==='MASALAH'||tab==='visit'||tab==='issues'||tab==='period'||tab==='campaign'||tab==='jadwal'||tab==='rutin'||(tab==='ceklis'&&S.ckMode==='riwayat')||(tab==='dso'&&S.dsMode==='riwayat');
+ // Main filter covers MASALAH/VISIT; period reports have dedicated filters; Jadwal history keeps its independent range.
+ const show=tab==='issues'||tab==='campaign'||tab==='jadwal'||tab==='rutin'||(tab==='ceklis'&&S.ckMode==='riwayat')||(tab==='dso'&&S.dsMode==='riwayat');
  by('historyStrip').classList.toggle('hid',!show);if(show)histInit();}
 function histApply(){if(!S.meta)return;let range;try{range=histCompute();}catch(e){toast(e.message,true);return;}
  if(by('fFrom'))by('fFrom').value=range.from;if(by('fTo'))by('fTo').value=range.to;
- if(by('fPeriode'))by('fPeriode').value='custom';
+ if(by('fPeriode'))by('fPeriode').value='custom';dcoMainWeekDisplay();
+ if(by('histRangeLabel'))by('histRangeLabel').textContent=range.from&&range.to?'Rentang: '+fmtTgl(range.from)+' – '+fmtTgl(range.to):'Semua waktu';
+ if(S.tab==='period'&&S.dcoPeriodMode==='history'){by('prHistFrom').value=range.from;by('prHistTo').value=range.to;by('prHistMode').value='rentang';dcoPeriodHistDisplay();return loadPeriodHistory();}
  if(S.tab==='rutin'){if(S.rutin)renderRutin();loadRoutineHistory();}
  else if(S.tab==='campaign')cpReload();
  else if(S.tab==='issues')loadIssues();
- else if(S.tab==='jadwal')loadJadwal();
+ else if(S.tab==='jadwal'){if(range.from){S.jdStart=weekStart(range.from);if(S.jdView==='month')return jdView('week');}loadJadwal();}
  else if(S.tab==='dso'&&S.dsMode==='riwayat')loadDso();
  else if(S.tab==='ceklis'&&S.ckMode==='riwayat')loadCeklis();
  else refresh();
 }
 function histReset(){if(!S.meta)return;by('histMode').value='bulan';by('histMonth').value=S.meta.today.slice(0,7);histModeChange();}
-Object.assign(window,{histApply,histModeChange,histReset,histRange});
+Object.assign(window,{histApply,histModeChange,histReset,histRange,dcoHistoryVisibility:histVisible});
 const oldGo=go;go=function(tab){const out=oldGo(tab);histVisible();return out;};
 const oldCK=ckMode;ckMode=function(m){const x=oldCK(m);histVisible();return x;};
 const oldDS=dsMode;dsMode=function(m){const x=oldDS(m);histVisible();return x;};
@@ -4195,6 +4256,56 @@ Object.assign(window,{loadCampaignUI,cpList,cpReload,cpChoose,cpTab,cpEditCampai
  };
  // Sync initial state; a missing panel should never throw.
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){dcoUpdateVisitSelection();dcoIssueCount();dcoSyncPeriodAll();});
+})();
+</script>
+
+<script id="dco-v34-week-filter">
+(function(){
+ 'use strict';
+ // Weekly/Monthly history uses period_start on the server. Keep date bounds visible for audit.
+ window.dcoPeriodHistDisplay=function(){
+  var mode=$('prHistMode')&&$('prHistMode').value||'semua';
+  [['prHistWeekBox','minggu'],['prHistMonthBox','bulan']].forEach(function(x){var e=$(x[0]);if(e)e.classList.toggle('hid',x[1]!==mode);});
+  var from=$('prHistFrom').value,to=$('prHistTo').value;
+  var label=$('prHistRangeLabel');if(label)label.textContent=from||to?'Awal periode laporan: '+(from?fmtTgl(from):'awal')+' – '+(to?fmtTgl(to):'akhir'):'Semua periode';
+ };
+ window.dcoPeriodHistModeChange=function(){
+  if(!S.meta)return;
+  var mode=$('prHistMode').value,from='',to='';
+  if(mode==='minggu'){
+   var w=$('prHistWeek').value||dcoDateToWeek(S.meta.today),range=dcoWeekRange(w);
+   if(!range)return toast('Nomor minggu tidak valid',true);
+   $('prHistWeek').value=w;from=range.from;to=range.to;
+  }else if(mode==='bulan'){
+   var month=$('prHistMonth').value||S.meta.today.slice(0,7);$('prHistMonth').value=month;
+   var yr=+month.slice(0,4),mo=+month.slice(5,7);from=month+'-01';to=month+'-'+String(new Date(Date.UTC(yr,mo,0)).getUTCDate()).padStart(2,'0');
+  }else if(mode==='rentang'){from=$('prHistFrom').value;to=$('prHistTo').value;}
+  $('prHistFrom').value=from;$('prHistTo').value=to;
+  dcoPeriodHistDisplay();if(!dcoDateRangeValid(from,to))return toast('Rentang tanggal laporan tidak valid',true);
+  if(typeof loadPeriodHistory==='function')return loadPeriodHistory();
+ };
+ window.dcoPeriodHistDateChange=function(){
+  $('prHistMode').value='rentang';dcoPeriodHistDisplay();
+  if(!dcoDateRangeValid($('prHistFrom').value,$('prHistTo').value))return toast('Rentang tanggal laporan tidak valid',true);
+  if(typeof loadPeriodHistory==='function')return loadPeriodHistory();
+ };
+ var previousReset=window.prHistoryReset;
+ window.prHistoryReset=function(){
+  if($('prHistMode'))$('prHistMode').value='semua';if($('prHistFrom'))$('prHistFrom').value='';if($('prHistTo'))$('prHistTo').value='';
+  dcoPeriodHistDisplay();return previousReset&&previousReset.apply(this,arguments);
+ };
+ // Final guard applies to the latest Dashboard/Visit refresh overrides, not only the original refresh().
+ var previousRefresh=refresh;
+ refresh=function(manual){
+  if(S.meta&&['dash','MASALAH','visit'].indexOf(S.tab)>=0&&!dcoDateRangeValid($('fFrom').value,$('fTo').value)){
+   toast('Rentang tanggal tidak valid. Perbaiki tanggal awal dan akhir sebelum memuat data.',true);
+   return Promise.resolve(false);
+  }
+  return previousRefresh.apply(this,arguments);
+ };
+ var previousView=window.dcoPeriodView;
+ window.dcoPeriodView=function(mode){var result=previousView&&previousView.apply(this,arguments);if(typeof window.dcoHistoryVisibility==='function')window.dcoHistoryVisibility();if(mode==='history')dcoPeriodHistDisplay();return result;};
+ document.addEventListener('DOMContentLoaded',function(){if($('prHistMode'))dcoPeriodHistDisplay();});
 })();
 </script>
 </body>
