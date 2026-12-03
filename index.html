@@ -1044,6 +1044,9 @@ aside button span{white-space:normal;line-height:1.22;overflow-wrap:break-word;f
 #historyStrip #histRangeLabel{grid-column:span 2}
 #prHistoryFilters #prHistRangeLabel{grid-column:span 2}
 @media(max-width:650px){#filterCard .dco-week-caption,#historyStrip #histRangeLabel,#prHistoryFilters #prHistRangeLabel{grid-column:1/-1}}
+.dco-dashboard-scope{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:7px 16px;background:#eff6ff;border:1px solid #dbeafe;border-radius:12px;padding:11px 15px;margin:2px 0 14px;color:#234066;font-size:12px}
+.dco-dashboard-scope span{font-size:11px;color:#526b90;line-height:1.45}
+@media(max-width:650px){.dco-dashboard-scope{padding:10px;align-items:flex-start}.dco-dashboard-scope>*{width:100%}}
 </style>
 </head>
 <body>
@@ -1099,10 +1102,10 @@ aside button span{white-space:normal;line-height:1.22;overflow-wrap:break-word;f
       <div id="fWeekBox" class="hid"><label>Pilih minggu</label><input type="week" id="fWeek" onchange="dcoMainWeekChange()"></div>
       <div><label>Dari</label><input type="date" id="fFrom" onchange="dcoMainDateChange()"></div><div><label>Sampai</label><input type="date" id="fTo" onchange="dcoMainDateChange()"></div>
       <div id="fWeekRange" class="dco-week-caption hid" aria-live="polite"></div>
-      <div class="onlyMs"><label>Status</label><select id="fStatus"><option value="SEMUA">Semua status</option></select></div>
-      <div class="onlyMs"><label>Validasi</label><select id="fVal"><option value="">Semua</option><option value="Y">Sudah</option><option value="N">Belum</option></select></div>
-      <div class="onlyMs"><label>Khusus</label><select id="fKhusus"><option value="">—</option><option value="open">Masih open</option><option value="terlambat">Terlambat</option><option value="hariIni">Jatuh tempo hari ini</option><option value="belumValid">Selesai belum validasi</option><option value="kritis">Kritis/Tinggi open</option></select></div>
-      <div class="onlyMs" style="flex:2 1 140px"><label>Cari</label><input id="fQ" placeholder="kata kunci…" onkeydown="if(event.key==='Enter')refresh()"></div>
+      <div class="onlyMs"><label>Status</label><select id="fStatus" onchange="refresh()"><option value="SEMUA">Semua status</option></select></div>
+      <div class="onlyMs onlyVisit"><label>Validasi</label><select id="fVal" onchange="refresh()"><option value="">Semua</option><option value="Y">Sudah</option><option value="N">Belum</option></select></div>
+      <div class="onlyMs"><label>Khusus</label><select id="fKhusus" onchange="refresh()"><option value="">—</option><option value="open">Masih open</option><option value="terlambat">Terlambat</option><option value="hariIni">Jatuh tempo hari ini</option><option value="belumValid">Selesai belum validasi</option><option value="kritis">Kritis/Tinggi open</option></select></div>
+      <div class="onlyMs onlyVisit" style="flex:2 1 140px"><label>Cari</label><input id="fQ" placeholder="kata kunci…" oninput="dcoFilterSearchDebounced()" onkeydown="if(event.key==='Enter')refresh()"></div>
       <div style="flex:0"><button class="btn p" onclick="refresh()">Terapkan</button></div><div style="flex:0"><button class="btn" onclick="resetFilter()">Reset</button></div></div></div>
     <div id="historyStrip" class="card hist-strip hid">
       <div class="hist-head"><div><b>Riwayat &amp; Tracking</b><small>Pilih periode untuk semua data yang ditampilkan.</small></div><button type="button" class="btn s" onclick="histReset()">Reset</button></div>
@@ -1147,8 +1150,8 @@ aside button span{white-space:normal;line-height:1.22;overflow-wrap:break-word;f
           <div><label>Dari periode</label><input type="date" id="prHistFrom" onchange="dcoPeriodHistDateChange()"></div>
           <div><label>Sampai periode</label><input type="date" id="prHistTo" onchange="dcoPeriodHistDateChange()"></div>
           <div id="prHistRangeLabel" class="dco-week-caption" aria-live="polite"></div>
-          <div><label>Status validasi</label><select id="prHistStatus" onchange="prRenderHistory()"><option value="">Semua status</option><option value="Pending">Menunggu</option><option value="Rejected">Perlu revisi</option><option value="Approved">Tervalidasi</option></select></div>
-          <div><label>Cari laporan</label><input id="prHistSearch" placeholder="Toko, pengisi, periode..." oninput="prRenderHistory()"></div>
+          <div><label>Status validasi</label><select id="prHistStatus" onchange="loadPeriodHistory()"><option value="">Semua status</option><option value="Pending">Menunggu</option><option value="Rejected">Perlu revisi</option><option value="Approved">Tervalidasi</option></select></div>
+          <div><label>Cari laporan</label><input id="prHistSearch" placeholder="Toko, pengisi, periode..." oninput="dcoPeriodHistorySearch()"></div>
         </div>
         <p class="mu" style="margin:7px 0 0;font-size:11px">Filter tanggal berdasarkan <b>awal periode laporan</b>. Untuk Monthly Report, gunakan filter Bulan agar seluruh laporan bulanan mudah ditemukan.</p>
         <div class="row" style="margin-top:8px"><button class="btn s" onclick="prHistoryReset()">↻ Semua periode</button><button class="btn s p" onclick="loadPeriodHistory()">Cari Riwayat</button></div>
@@ -1367,15 +1370,28 @@ function setPeriode(v){var t=S.meta.today,y=+t.slice(0,4),mo=+t.slice(5,7),f='',
   else if(v==='custom'){dcoMainWeekDisplay();return;}$('fPeriode').value=['7','30','bulan','hari','bulanLalu','minggu','tahun','semua'].indexOf(String(v))>=0?v:'custom';$('fFrom').value=f;$('fTo').value=to;dcoMainWeekDisplay();}
 function resetFilter(){$('fQ').value='';$('fToko').value='SEMUA';$('fStatus').value='SEMUA';$('fVal').value='';$('fKhusus').value='';setPeriode('bulan');refresh();}
 function filter(){return {from:$('fFrom').value,to:$('fTo').value,toko:$('fToko').value,status:$('fStatus').value,validasi:$('fVal').value,khusus:$('fKhusus').value,q:$('fQ').value.trim()};}
-function dcoTrackingArgs(){var f=filter(),to=f.to||S.meta.today;return {from:f.from||addDays(to,1-S.trkDays),to:to,toko:f.toko};}
+// v35: a single date/store scope is shared by every dashboard data source.
+function dcoDashboardScope(){
+ var f=filter(),today=S.meta.today,to=f.to||today;
+ var snapshot=to>today?today:to;
+ if(f.from&&snapshot<f.from)snapshot=''; // Entire requested interval is in the future.
+ return {from:f.from,to:f.to||'',toko:f.toko||'SEMUA',snapshot:snapshot};
+}
+function dcoTrackingArgs(){var f=filter();return {from:f.from||'',to:f.to||S.meta.today,toko:f.toko};}
+var dcoFilterSearchTimer;
+function dcoFilterSearchDebounced(){clearTimeout(dcoFilterSearchTimer);dcoFilterSearchTimer=setTimeout(function(){if(S.tab==='MASALAH'||S.tab==='visit')refresh();},350);}
+function dcoPeriodScopeText(){
+ var c=S.dashScope||dcoDashboardScope(),tr=S.tr||{},start=c.from||tr.from||'data awal',finish=c.to||S.meta.today;
+ return 'Data '+(start==='data awal'?'sejak pencatatan':fmtTgl(start))+' – '+fmtTgl(finish)+' · '+(c.toko==='SEMUA'?'Semua toko':c.toko);
+}
 function goWith(tab,f){f=f||{};
   if(tab==='ceklis'||tab==='dso'){var tg=tab==='ceklis'?'ckTgl':'dsTgl',tk=tab==='ceklis'?'ckToko':'dsToko';if(f.tanggal)$(tg).value=f.tanggal;if(f.toko&&f.toko!=='SEMUA'&&isMgr())$(tk).value=f.toko;if(tab==='dso'){S.dsMode=f.riwayat?'riwayat':'isi';if(f.form)S.dsForm=f.form;S.dsJaw={};}else S.ckMode='isi';}
   else if(tab==='jadwal'){if(f.tanggal)S.jdStart=weekStart(f.tanggal);}
-  else{if(f.toko!=null&&isMgr())$('fToko').value=f.toko;if(f.from||f.to){$('fFrom').value=f.from||'';$('fTo').value=f.to||'';$('fPeriode').value='custom';dcoMainWeekDisplay();}if(f.periode)setPeriode(f.periode);$('fStatus').value=f.status||'SEMUA';$('fVal').value=f.validasi||'';$('fKhusus').value=f.khusus||'';$('fQ').value=f.q||'';}
+  else{if(f.toko!=null&&isMgr())$('fToko').value=f.toko;if(f.from||f.to){$('fFrom').value=f.from||'';$('fTo').value=f.to||'';$('fPeriode').value='custom';dcoMainWeekDisplay();}if(f.periode&&!f.from&&!f.to)setPeriode(f.periode);$('fStatus').value=f.status||'SEMUA';$('fVal').value=f.validasi||'';$('fKhusus').value=f.khusus||'';$('fQ').value=f.q||'';}
   if(f.tambah)S.afterLoad=function(){openForm();};$('notifBox').classList.remove('on');go(tab);}
 function go(t){if(S.me&&!isMgr()&&STORE_TABS.indexOf(t)<0)t='ceklis';S.tab=t;S.sel={};$('pageTitle').textContent=TITLE[t];document.querySelectorAll('[data-t]').forEach(function(b){b.classList.toggle('on',b.dataset.t===t);});
   var show=function(id,on){$(id).classList.toggle('hid',!on);};show('pDash',t==='dash');show('pPeriod',t==='period');show('pCeklis',t==='ceklis');show('pDso',t==='dso');show('pList',t==='MASALAH');show('pVisit',t==='visit');show('pIssues',t==='issues');show('pJadwal',t==='jadwal');show('pRutin',t==='rutin');show('pCampaign',t==='campaign');show('pSet',t==='set');
-  show('filterCard',t==='dash'||t==='MASALAH'||t==='visit');document.querySelectorAll('.onlyMs').forEach(function(e){e.classList.toggle('hid',t!=='MASALAH');});window.scrollTo(0,0);return refresh();}
+  show('filterCard',t==='dash'||t==='MASALAH'||t==='visit');document.querySelectorAll('.onlyMs').forEach(function(e){e.classList.toggle('hid',t!=='MASALAH');});document.querySelectorAll('.onlyVisit').forEach(function(e){e.classList.toggle('hid',t!=='MASALAH'&&t!=='visit');});window.scrollTo(0,0);return refresh();}
 function refresh(manual){
  if(S.meta&&['dash','MASALAH','visit'].indexOf(S.tab)>=0&&!dcoDateRangeValid($('fFrom').value,$('fTo').value)){toast('Periksa rentang tanggal: tanggal awal lebih besar dari tanggal akhir',true);return Promise.resolve(false);}
  var t=S.tab, seq=S.refreshSeq=(S.refreshSeq||0)+1,ic=$('refIc');ic.classList.add('spin');
@@ -1436,17 +1452,17 @@ function renderDash(ms,tr){S._ms=ms;var td=S.meta.today,cnt=function(a,f){return
   var rd=tr.visit.rating,rk=Object.keys(rd);h+='<div class="row" style="align-items:stretch">'+mini('⚠️ Masalah per kategori',byCat)+mini('🎯 Masalah per prioritas',byPri)+'<div class="card" style="flex:1 1 280px"><h3>📍 Visiting '+S.trkDays+' hari</h3>'+(tr.visit.n?'<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><span class="sc '+scCls(tr.visit.avg)+'" style="font-size:22px">'+tr.visit.avg+'%</span><span class="mu">rata-rata '+tr.visit.n+' visit · '+tr.visit.pending+' menunggu validasi</span></div>'+rk.map(function(r){return '<div style="display:flex;gap:8px;align-items:center;margin-top:5px"><span style="flex:0 0 140px">'+bdg(r)+'</span><div class="bar" style="flex:1"><i style="width:'+Math.round(rd[r]*100/tr.visit.n)+'%"></i></div><b>'+rd[r]+'</b></div>';}).join(''):'<p class="mu">Belum ada visit pada periode ini</p>')+'<p class="mu" style="margin:8px 0 0">Daily Routine aktif: <b>'+tr.rutinAktif+'</b></p></div></div>';
   $('pDash').innerHTML=h;}
 function renderScorecard(tr){var w=tr.bobot,ord=tr.toko.slice().sort(function(a,b){return (tr.score[b].total||0)-(tr.score[a].total||0);}),medal=['🥇','🥈','🥉'];
-  var h='<div class="card"><h3>🏆 Scorecard Toko <span class="mu" style="font-weight:400">— '+S.trkDays+' hari terakhir</span></h3>';
+  var h='<div class="card"><h3>🏆 Scorecard Toko <span class="mu" style="font-weight:400">— '+esc(fmtTgl(tr.from))+' s.d. '+esc(fmtTgl(tr.to))+'</span></h3>';
   h+='<div class="legend"><span>Skor = rata-rata berbobot:</span><span>✅ Checklist '+w.ceklis+'%</span><span>📣 Lapor briefing '+w.lapor+'%</span><span>📷 DSO terkirim '+w.dso+'%</span><span>📍 Visit '+w.visit+'%</span><span>⚠️ Masalah tepat waktu '+w.masalah+'%</span><span style="margin-left:auto">'+pill('≥85 baik','g')+' '+pill('70–84 perlu perhatian','y')+' '+pill('<70 kritis','r')+'</span></div>';
   h+='<div class="tbl" style="max-height:none"><table><tr><th>#</th><th>Toko</th><th>Skor total</th><th>✅ Checklist</th><th>📣 Lapor</th><th>📷 DSO terkirim</th><th>⏱ DSO tepat waktu</th><th>✔ DSO approved</th><th>📍 Visit terakhir</th><th>⚠️ Masalah open / terlambat</th></tr>';
   ord.forEach(function(t,i){var s=tr.score[t];h+='<tr><td style="font-size:16px">'+(medal[i]||(i+1))+'</td><td class="clk" onclick=\'goWith("dso",{toko:"'+esc(t)+'"})\'><b>'+esc(t)+'</b></td><td>'+scb(s.total)+'</td><td class="clk" onclick=\'goWith("ceklis",{toko:"'+esc(t)+'"})\'>'+scb(s.ceklis)+'</td><td class="clk" onclick=\'goWith("MASALAH",{toko:"'+esc(t)+'",periode:"'+S.trkDays+'"})\'>'+scb(s.lapor)+'</td><td class="clk" onclick=\'goWith("dso",{toko:"'+esc(t)+'",riwayat:1})\'>'+scb(s.dso)+'</td><td>'+sc(s.dsoOnTime)+'</td><td>'+sc(s.dsoApproved)+'</td>'
     +'<td class="'+(isMgr()?'clk':'')+'" '+(isMgr()?'onclick=\'goWith("visit",{toko:"'+esc(t)+'",periode:"semua"})\'':'')+'>'+sc(s.visit)+(s.visitRating?'<div class="mu">'+esc(s.visitRating)+' · '+fmtTgl(s.visitTgl)+'</div>':'<div class="mu">belum ada</div>')+'</td><td class="clk" onclick=\'goWith("MASALAH",{toko:"'+esc(t)+'",periode:"semua",khusus:"open"})\'><b>'+s.msOpen+'</b> / <span class="'+(s.msOverdue?'late':'')+'">'+s.msOverdue+'</span></td></tr>';});
   return h+'</table></div></div>';}
 function renderTracking(tr){var td=S.meta.today,forms=tr.forms,m=S.trkMode,past=function(d){return d<=td;},nd=tr.dates.filter(past).length||1;
-  var h='<div class="card"><div class="row" style="align-items:center;margin-bottom:4px"><div style="flex:1"><h3 style="margin:0">📅 Tracking Harian per Toko</h3><span class="mu">Pilih indikator agar mudah dibaca · klik sel untuk membuka detailnya</span></div><div style="flex:0"><div class="seg">'+[['ringkas','Ringkas'],['lapor','📣 Lapor'],['ceklis','✅ Checklist'],['dso','📷 DSO']].map(function(x){return '<button class="'+(m===x[0]?'on':'')+'" onclick="setTrkMode(\''+x[0]+'\')">'+x[1]+'</button>';}).join('')+'</div></div><div style="flex:0"><div class="seg">'+[7,14,30].map(function(x){return '<button class="'+(tr.dates.length===x?'on':'')+'" onclick="setTrk('+x+')">'+x+' hr</button>';}).join('')+'</div></div></div>';
+  var h='<div class="card"><div class="row" style="align-items:center;margin-bottom:4px"><div style="flex:1"><h3 style="margin:0">📅 Tracking Harian per Toko</h3><span class="mu">Grafik menampilkan '+(tr.chartLimited?'31 hari terakhir di dalam periode':'hari dalam periode')+' · skor keseluruhan tetap dihitung dari seluruh periode</span></div><div style="flex:0"><div class="seg">'+[['ringkas','Ringkas'],['lapor','📣 Lapor'],['ceklis','✅ Checklist'],['dso','📷 DSO']].map(function(x){return '<button class="'+(m===x[0]?'on':'')+'" onclick="setTrkMode(\''+x[0]+'\')">'+x[1]+'</button>';}).join('')+'</div></div><div style="flex:0"><div class="seg">'+[7,14,30].map(function(x){return '<button class="'+(tr.dates.length===x?'on':'')+'" onclick="setTrk('+x+')">'+x+' hr</button>';}).join('')+'</div></div></div>';
   if(m==='dso'||m==='ringkas')h+='<div class="legend"><span>DSO:</span>'+forms.map(function(f){return '<span><span class="chips"><i class="A">'+f.nama[0]+'</i></span>'+esc(f.nama)+'</span>';}).join('')+'<span class="chips"><i class="A">✓</i>approved</span><span class="chips"><i class="S">✓</i>terkirim</span><span class="chips"><i class="R">✕</i>ditolak</span><span class="chips"><i>·</i>belum</span><span class="chips"><i class="S l">!</i>terlambat</span></div>';
   if(m==='lapor'||m==='ringkas')h+='<div class="legend"><span>Lapor briefing:</span><span>'+pill('✔ Lapor','g')+'</span><span>'+pill('NIHIL','n')+'</span><span>'+pill('✖ Belum','r')+'</span>'+(m==='ringkas'?'<span>Checklist: '+pill('2/3','y')+' selesai/total</span>':'')+'</div>';
-  h+='<div class="tbl" style="max-height:62vh"><table class="trk"><tr><th>Toko</th>'+tr.dates.map(function(d){return '<th class="'+(d===td?'ok':'')+'">'+fmtD(d)+'</th>';}).join('')+'<th>Total</th></tr>';
+  h+='<div class="tbl" style="max-height:62vh"><table class="trk"><tr><th>Toko</th>'+tr.dates.map(function(d){return '<th class="'+(d===td?'ok':'')+'">'+fmtD(d)+'</th>';}).join('')+'<th>Total hari tampil</th></tr>';
   tr.toko.forEach(function(t){var lap=0,cD=0,cT=0,dS=0,dE=0,cells='';
     tr.dates.forEach(function(d){var c=tr.grid[t][d],p=past(d);if(c.msLapor)lap++;cD+=c.ckDone;cT+=c.ckTot;if(p){dE+=forms.length;forms.forEach(function(fm){if(c.dso[fm.id])dS++;});}
       var lp=c.msLapor?(c.msNihil&&c.msLapor===1?pill('NIHIL','n'):pill('✔ Lapor','g')):(p?pill('✖ Belum','r'):pill('–','n'));
@@ -1807,12 +1823,12 @@ function v6Header(title,subtitle){return '<div class="v6-section-head"><div><h3>
 function v6Stat(label,value,accent){return '<div class="v6-stat" style="border-top:4px solid '+(accent||'var(--p)')+'"><span>'+esc(label)+'</span><strong>'+esc(value)+'</strong></div>';}
 function statusPill(done,total){return !total?pill('Tidak terjadwal','n'):done>=total?pill('Selesai '+done+'/'+total,'g'):done?pill('Proses '+done+'/'+total,'y'):pill('Belum '+done+'/'+total,'r');}
 function renderStoreMatrix(date){var list=S.storeSummary||[];if(!list.length)return '<div class="card empty">Status belum tersedia. Muat ulang dashboard.</div>';
-  var h='<div class="card"><div class="row" style="align-items:center;margin-bottom:10px"><div><label>Tanggal pemantauan</label><input type="date" id="matrixDate" value="'+esc(date)+'" onchange="loadStoreMatrix(this.value)"></div><div style="flex:3"><label>Standar kepatuhan</label><div class="mu">Briefing dianggap masuk jika ada temuan atau laporan NIHIL. Checklist dan DSO mengikuti item/form yang dijadwalkan.</div></div><div style="flex:0"><button class="btn" onclick="exportActive()">⬇ CSV</button></div></div>';
+  var h='<div class="card"><div class="row" style="align-items:center;margin-bottom:10px"><div><label>Snapshot akhir periode</label><b>'+esc(date?fmtTgl(date):'Belum tersedia')+'</b></div><div style="flex:3"><label>Standar kepatuhan</label><div class="mu">Briefing dianggap masuk jika ada temuan atau laporan NIHIL. Checklist dan DSO mengikuti item/form yang dijadwalkan.</div></div><div style="flex:0"><button class="btn" onclick="exportActive()">⬇ CSV</button></div></div>';
   h+='<div class="tbl" style="max-height:none"><table class="v6-status-table"><thead><tr><th>Toko</th><th>Assignment Checklist</th><th>Daily Store Operation</th><th>Briefing Masalah</th><th>Jadwal / Visit</th><th>Pending Matter</th></tr></thead><tbody>';
   list.forEach(function(r){h+='<tr><td><b>'+esc(r.toko)+'</b></td><td>'+statusPill(r.checklist.done,r.checklist.total)+'</td><td>'+statusPill(r.dso.submitted,r.dso.total)+'<div class="mu">'+r.dso.approved+' approved</div></td>'+
     '<td>'+(r.masalah.lapor?(r.masalah.nihil?pill('NIHIL','n'):pill('Sudah '+r.masalah.lapor,'g')):pill('Belum input','r'))+'</td><td>'+(r.visit.planned?statusPill(r.visit.completed,r.visit.planned):pill('Belum dijadwalkan','n'))+'</td><td>'+((r.issues||{}).pending?pill(r.issues.pending+' pending','y'):pill('0 pending','g'))+'</td></tr>';});
   return h+'</tbody></table></div></div>';}
-function loadStoreMatrix(date){S.dashDate=date;return call('storeSummary',{tanggal:date},true).then(function(rows){S.storeSummary=rows;renderDash(S._ms||[],S.tr);});}
+function loadStoreMatrix(date){if(!dcoDateRangeValid(date,date)||!date)return toast('Tanggal snapshot tidak valid',true);$('fFrom').value=date;$('fTo').value=date;$('fPeriode').value='custom';dcoMainWeekDisplay();return refresh();}
 function switchDashTab(t){S.dashTab=t;renderDash(S._ms||[],S.tr);}
 // Replaces one oversized dashboard with five independent, focused views.
 renderDash=function(ms,tr){if(!tr)return;S._ms=ms;S.tr=tr;var date=S.dashDate||S.meta.today,rows=S.storeSummary||[],complete=rows.filter(function(r){return r.masalah.lapor>0;}).length;
@@ -1842,13 +1858,28 @@ renderDash=function(ms,tr){if(!tr)return;S._ms=ms;S.tr=tr;var date=S.dashDate||S
   h+=v6Header('Scorecard & Analisa per Toko','Perhitungan tetap mengikuti konfigurasi bobot yang tersimpan');h+=renderScorecard(tr);
  }
  $('pDash').innerHTML=h;};
-// Load status for Master/SPV alongside dashboard, without blocking other tabs.
+// v35: fetch the SAME filter scope for all Dashboard metrics, reject stale requests.
 var refreshBeforeV6=refresh;
-refresh=function(manual){if(S.tab!=='dash')return refreshBeforeV6(manual);
- var icon=$('refIc');icon.classList.add('spin');var date=S.dashDate||S.meta.today;
- return Promise.all([call('list',{type:'MASALAH',filter:filter()},true),call('tracking',dcoTrackingArgs(),true),call('notif',{},true),call('storeSummary',{tanggal:date},true)])
- .then(function(r){S.notif=r[2];S.tr=r[1];S.storeSummary=r[3];renderNotif();renderDash(r[0],r[1]);if(manual)toast('Dashboard diperbarui','ok');})
- .catch(function(e){toast('Gagal memuat dashboard: '+e.message,true);}).then(function(){icon.classList.remove('spin');});};
+refresh=function(manual){
+ if(S.tab!=='dash')return refreshBeforeV6(manual);
+ var scope=dcoDashboardScope();
+ if(!dcoDateRangeValid(scope.from,scope.to)){toast('Periksa tanggal awal dan akhir filter',true);return Promise.resolve(false);}
+ var seq=S.refreshSeq=(S.refreshSeq||0)+1,icon=$('refIc');icon.classList.add('spin');
+ S.dashScope=scope;S.dashDate=scope.snapshot;
+ return Promise.all([
+  call('list',{type:'MASALAH',filter:{from:scope.from,to:scope.to,toko:scope.toko}},true),
+  call('tracking',dcoTrackingArgs(),true),
+  call('notif',{},true),
+  scope.snapshot?call('storeSummary',{tanggal:scope.snapshot,from:scope.from,to:scope.to,toko:scope.toko},true):Promise.resolve([])
+ ]).then(function(r){
+  if(seq!==S.refreshSeq||S.tab!=='dash')return false;
+  S.notif=r[2];S.tr=r[1];S.storeSummary=r[3];S._ms=r[0];
+  renderNotif();renderDash(r[0],r[1]);if(manual)toast('Dashboard sesuai filter berhasil dimuat','ok');return true;
+ }).catch(function(e){if(seq===S.refreshSeq&&S.tab==='dash'){
+  var target=$('pDash');target.innerHTML='<div class="card"><h3>Data Dashboard gagal dimuat</h3><p class="mu">'+esc(e.message||e)+'</p><button class="btn p" onclick="refresh(true)">Coba lagi</button></div>';
+  toast('Filter Dashboard gagal: '+(e.message||e),true);
+ }return false;}).finally(function(){if(seq===S.refreshSeq)icon.classList.remove('spin');});
+};
 // All-store Assignment Checklist monitoring, with one-click jump to each store.
 var loadCeklisBeforeV6=loadCeklis;
 loadCeklis=function(){if(!S.meta||!isMgr()||S.ckMode!=='isi'||$('ckToko').value!=='SEMUA')return loadCeklisBeforeV6();
@@ -1958,7 +1989,7 @@ renderJadwal=function(){var rows=(S.jadwal||[]).filter(function(x){return !$('jd
  $('jdBody').innerHTML=h;};
 // Universal CSV export. Reads fresh permission-filtered rows from server, not incomplete client lists.
 function exportActive(){var module=S.tab==='issues'?'VISIT_ISSUE':S.tab==='ceklis'?'CEKLIS':S.tab==='dso'?'DSO':S.tab==='visit'?'VISIT':S.tab==='jadwal'?'JADWAL':S.tab==='rutin'?'RUTIN':S.tab==='set'?'PENGATURAN':S.tab==='dash'?'DASHBOARD':S.tab;
- if(module==='DASHBOARD'){downloadCsvV6(S.storeSummary||[],'DASHBOARD_12_TOKO_'+(S.dashDate||S.meta.today));return;}
+ if(module==='DASHBOARD'){var scope=S.dashScope||dcoDashboardScope(),label=scope.toko==='SEMUA'?'SEMUA_TOKO':String(scope.toko).replace(/[^A-Za-z0-9_-]/g,'_');downloadCsvV6(S.storeSummary||[],'DASHBOARD_SNAPSHOT_'+label+'_'+(S.dashDate||S.meta.today));return;}
  var f=filter();if(module==='CEKLIS'){f.toko=isMgr()?$('ckToko').value:S.me.toko;f.from=S.ckMode==='riwayat'?addDays($('ckTgl').value,-30):$('ckTgl').value;f.to=$('ckTgl').value;}
  if(module==='DSO'){f.toko=isMgr()?$('dsToko').value:S.me.toko;f.from=S.dsMode==='riwayat'?addDays($('dsTgl').value,-30):$('dsTgl').value;f.to=$('dsTgl').value;}
  if(module==='VISIT_ISSUE')f=issueFilter();if(module==='JADWAL'){f.pic=$('jdPic').value==='SAYA'?S.me.nama:'SEMUA';f.toko=$('jdStore')?$('jdStore').value:'SEMUA';if(S.jdView==='month'){f.from=S.jdStart.slice(0,7)+'-01';f.to=addDays(addDays(f.from,32).slice(0,7)+'-01',-1);}else{f.from=weekStart(S.jdStart);f.to=addDays(f.from,6);}}
@@ -2010,7 +2041,7 @@ renderList=function(type){renderListBeforeV6(type);if(type!=='MASALAH'||!isMgr()
 /* v7: executive dashboard. Existing API and role checks are retained. */
 function execSafeNum(v){v=Number(v);return isFinite(v)?v:0;}
 function execOpen(r){return r.status!=='Selesai'&&r.status!=='Dibatalkan';}
-function execOpenModule(t,f){goWith(t,f||{});}
+function execOpenModule(t,f){var current=filter(),params=Object.assign({from:current.from,to:current.to,toko:current.toko},f||{});if(params.periode==='semua')delete params.periode;goWith(t,params);}
 function execHead(title,desc,button){return '<div class="exec-block-head"><div><h3>'+esc(title)+'</h3><p>'+esc(desc||'')+'</p></div>'+(button||'')+'</div>';}
 function execMetric(label,num,icon,color,tint,foot,go){return '<div class="exec-metric" style="--color:'+color+';--tint:'+tint+'" role="button" tabindex="0" onclick="'+go+'" onkeydown="if(event.key===\'Enter\')this.click()"><div class="exec-metric-top"><span class="exec-metric-label">'+esc(label)+'</span><span class="exec-metric-icon">'+icon+'</span></div><strong>'+esc(num)+'</strong><div class="exec-metric-foot">'+foot+'<span class="delta">↗</span></div></div>';}
 function execPill(priority){var high=priority==='Kritis'||priority==='Tinggi',red=priority==='Kritis';return '<span class="exec-priority" style="--color:'+(red?'#c33146':high?'#c16b22':'#5163a7')+';--bg:'+(red?'#fff0f1':high?'#fff3e0':'#eef0ff')+'">'+esc(priority||'Tanpa prioritas')+'</span>';}
@@ -2018,18 +2049,18 @@ function execSorted(ms){var today=S.meta.today||'';var weights={Kritis:30,Tinggi
  var xa=(weights[a.prioritas]||0)+(a.dueDate&&a.dueDate<today?34:0)+(!a.dueDate?9:0), xb=(weights[b.prioritas]||0)+(b.dueDate&&b.dueDate<today?34:0)+(!b.dueDate?9:0);
  return xb-xa||(a.dueDate||'9999').localeCompare(b.dueDate||'9999');});}
 function execIssueRows(ms,limit){var sorted=execSorted(ms).slice(0,limit||7);if(!sorted.length)return '<div class="exec-empty">Tidak ada masalah terbuka pada periode filter.</div>';
- return '<div class="exec-issues">'+sorted.map(function(r){var late=isLate(r),critical=r.prioritas==='Kritis',color=late?'#e6505b':critical?'#d44f6d':r.prioritas==='Tinggi'?'#f59e32':'#7e85db';var ff={toko:r.toko||'SEMUA',periode:'semua',q:r.masalah||''};var payload=JSON.stringify(ff).replace(/'/g,'&#39;');
+ return '<div class="exec-issues">'+sorted.map(function(r){var late=isLate(r),critical=r.prioritas==='Kritis',color=late?'#e6505b':critical?'#d44f6d':r.prioritas==='Tinggi'?'#f59e32':'#7e85db';var scope=filter(),ff={toko:r.toko||'SEMUA',from:scope.from,to:scope.to,q:r.masalah||''};var payload=JSON.stringify(ff).replace(/'/g,'&#39;');
   return '<div class="exec-issue" onclick=\'goWith("MASALAH",'+payload+')\' role="button" tabindex="0" onkeydown="if(event.key===\'Enter\')this.click()"><span class="rail" style="--color:'+color+'"></span><div><strong>'+esc(r.masalah||'Temuan tanpa uraian')+'</strong><div class="meta"><span>⌖ '+esc(r.toko||'—')+'</span><span>♙ '+esc(r.pic||'PIC belum ditentukan')+'</span><span>◷ '+(r.dueDate?fmtTgl(r.dueDate):'Due date kosong')+'</span></div></div><div>'+execPill(r.prioritas)+(late?'<div style="font-size:10px;color:#c52e4a;font-weight:900;margin-top:5px;text-align:right">OVERDUE</div>':'')+'</div></div>';
  }).join('')+'</div>';}
 function execStoreList(rows){if(!rows.length)return '<div class="exec-empty">Rekap toko belum dimuat.</div>';
  var sorted=rows.slice().sort(function(a,b){return Number(!!a.masalah.lapor)-Number(!!b.masalah.lapor)||a.toko.localeCompare(b.toko);});
- return '<div class="exec-store-list">'+sorted.map(function(r){var ok=r.masalah&&r.masalah.lapor>0;var ff=JSON.stringify({toko:r.toko,periode:'hari'}).replace(/'/g,'&#39;');return '<div class="exec-store-row" role="button" tabindex="0" onclick=\'goWith("MASALAH",'+ff+')\' onkeydown="if(event.key===\'Enter\')this.click()"><span class="sdot '+(ok?'ok':'')+'"></span><span class="name">'+esc(r.toko)+'</span><span class="state '+(ok?'ok':'')+'">'+(ok?(r.masalah.nihil?'NIHIL':'SUDAH INPUT'):'BELUM INPUT')+'</span></div>';}).join('')+'</div>';}
+ return '<div class="exec-store-list">'+sorted.map(function(r){var ok=r.masalah&&r.masalah.lapor>0;var ff=JSON.stringify({toko:r.toko,from:S.dashDate,to:S.dashDate}).replace(/'/g,'&#39;');return '<div class="exec-store-row" role="button" tabindex="0" onclick=\'goWith("MASALAH",'+ff+')\' onkeydown="if(event.key===\'Enter\')this.click()"><span class="sdot '+(ok?'ok':'')+'"></span><span class="name">'+esc(r.toko)+'</span><span class="state '+(ok?'ok':'')+'">'+(ok?(r.masalah.nihil?'NIHIL':'SUDAH INPUT'):'BELUM INPUT')+'</span></div>';}).join('')+'</div>';}
 function execTrend(tr,days){var dates=(tr.dates||[]).slice(-(days||7)), stores=tr.toko||[];if(!dates.length||!stores.length)return '<div class="exec-empty">Data tren belum tersedia.</div>';
  var cols=dates.map(function(date){var lap=0,ckD=0,ckT=0;stores.forEach(function(st){var c=((tr.grid||{})[st]||{})[date]||{};if(c.msLapor)lap++;ckD+=execSafeNum(c.ckDone);ckT+=execSafeNum(c.ckTot);});return {date:date,lap:Math.round(lap*100/stores.length),ck:ckT?Math.round(ckD*100/ckT):0};});
  return '<div class="exec-legend"><span><b></b> Briefing masuk (%)</span><span><b class="alt"></b> Checklist selesai (%)</span></div><div class="exec-chart">'+cols.map(function(x){return '<div class="exec-chart-col" title="'+esc(x.date)+' — Briefing '+x.lap+'%, Checklist '+x.ck+'%"><div class="exec-chart-bars"><span class="exec-chart-bar" style="height:'+Math.max(2,x.lap)+'%"></span><span class="exec-chart-bar secondary" style="height:'+Math.max(2,x.ck)+'%"></span></div><small>'+x.date.slice(8)+'/'+x.date.slice(5,7)+'</small></div>';}).join('')+'</div>';}
 function execScore(tr,limit){var scores=tr.score||{},data=(tr.toko||[]).slice().map(function(name){return {name:name,score:scores[name]&&scores[name].total};}).sort(function(a,b){return (b.score==null?-1:+b.score)-(a.score==null?-1:+a.score);});if(limit)data=data.slice(0,limit);
  if(!data.length)return '<div class="exec-empty">Skor toko belum tersedia.</div>';
- return '<div class="exec-score-list">'+data.map(function(r,i){var pct=r.score==null?0:Math.min(100,Math.max(0,+r.score));var ff=JSON.stringify({toko:r.name,periode:'hari'}).replace(/'/g,'&#39;');return '<div class="exec-score-row" onclick=\'goWith("MASALAH",'+ff+')\' role="button" title="Buka '+esc(r.name)+'"><span class="rank">'+(i+1).toString().padStart(2,'0')+'</span><span class="store">'+esc(r.name)+'</span><div class="exec-progress"><i style="width:'+pct+'%;background:'+(pct>=85?'linear-gradient(90deg,#0c9b8a,#6ad9a9)':pct>=70?'linear-gradient(90deg,#6870e7,#aaa5f5)':'linear-gradient(90deg,#d68b38,#e9b86e)')+'"></i></div><span class="score">'+(r.score==null?'—':Math.round(+r.score)+'%')+'</span></div>';}).join('')+'</div>';}
+ return '<div class="exec-score-list">'+data.map(function(r,i){var pct=r.score==null?0:Math.min(100,Math.max(0,+r.score));var current=filter(),ff=JSON.stringify({toko:r.name,from:current.from,to:current.to}).replace(/'/g,'&#39;');return '<div class="exec-score-row" onclick=\'goWith("MASALAH",'+ff+')\' role="button" title="Buka '+esc(r.name)+'"><span class="rank">'+(i+1).toString().padStart(2,'0')+'</span><span class="store">'+esc(r.name)+'</span><div class="exec-progress"><i style="width:'+pct+'%;background:'+(pct>=85?'linear-gradient(90deg,#0c9b8a,#6ad9a9)':pct>=70?'linear-gradient(90deg,#6870e7,#aaa5f5)':'linear-gradient(90deg,#d68b38,#e9b86e)')+'"></i></div><span class="score">'+(r.score==null?'—':Math.round(+r.score)+'%')+'</span></div>';}).join('')+'</div>';}
 function execFindings(ms,rows){var open=ms.filter(execOpen),over=open.filter(isLate),noDue=open.filter(function(r){return !r.dueDate;}),noPic=open.filter(function(r){return !r.pic;}),missing=rows.filter(function(r){return !r.masalah||!r.masalah.lapor;});
  var out=[];
  if(over.length)out.push({icon:'🚨',txt:'<b>'+over.length+' masalah melewati tenggat.</b> Prioritaskan tindakan pemulihan dan eskalasi PIC pada hari ini.',tab:'MASALAH',filter:{periode:'semua',khusus:'terlambat'}});
@@ -2040,33 +2071,33 @@ function execFindings(ms,rows){var open=ms.filter(execOpen),over=open.filter(isL
  return '<div class="exec-insight-list">'+out.slice(0,4).map(function(x){return '<div class="exec-insight"><span class="icon">'+x.icon+'</span><span>'+x.txt+'</span></div>';}).join('')+'</div>';}
 function execVisitSchedule(tr){var arr=(tr.jadwalHariIni||[]).slice(0,6);if(!arr.length)return '<div class="exec-empty">Tidak ada jadwal visit hari ini pada data yang dimuat.</div>';
  return '<div class="exec-store-list">'+arr.map(function(j){return '<div class="exec-store-row" onclick="go(\'jadwal\')" role="button"><span class="sdot ok"></span><span class="name">'+esc(j.toko||'—')+' <span style="font-weight:500;color:#8791a5">· '+esc(j.pic||'—')+'</span></span><span class="state">'+esc(parseHour(j.jamMulai)||'')+'</span></div>';}).join('')+'</div>';}
-renderDash=function(ms,tr){if(!tr||!S.meta)return;S._ms=ms;S.tr=tr;var date=S.dashDate||S.meta.today,rows=Array.isArray(S.storeSummary)?S.storeSummary:[],open=ms.filter(execOpen),late=open.filter(isLate),done=ms.filter(function(x){return x.status==='Selesai';}),hi=open.filter(function(x){return x.prioritas==='Kritis'||x.prioritas==='Tinggi';}),reported=rows.filter(function(x){return x.masalah&&x.masalah.lapor>0;}).length,total=rows.length||tr.toko.length||0,coverage=total?Math.round(100*reported/total):0,visit=tr.visit||{},pending=rows.reduce(function(a,x){return a+execSafeNum(x.issues&&x.issues.pending);},0);
+renderDash=function(ms,tr){if(!tr||!S.meta)return;S._ms=ms;S.tr=tr;var date=S.dashDate||"",rows=Array.isArray(S.storeSummary)?S.storeSummary:[],open=ms.filter(execOpen),late=open.filter(isLate),done=ms.filter(function(x){return x.status==='Selesai';}),hi=open.filter(function(x){return x.prioritas==='Kritis'||x.prioritas==='Tinggi';}),reported=rows.filter(function(x){return x.masalah&&x.masalah.lapor>0;}).length,total=rows.length||tr.toko.length||0,coverage=total?Math.round(100*reported/total):0,visit=tr.visit||{},pending=rows.reduce(function(a,x){return a+execSafeNum(x.issues&&x.issues.pending);},0);
  var tab=S.dashTab||'ringkasan',tabs=[['ringkasan','01 · Overview'],['kepatuhan','02 · Kepatuhan'],['masalah','03 · Action Plan'],['visit','04 · Visit & Issue'],['score','05 · Scorecard'],['periodic','06 · Weekly & Monthly']],f=filter();
  var header='<div class="exec-hero"><div><span class="exec-eyebrow">TSI · COMMERCIAL OPERATIONS</span><h2>Executive Control Center</h2><p>Monitoring operasional, akuntabilitas PIC, dan kepatuhan 12 store — satu ruang keputusan terintegrasi.</p></div><div class="exec-current"><span class="status"><span class="exec-live-dot"></span> Data operasional</span><small>Tanggal monitoring</small><input type="date" aria-label="Tanggal monitoring" title="Pilih tanggal laporan toko" style="width:168px;padding:7px 9px;font-weight:800;color:#293e64" value="'+esc(date)+'" onchange="loadStoreMatrix(this.value)"></div></div>';
  var nav='<div class="exec-nav" role="tablist" aria-label="Tampilan dashboard">'+tabs.map(function(x){return '<button role="tab" aria-selected="'+(tab===x[0])+'" class="btn '+(tab===x[0]?'on':'')+'" onclick="switchDashTab(\''+x[0]+'\')">'+x[1]+'</button>';}).join('')+'</div>';
- var html='<div class="exec-root">'+nav;
+ var html='<div class="exec-root"><div class="dco-dashboard-scope"><b>'+esc(dcoPeriodScopeText())+'</b><span>Snapshot kepatuhan: '+esc(date?fmtTgl(date):'belum tersedia')+' · Skor dihitung untuk seluruh periode'+(tr.chartLimited?' · Grafik harian: '+esc(fmtTgl(tr.chartFrom))+' – '+esc(fmtTgl(tr.chartTo)):'')+'</span></div>'+nav;
  if(tab==='ringkasan'){
-   html+=execHead('Health overview','Indikator langsung dari periode filter dan kepatuhan tanggal pantau.');
+   html+=execHead('Health overview','Skor dan temuan mengikuti rentang data; briefing dan checklist kepatuhan adalah snapshot tanggal akhir.');
    html+='<div class="exec-metric-grid">'+
-    execMetric('Briefing toko',reported+' / '+total,'📣','#159775','#e2f8f1','<span>'+coverage+'% cakupan tanggal</span>',"switchDashTab('kepatuhan')")+
+    execMetric('Briefing toko',reported+' / '+total,'📣','#159775','#e2f8f1','<span>'+coverage+'% toko · snapshot tanggal akhir</span>',"switchDashTab('kepatuhan')")+
     execMetric('Action masih terbuka',open.length,'📋','#6857e9','#eeebff','<span>Periode filter</span>',"switchDashTab('masalah')")+
     execMetric('Masalah overdue',late.length,'⏱','#e14e59','#fff0f1','<span>Butuh pemulihan</span>',"execOpenModule('MASALAH',{periode:'semua',khusus:'terlambat'})")+
     execMetric('Prioritas kritis / tinggi',hi.length,'⚠','#d9891b','#fff2df','<span>Belum selesai</span>',"execOpenModule('MASALAH',{periode:'semua',khusus:'kritis'})")+
     execMetric('Visit periode',visit.n||0,'📍','#555fc9','#ebeeff','<span>Rata-rata '+(visit.avg==null?'—':visit.avg+'%')+'</span>',"switchDashTab('visit')")+
-    execMetric('Pending matter',pending,'🔎','#cd6c32','#fff1e9','<span>Belum tuntas / validasi</span>',"goIssues('pending')")+'</div>';
+    execMetric('Issue dari periode masih pending',pending,'🔎','#cd6c32','#fff1e9','<span>Status terkini dari issue periode</span>',"goIssues('pending')")+'</div>';
    html+='<div class="exec-split">';
    html+='<div class="exec-card">'+execHead('Action requiring attention','Diurutkan berdasarkan keterlambatan dan prioritas; klik untuk membuka Rekap Masalah.','<button class="btn s" onclick="switchDashTab(\'masalah\')">Lihat semua</button>')+execIssueRows(ms,7)+'</div>';
    html+='<div class="exec-card">'+execHead('Briefing compliance','Status input masing-masing toko pada '+esc(fmtTgl(date))+'.','<button class="btn s" onclick="switchDashTab(\'kepatuhan\')">Detail status</button>')+execStoreList(rows)+'</div></div>';
    html+='<div class="exec-split">';
-   html+='<div class="exec-card">'+execHead('7-day operating rhythm','Tren masuk briefing dibandingkan tingkat penyelesaian checklist.')+execTrend(tr,7)+'</div>';
+   html+='<div class="exec-card">'+execHead('Tren 7 hari terakhir dalam periode','Tren masuk briefing dibandingkan tingkat penyelesaian checklist.')+execTrend(tr,7)+'</div>';
    html+='<div class="exec-card">'+execHead('Executive attention & next steps','Titik kontrol yang perlu ditindaklanjuti oleh PIC dan SPV.')+execFindings(ms,rows)+'</div></div>';
    html+='<div id="periodOverview" class="exec-card">Memuat Weekly & Monthly…</div>';
    html+='<div class="exec-card">'+execHead('Store performance ranking','Scorecard berbobot sesuai konfigurasi; ranking seluruh toko.','<button class="btn s" onclick="switchDashTab(\'score\')">Scorecard lengkap</button>')+execScore(tr,12)+'</div>';
  }else if(tab==='kepatuhan'){
    var absent=total-reported;
-   html+=execHead('Daily compliance monitor','Bandingkan status toko dan cek detail masing-masing modul.');
+   html+=execHead('Daily compliance monitor','Snapshot pada '+(date?fmtTgl(date):'rentang yang belum berjalan')+'; pilih tanggal melalui filter utama.');
    html+='<div class="exec-metric-grid">'+execMetric('Store sudah briefing',reported,'✓','#159775','#e2f8f1','<span>Termasuk laporan NIHIL</span>',"switchDashTab('kepatuhan')")+execMetric('Belum input briefing',absent,'!','#e14e59','#fff0f1','<span>Perlu tindak lanjut</span>',"switchDashTab('kepatuhan')")+execMetric('Cakupan laporan',coverage+'%','◉','#5658d9','#eaeaff','<span>Target 100%</span>',"switchDashTab('kepatuhan')")+'</div>';
-   html+='<div class="exec-card">'+execHead('Matriks kelengkapan 12 toko','Pantau assignment checklist, DSO, briefing, visit, dan issue visit.')+renderStoreMatrix(date)+'</div>';
+   html+='<div class="exec-card">'+execHead('Matriks kepatuhan toko','Snapshot '+(date?fmtTgl(date):'belum tersedia')+'; kolom issue mengikuti periode filter.')+renderStoreMatrix(date)+'</div>';
    html+='<div class="exec-card">'+execHead('Tren kepatuhan','Tampilkan perubahan 7–30 hari melalui pilihan periode tracking di bawah.')+execTrend(tr,7)+'</div>';
    html+='<div class="exec-card">'+execHead('Riwayat harian','Klik indikator pada tabel untuk membuka sumber datanya.')+renderTracking(tr)+'</div>';
  }else if(tab==='masalah'){
@@ -2080,11 +2111,11 @@ renderDash=function(ms,tr){if(!tr||!S.meta)return;S._ms=ms;S.tr=tr;var date=S.da
    html+='<div id="periodDashContent" class="exec-card">Memuat data Supabase…</div>';
  }else if(tab==='visit'){
    html+=execHead('Visit governance','Audit toko, jadwal, hasil inspeksi, dan progres corrective action.');
-   html+='<div class="exec-metric-grid">'+execMetric('Visit periode',visit.n||0,'⌖','#555fc9','#ebeeff','<span>Hasil periode filter</span>',"go('visit')")+execMetric('Skor rata-rata',visit.avg==null?'—':visit.avg+'%','★','#109f79','#e2f8f1','<span>Skor kunjungan</span>',"go('visit')")+execMetric('Menunggu validasi',visit.pending||0,'✓','#ca851f','#fff2df','<span>Approval manager</span>',"go('visit')")+execMetric('Pending issue',pending,'⚠','#d04d61','#fff0f1','<span>Belum ditutup</span>',"goIssues('pending')")+'</div>';
-   html+='<div class="exec-split"><div class="exec-card">'+execHead('Visit schedule today','Agenda yang harus dieksekusi oleh SPV.')+execVisitSchedule(tr)+'</div><div class="exec-card">'+execHead('Field corrective action','Semua temuan tidak sesuai masuk daftar Pending Matter.')+'<p style="font-size:12px;color:#758199">Tindak lanjut wajib memiliki PIC, due date, status, dan bukti penyelesaian.</p><div class="exec-action"><button class="btn p" onclick="goIssues(\'pending\')">Buka Pending Matter</button><button class="btn" onclick="go(\'jadwal\')">Jadwal Visit</button><button class="btn" onclick="go(\'visit\')">Riwayat & Validasi</button></div></div></div>';
+   html+='<div class="exec-metric-grid">'+execMetric('Visit periode',visit.n||0,'⌖','#555fc9','#ebeeff','<span>Hasil periode filter</span>',"go('visit')")+execMetric('Skor rata-rata',visit.avg==null?'—':visit.avg+'%','★','#109f79','#e2f8f1','<span>Skor kunjungan</span>',"go('visit')")+execMetric('Menunggu validasi',visit.pending||0,'✓','#ca851f','#fff2df','<span>Approval manager</span>',"go('visit')")+execMetric('Issue dari periode masih pending',pending,'⚠','#d04d61','#fff0f1','<span>Temuan dari periode terpilih</span>',"goIssues('pending')")+'</div>';
+   html+='<div class="exec-split"><div class="exec-card">'+execHead('Visit schedule reference','Agenda pada tanggal acuan '+fmtTgl(tr.refDate||S.meta.today)+'.')+execVisitSchedule(tr)+'</div><div class="exec-card">'+execHead('Field corrective action','Semua temuan tidak sesuai masuk daftar Pending Matter.')+'<p style="font-size:12px;color:#758199">Tindak lanjut wajib memiliki PIC, due date, status, dan bukti penyelesaian.</p><div class="exec-action"><button class="btn p" onclick="goIssues(\'pending\')">Buka Pending Matter</button><button class="btn" onclick="go(\'jadwal\')">Jadwal Visit</button><button class="btn" onclick="go(\'visit\')">Riwayat & Validasi</button></div></div></div>';
  }else{
    html+=execHead('Store performance scorecard','Pantau skor berbobot dan identifikasi toko yang memerlukan coaching.');
-   html+='<div class="exec-split"><div class="exec-card">'+execHead('Ranking 12 toko','Skor sesuai data tracking.')+execScore(tr,12)+'</div><div class="exec-card">'+execHead('Performance coaching guide','Tindak lanjut untuk toko dengan skor atau kepatuhan rendah.')+execFindings(ms,rows)+'</div></div>';
+   html+='<div class="exec-split"><div class="exec-card">'+execHead('Ranking toko terpilih','Skor menggunakan seluruh rentang filter.')+execScore(tr,12)+'</div><div class="exec-card">'+execHead('Performance coaching guide','Tindak lanjut untuk toko dengan skor atau kepatuhan rendah.')+execFindings(ms,rows)+'</div></div>';
    html+='<div class="exec-card">'+execHead('Detail komponen scorecard','Komponen checklist, briefing, DSO, visit, serta masalah tepat waktu.','<button class="btn s" onclick="exportActive()">↓ CSV</button>')+renderScorecard(tr)+'</div>';
  }
  $('pDash').innerHTML=html+'</div>';
@@ -2915,9 +2946,12 @@ renderIssues=function(){
   return html;
  }
  function prStatus(s){const cls=s==='Selesai'?'pr-done':s==='Menunggu Validasi'?'pr-pending':s==='Terlewat'?'pr-late':s==='Perlu Revisi'?'pr-revise':'';return '<span class="pr-badge '+cls+'">'+esc(s||'—')+'</span>';}
+ let dcoHistorySearchTimer;
+ function dcoPeriodHistorySearch(){clearTimeout(dcoHistorySearchTimer);dcoHistorySearchTimer=setTimeout(()=>loadPeriodHistory(),400);}
+ function prHistoryFilterParams(){return {type:$('prHistType').value||null,toko:isMgr()?$('prHistStore').value:'SEMUA',from:$('prHistFrom').value||null,to:$('prHistTo').value||null,status:$('prHistStatus').value||null,q:$('prHistSearch').value.trim()||null};}
  function prVisibleHistoryRows(){const status=$('prHistStatus')&&$('prHistStatus').value||'',query=String($('prHistSearch')&&$('prHistSearch').value||'').trim().toLowerCase();return (S.periodHistoryRows||[]).filter(r=>(!status||r.validation_status===status)&&(!query||[r.toko,r.report_type,r.period_key,r.submitted_by,r.validation_note].some(v=>String(v||'').toLowerCase().includes(query))));}
  function prRenderHistory(){
-  const allRows=S.periodHistoryRows||[],status=$('prHistStatus')&&$('prHistStatus').value||'',search=String($('prHistSearch')&&$('prHistSearch').value||'').trim().toLowerCase();const rows=allRows.filter(r=>(!status||r.validation_status===status)&&(!search||[r.toko,r.report_type,r.period_key,r.submitted_by,r.validation_note].some(v=>String(v||'').toLowerCase().includes(search))));const total=S.periodHistoryTotal||allRows.length;const wrap=$('prHistory');if(!wrap)return;
+  const allRows=S.periodHistoryRows||[],status=$('prHistStatus')&&$('prHistStatus').value||'',search=String($('prHistSearch')&&$('prHistSearch').value||'').trim().toLowerCase();const rows=allRows.filter(r=>(!status||r.validation_status===status)&&(!search||[r.toko,r.report_type,r.period_key,r.submitted_by,r.validation_note].some(v=>String(v||'').toLowerCase().includes(search))));const total=Number.isFinite(+S.periodHistoryTotal)?+S.periodHistoryTotal:allRows.length;const wrap=$('prHistory');if(!wrap)return;
   const cs=['WEEKLY_SALES','WEEKLY_GENSET','MONTHLY_SALES','MONTHLY_APAR'];
   let html='<div class="card"><div class="pr-history-header"><h3>Riwayat & validasi</h3><button class="btn s" onclick="exportPeriodCsv()">↓ Export CSV Lengkap</button></div><p class="mu">'+total+' laporan, '+rows.length+' tampil. Data mengikuti hak akses pengguna.</p><div class="tbl"><table class="dco-fit-table dco-period-table"><thead><tr><th>Periode</th><th>Toko</th><th>Form</th><th>Dikirim</th><th>Validasi</th>'+(isMaster()?'<th>Pilih</th>':'')+'<th>Aksi</th></tr></thead><tbody>';
   rows.forEach((r,i)=>{
@@ -2966,7 +3000,7 @@ renderIssues=function(){
   const f=$('prHistFrom').value,to=$('prHistTo').value;
   if(f&&to&&f>to)return toast('Tanggal awal riwayat lebih besar dari tanggal akhir',true);
   const h=$('prHistory');if(h)h.innerHTML='<div class="card mu">Memuat riwayat...</div>';
-  try{const result=await call('periodList',{type:$('prHistType').value||null,toko:isMgr()?$('prHistStore').value:'SEMUA',from:f||null,to:to||null,limit:100,offset:0},true);
+  try{const result=await call('periodList',Object.assign(prHistoryFilterParams(),{from:f||null,to:to||null,limit:100,offset:0}),true);
    if(seq!==S.periodHistorySeq)return;
    S.periodHistoryRows=result.rows||[];S.periodHistoryTotal=Number(result.total)||0;S.periodHistoryHasMore=!!result.hasMore;prRenderHistory();
   }catch(e){if(seq===S.periodHistorySeq&&h)h.innerHTML='<div class="card pr-message">Gagal memuat riwayat: '+esc(prError(e))+'</div>';}
@@ -3039,13 +3073,13 @@ renderIssues=function(){
  function editPeriodRow(i){const r=prVisibleHistoryRows()[i];if(!r)return;
    $('prType').value=r.report_type;if(isMgr())$('prToko').value=r.toko;
    $('prDate').value=r.report_date;if(typeof dcoPeriodView==='function')dcoPeriodView('form');loadPeriodReports();}
- async function periodNextPage(){const old=S.periodHistoryRows||[];try{const r=await call('periodList',{type:$('prHistType').value||null,toko:isMgr()?$('prHistStore').value:'SEMUA',from:$('prHistFrom').value||null,to:$('prHistTo').value||null,limit:100,offset:old.length},true);
+ async function periodNextPage(){const old=S.periodHistoryRows||[];try{const r=await call('periodList',Object.assign(prHistoryFilterParams(),{limit:100,offset:old.length}),true);
     S.periodHistoryRows=old.concat(r.rows||[]);S.periodHistoryTotal=r.total;S.periodHistoryHasMore=r.hasMore;prRenderHistory();}
    catch(e){toast(prError(e),true);}}
  async function exportPeriodCsv(){
   const q=v=>'"'+String(v===null||v===undefined?'':typeof v==='object'?JSON.stringify(v):v).replace(/"/g,'""')+'"';
   const rows=[];let offset=0,total=0;
-  do{const r=await call('periodList',{type:$('prHistType').value||null,toko:isMgr()?$('prHistStore').value:'SEMUA',from:$('prHistFrom').value||null,to:$('prHistTo').value||null,limit:200,offset},true);
+  do{const r=await call('periodList',Object.assign(prHistoryFilterParams(),{limit:200,offset}),true);
     rows.push(...(r.rows||[]));offset+=(r.rows||[]).length;total=r.total;
     if(!r.hasMore)break;if(rows.length>=50000)throw new Error('Data terlalu besar, gunakan rentang tanggal lebih sempit');
    }while(offset<total);
@@ -3065,16 +3099,18 @@ renderIssues=function(){
    html+='</div><div class="exec-card"><div class="pr-totals">'+t.map(k=>{const subset=all.filter(x=>x.type===k),done=subset.filter(x=>x.id).length;
     return '<button class="pr-kpi" onclick="go(\'period\');document.getElementById(\'prType\').value=\''+k+'\';loadPeriodReports()"><strong>'+esc(typeLabels[k])+'</strong><span>'+done+'/'+subset.length+' toko sudah submit</span><div class="bar"><i style="width:'+(subset.length?Math.round(done/subset.length*100):0)+'%"></i></div></button>';}).join('')+'</div></div>';
    if(isMgr()){
-     const stores=[...new Set(all.map(x=>x.toko))];html+='<div class="exec-card"><h3>Tracking seluruh toko — Weekly & Monthly</h3><div class="tbl"><table><tr><th>Toko</th>'+t.map(k=>'<th>'+esc(typeLabels[k].replace(' Report',''))+'</th>').join('')+'</tr>';
+     const stores=[...new Set(all.map(x=>x.toko))];html+='<div class="exec-card"><h3>Tracking toko — Weekly & Monthly</h3><div class="tbl"><table><tr><th>Toko</th>'+t.map(k=>'<th>'+esc(typeLabels[k].replace(' Report',''))+'</th>').join('')+'</tr>';
      stores.forEach(st=>{html+='<tr><td>'+esc(st)+'</td>';t.forEach(k=>{const r=all.find(x=>x.toko===st&&x.type===k)||{};html+='<td>'+prStatus(r.status||'Belum Submit')+'</td>';});html+='</tr>';});html+='</table></div></div>';
    }
    return html;
  }
  async function loadPeriodDashboard(){const n=$('periodDashContent');if(!n)return;
-  try{const s=await call('periodSummary',{date:S.dashDate||S.meta.today},true);if(n.isConnected)n.innerHTML=prRenderExecutive(s);}
+  const current=S.dashScope||dcoDashboardScope();if(!current.snapshot){n.textContent='Periode yang dipilih belum berjalan; belum ada snapshot laporan.';return;}
+  try{const scope=S.dashScope||dcoDashboardScope(),s=await call('periodSummary',{date:scope.snapshot||S.meta.today},true);if(n.isConnected){if(scope.toko!=='SEMUA')s.items=(s.items||[]).filter(x=>x.toko===scope.toko);n.innerHTML='<p class="mu">Status pelaporan untuk tanggal acuan '+esc(fmtTgl(scope.snapshot||S.meta.today))+' · '+esc(scope.toko==='SEMUA'?'Semua toko':scope.toko)+'</p>'+prRenderExecutive(s);}}
   catch(e){if(n.isConnected)n.innerHTML='<div class="pr-message">Tidak dapat memuat tracking: '+esc(prError(e))+'</div>';}}
  async function loadPeriodicOverview(){const n=$('periodOverview');if(!n)return;
-  try{const s=await call('periodSummary',{date:S.dashDate||S.meta.today},true);
+  const current=S.dashScope||dcoDashboardScope();if(!current.snapshot){n.textContent='Periode yang dipilih belum berjalan; belum ada snapshot laporan.';return;}
+  try{const scope=S.dashScope||dcoDashboardScope(),s=await call('periodSummary',{date:scope.snapshot||S.meta.today},true);if(scope.toko!=='SEMUA')s.items=(s.items||[]).filter(x=>x.toko===scope.toko);
    if(n.isConnected)n.innerHTML='<div class="exec-card"><h3>Weekly & Monthly Reporting</h3><p class="mu">Pencapaian kepatuhan dari empat jenis laporan dan 12 toko</p>'+prRenderExecutive(s)+'<button class="btn p s" onclick="switchDashTab(\'periodic\')">Lihat tracking lengkap</button></div>';}
   catch(e){if(n.isConnected)n.innerHTML='<div class="pr-message">Report Weekly & Monthly belum tersedia: '+esc(prError(e))+'</div>';}}
  // Extend existing multi-photo hub. Evidence remains a Storage path list, not HTML files.
@@ -3087,7 +3123,7 @@ renderIssues=function(){
  updateEvidencePanel=function(kind,key){oldUpdate.apply(this,arguments);if(kind==='period'&&$('prMessage')){
   $('prMessage').textContent='Foto terunggah ke Storage; klik Kirim laporan untuk mencatat bukti pada report.';}};
  // Export functions for onclick handlers in classic-script generated HTML.
- Object.assign(window,{__dcoHistoryRowAt:i=>prVisibleHistoryRows()[i],prField,prRenderHistory,loadPeriodReports,loadPeriodHistory,prHistoryReset,prApproveSelected,submitPeriodReport,validatePeriodRow,editPeriodRow,periodNextPage,exportPeriodCsv,periodJump,loadPeriodDashboard,loadPeriodicOverview});
+ Object.assign(window,{__dcoHistoryRowAt:i=>prVisibleHistoryRows()[i],prField,prRenderHistory,loadPeriodReports,loadPeriodHistory,dcoPeriodHistorySearch,prHistoryReset,prApproveSelected,submitPeriodReport,validatePeriodRow,editPeriodRow,periodNextPage,exportPeriodCsv,periodJump,loadPeriodDashboard,loadPeriodicOverview});
  window.__dcoRenderPeriodDraft=function(){if($('prContent'))$('prContent').innerHTML=prForm();};
 })();
 
@@ -3255,7 +3291,7 @@ renderIssues=function(){
   // Add global task status to Executive Overview, using live manager-authorized data.
   const oldDash=window.renderDash;
   window.renderDash=function(ms,tr){oldDash(ms,tr);
-    if(!S.me||!isMgr()||S.dashTab&&S.dashTab!=='ringkasan')return;
+    if(!S.me||!isMgr()||S.dashTab&&S.dashTab!=='ringkasan'||(S.dashScope&&S.dashScope.toko!=='SEMUA'))return;
     const root=document.querySelector('#pDash .exec-root');if(!root)return;
     const holder=document.createElement('div');holder.className='exec-card';holder.id='routineExec';
     holder.innerHTML='<h3>Tugas Global & Campaign</h3><p class="mu">Memuat portofolio penugasan dari Supabase...</p>';root.appendChild(holder);
@@ -3263,7 +3299,7 @@ renderIssues=function(){
       if(!holder.isConnected)return;const active=rows.filter(r=>r.aktif!=='N'),
         typeCount=x=>active.filter(r=>(r.jenisTugas||'Operasional')===x).length,
         due=active.filter(r=>r.tenggat&&r.tenggat<S.meta.today).length;
-      holder.innerHTML='<div class="v6-section-head"><div><h3>Portofolio Tugas Global</h3><p>Template aktif untuk 12 toko • tugas selesai tetap dilacak di Assignment Checklist.</p></div><button class="btn s p" onclick="go(\'rutin\')">Kelola Tugas</button></div><div class="routine-stats"><div><span>Aktif</span><strong>'+active.length+'</strong></div><div><span>Campaign</span><strong>'+typeCount('Campaign')+'</strong></div><div><span>Project</span><strong>'+typeCount('Project')+'</strong></div><div><span>Kunjungan Sekolah</span><strong>'+typeCount('Kunjungan Sekolah')+'</strong></div><div><span>Tenggat lewat *</span><strong>'+due+'</strong></div></div><p class="mu">* Tenggat template, bukan jumlah tugas yang belum selesai. Progres per toko terlihat pada modul Assignment.</p>';
+      holder.innerHTML='<div class="v6-section-head"><div><h3>Portofolio Tugas Global</h3><p>Informasi template aktif perusahaan saat ini (di luar perhitungan filter periode). Progres tetap dilacak di Assignment Checklist.</p></div><button class="btn s p" onclick="go(\'rutin\')">Kelola Tugas</button></div><div class="routine-stats"><div><span>Aktif</span><strong>'+active.length+'</strong></div><div><span>Campaign</span><strong>'+typeCount('Campaign')+'</strong></div><div><span>Project</span><strong>'+typeCount('Project')+'</strong></div><div><span>Kunjungan Sekolah</span><strong>'+typeCount('Kunjungan Sekolah')+'</strong></div><div><span>Tenggat lewat *</span><strong>'+due+'</strong></div></div><p class="mu">* Tenggat template, bukan jumlah tugas yang belum selesai. Progres per toko terlihat pada modul Assignment.</p>';
     }).catch(e=>{if(holder.isConnected)holder.innerHTML='<h3>Tugas Global</h3><p class="mu">Tidak dapat memuat: '+esc(e.message||e)+'</p>';});
   };
 })();
@@ -3513,12 +3549,12 @@ const exportOld=exportActive;exportActive=function(){
 };
 // Campaign cards in Executive Overview. They never claim sales from manually logged daily revenue.
 const oldDash=renderDash;renderDash=function(ms,tr){oldDash(ms,tr);
- if(!isMgr()||S.dashTab&&S.dashTab!=='ringkasan')return;
+ if(!isMgr()||S.dashTab&&S.dashTab!=='ringkasan'||(S.dashScope&&S.dashScope.toko!=='SEMUA'))return;
  const root=document.querySelector('#pDash .exec-root')||by('pDash');if(!root)return;
  const hold=document.createElement('div');hold.className='exec-card';hold.innerHTML='<h3>Campaign Management</h3><p class="mu">Memuat campaign aktif &amp; realisasi order…</p>';root.appendChild(hold);
  call('campaignList',{},true).then(items=>{if(!hold.isConnected)return;
  const active=(items||[]).filter(x=>x.status==='Active'),sum=k=>active.reduce((a,r)=>a+Number(r[k]||0),0),target=sum('target_revenue'),revenue=sum('realized_revenue');
- hold.innerHTML='<div class="cp-section"><div><h3>Campaign Management</h3><p class="mu">Target &amp; closing dari semua campaign aktif • tidak dicampur dengan Tugas Global</p></div><button class="btn p s" onclick="go(\'campaign\')">Buka Campaign</button></div><div class="cp-kpis">'+cpMetric('Campaign aktif',num(active.length),'Program berjalan')+cpMetric('Target revenue',money(target),'Seluruh toko')+cpMetric('Realisasi closing',money(revenue),'Order Lunas / Terkirim','revenue')+cpMetric('Achievement',target?Math.round(revenue/target*100)+'%':'—','Target campaign')+'</div>';
+ hold.innerHTML='<div class="cp-section"><div><h3>Campaign Management</h3><p class="mu">Status campaign perusahaan saat ini, bukan KPI berdasarkan rentang filter periode</p></div><button class="btn p s" onclick="go(\'campaign\')">Buka Campaign</button></div><div class="cp-kpis">'+cpMetric('Campaign aktif',num(active.length),'Program berjalan')+cpMetric('Target revenue',money(target),'Seluruh toko')+cpMetric('Realisasi closing',money(revenue),'Order Lunas / Terkirim','revenue')+cpMetric('Achievement',target?Math.round(revenue/target*100)+'%':'—','Target campaign')+'</div>';
  }).catch(e=>{if(hold.isConnected)hold.innerHTML='<h3>Campaign Management</h3><p class="mu">Modul campaign belum aktif: '+cpEsc(e.message||e)+'</p>';});
 };
 

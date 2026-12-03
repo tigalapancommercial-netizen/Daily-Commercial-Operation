@@ -37,7 +37,7 @@ export async function api(action, p, sesi) {
       periodValidate: () => P.validate_(ctx, p),
       periodSummary: () => P.summary_(ctx, p),
       list: () => C.list_(ctx, p.type, p.filter),
-      storeSummary: () => R.storeSummary_(ctx, p.tanggal),
+      storeSummary: () => R.storeSummary_(ctx, p.tanggal, { from: p.from, to: p.to, toko: p.toko }),
       issueList: () => C.issueList_(ctx, p.filter),
       issueUpdate: () => C.issueUpdate_(ctx, p.data),
       exportData: () => R.exportData_(ctx, p.module, p.filter),
