@@ -58,6 +58,7 @@ export async function tracking_(ctx, from, to, tokoF) {
   };
   const ckByDate = byDate(D.ceklis), msByDate = byDate(D.masalah), dsoByDate = byDate(D.dso), visitByDate = byDate(D.visit);
   const grid = {}, score = {}, forms = cfg.dsoForms.map(f => f.id);
+  const summary = { briefingSubmitted: 0, briefingExpected: 0, checklistDone: 0, checklistExpected: 0, dsoSubmitted: 0, dsoExpected: 0, storeCount: tokoList.length };
   for (const t of tokoList) {
     grid[t]={};
     const agg={ckD:0,ckT:0,lapor:0,dsoS:0,dsoOT:0,dsoA:0,dsoExp:0};
@@ -70,6 +71,12 @@ export async function tracking_(ctx, from, to, tokoF) {
       agg.dsoExp+=forms.length;forms.forEach(f=>{const v=dso[f];if(v){agg.dsoS++;if(!v.includes('!'))agg.dsoOT++;if(v[0]==='A')agg.dsoA++;}});
       if(dates.includes(day))grid[t][day]={ckTot:tot,ckDone:done,msLapor:ms.length,msNihil:ms.some(m=>/^nihil$/i.test(String(m.masalah||'').trim())),dso};
     }
+    summary.briefingSubmitted += agg.lapor;
+    summary.briefingExpected += elapsedDays;
+    summary.checklistDone += agg.ckD;
+    summary.checklistExpected += agg.ckT;
+    summary.dsoSubmitted += agg.dsoS;
+    summary.dsoExpected += agg.dsoExp;
     const msT=D.masalah.filter(m=>m.toko===t), op=msT.filter(m=>m.status!=='Selesai'&&m.status!=='Dibatalkan'), ov=op.filter(m=>m.dueDate&&m.dueDate<td);
     const vis=D.visit.filter(v=>v.toko===t&&v.tanggal>=from&&v.tanggal<=to).sort((a,b)=>b.tanggal.localeCompare(a.tanggal));
     const visAvg=vis.length?vis.reduce((a,v)=>a+(+v.finalScore||0),0)/vis.length:null;
@@ -87,7 +94,7 @@ export async function tracking_(ctx, from, to, tokoF) {
   const reference=todayOrEnd>=from?todayOrEnd:from;
   const jd=schedules.filter(j=>j.tanggal===reference).sort((a,b)=>String(a.jamMulai).localeCompare(String(b.jamMulai)));
   return {from,to,periodDays,elapsedDays,dates,chartFrom:dates[0]||'',chartTo:dates.at(-1)||'',chartLimited:elapsedDays>31,refDate:reference,
-    toko:tokoList,grid,score,forms:cfg.dsoForms,bobot:cfg.bobot,
+    toko:tokoList,grid,score,summary,forms:cfg.dsoForms,bobot:cfg.bobot,
     visit:{n:visR.length,avg:visR.length?Math.round(visR.reduce((a,v)=>a+(+v.finalScore||0),0)/visR.length):null,rating:rd,pending:visR.filter(v=>!['Y','Approved'].includes(v.validasi)).length},
     rutinAktif:D.rutin.filter(r=>r.aktif!=='N'&&tokoList.some(t=>rutinBerlaku_(r,reference,t))).length,
     jadwalHariIni:jd,jadwalMinggu:schedules.length};

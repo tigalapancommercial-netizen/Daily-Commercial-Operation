@@ -2,8 +2,8 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<title>Assignment Checklist Store</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Daily Commercial Operation | Tigalapan Indonesia</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <script type="module" src="/src/main.js"></script>
 <style>
@@ -1048,6 +1048,49 @@ aside button span{white-space:normal;line-height:1.22;overflow-wrap:break-word;f
 .dco-dashboard-scope span{font-size:11px;color:#526b90;line-height:1.45}
 @media(max-width:650px){.dco-dashboard-scope{padding:10px;align-items:flex-start}.dco-dashboard-scope>*{width:100%}}
 </style>
+
+<style id="dco-v36-design">
+/* V36: visual consistency and responsive layout, no business-rule changes */
+:root{--bg:#f3f6fc;--bd:#e5eaf2;--tx:#17253d;--mu:#63748b;--sb:#121e39;--sh:0 3px 14px rgba(15,30,60,.04),0 16px 36px rgba(15,30,60,.035)}
+html{scroll-behavior:smooth}body{background:linear-gradient(180deg,#f2f5fc 0%,#f8fafc 330px);color:var(--tx)}
+.app{min-width:0}main{max-width:1920px;margin:auto;padding:18px clamp(12px,1.45vw,28px) 60px;overflow:clip}
+aside{background:linear-gradient(180deg,#121e39 0%,#1c2849 100%);box-shadow:4px 0 20px rgba(15,23,42,.07)}
+aside button{border-radius:10px;min-width:0}aside button:hover{background:rgba(255,255,255,.09)}aside button.on{box-shadow:inset 3px 0 0 #a5b4fc,0 3px 12px rgba(0,0,0,.08)}
+.top{background:linear-gradient(100deg,#293b79,#554ab2 75%,#6855ad);min-height:58px;box-shadow:0 3px 16px rgba(41,59,121,.15)}
+.top h1{font-size:17px;letter-spacing:-.025em}.top .btn{min-height:34px}
+.card,.exec-card,.vsec,.ckrow,.dsoit{border:1px solid var(--bd);box-shadow:var(--sh);border-radius:15px}
+.card{padding:14px 16px}.exec-card{min-width:0;overflow:hidden}.exec-metric{min-width:0}
+.btn{border-radius:10px;min-height:35px;transition:background .15s,border-color .15s,box-shadow .15s,transform .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 5px 14px rgba(34,43,82,.08)}.btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #818cf8;outline-offset:2px}
+input,select,textarea{border-color:#d9e1ec;border-radius:9px;background:#fff}
+#filterCard{scroll-margin-top:74px;background:#fff!important;border:1px solid #dfe6f1;box-shadow:0 5px 20px rgba(38,48,83,.045)}
+#filterCard>.row{display:grid;grid-template-columns:minmax(180px,1.5fr) minmax(150px,1fr) minmax(140px,1fr) minmax(140px,1fr) repeat(2,auto);align-items:end;gap:10px}
+#filterCard>.row>div{min-width:0!important;max-width:100%;grid-column:auto!important;flex:none!important}#filterCard .row>div:has(#fWeekBox){grid-column:auto}
+#filterCard .row label{font-size:10.5px;font-weight:750;letter-spacing:.03em;color:#52627b}#filterCard .row select,#filterCard .row input{min-width:0;min-height:38px}
+#fWeekBox,#fWeekRange{grid-column:auto!important}
+.dco-v36-toolbar{border-top:1px solid #edf1f7;margin-top:12px;padding-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.dco-v36-quick{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.dco-v36-quick>span{font-size:11px;color:#64748b;font-weight:750;margin-right:4px}
+.dco-v36-chip{border:1px solid #dce4ef;background:#f8faff;color:#445673;border-radius:9px;min-height:29px;padding:5px 11px;cursor:pointer;font-weight:700;font-size:11.5px}
+.dco-v36-chip:hover,.dco-v36-chip.selected{background:#eae9ff;border-color:#a7a4f4;color:#4134ac}
+.dco-v36-filter-feedback{display:flex;align-items:center;gap:7px;min-width:0;flex:1 1 350px;padding:8px 11px;border-radius:10px;background:#f5f7fb;color:#66758b;font-size:11.5px;line-height:1.4}
+.dco-v36-filter-feedback.ok{background:#edfaf3;color:#145f42}.dco-v36-filter-feedback.error{background:#fff2f2;color:#a12835}.dco-v36-filter-feedback.loading{background:#edf2ff;color:#373c87}
+.dco-v36-status-dot{width:8px;height:8px;flex:0 0 8px;border-radius:100%;background:#94a3b8}.ok .dco-v36-status-dot{background:#16a34a}.error .dco-v36-status-dot{background:#dc2626}.loading .dco-v36-status-dot{background:#6366f1;animation:pulse 1.5s infinite}
+.dco-v36-source{margin-left:auto;color:inherit;opacity:.75;font-weight:750;white-space:nowrap}.dco-v36-divider{opacity:.45}
+.dco-v36-loading,.dco-v36-error{border:1px solid #e1e8f2;border-radius:18px;background:#fff;min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:26px;text-align:center;box-shadow:var(--sh)}
+.dco-v36-loading-icon{font-size:30px;color:#6b62cd;animation:spin 1.8s linear infinite}.dco-v36-loading b{font-size:17px}.dco-v36-loading p,.dco-v36-error p{font-size:12px;color:#63748b;margin:0;max-width:500px}.dco-v36-error strong{font-size:18px;color:#ae283f}.dco-v36-error .btn{margin-top:8px}
+.dco-v36-period-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 18px}
+.dco-v36-period-stats>div{background:#fff;border:1px solid #e4e9f2;border-radius:13px;padding:13px 16px;display:flex;justify-content:space-between;align-items:center;gap:14px;min-width:0}
+.dco-v36-period-stats span{font-size:11px;color:#69778f;font-weight:700}.dco-v36-period-stats b{white-space:nowrap;font-size:18px;color:#31457e;letter-spacing:-.025em}
+.exec-snapshot-date{display:block;font-size:14px;font-weight:850;margin:4px 0 7px;white-space:nowrap}.exec-current{min-width:0}
+.tbl{max-width:100%;overflow-x:auto;scrollbar-width:thin}table{table-layout:auto}th,td{box-sizing:border-box}th{background:#f4f6fc;color:#425278}td{overflow-wrap:anywhere}
+#pDash .exec-block-head{gap:12px;flex-wrap:wrap}#pDash .exec-block-head h3{letter-spacing:-.015em}
+@media(max-width:1350px){#filterCard>.row{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:900px){#filterCard>.row{grid-template-columns:repeat(2,minmax(0,1fr))}.dco-v36-period-stats{grid-template-columns:1fr 1fr}main{padding:12px}}
+@media(max-width:590px){#filterCard>.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}#filterCard>.row>.mgr:has(#fToko){grid-column:1/-1!important}.dco-v36-period-stats{grid-template-columns:1fr}.dco-v36-toolbar{align-items:stretch}.dco-v36-filter-feedback{flex:1 1 100%}.dco-v36-quick{flex-wrap:wrap}.dco-v36-source{margin-left:0}.exec-hero{min-width:0}main{padding:10px 10px 70px}}
+.dco-v36-filter-feedback{flex-wrap:wrap;overflow-wrap:anywhere;white-space:normal}
+@media(max-width:590px){.dco-v36-filter-feedback{display:block;min-width:0;padding:10px 12px;line-height:1.7;overflow-wrap:anywhere}.dco-v36-status-dot{display:inline-block;margin-right:7px;vertical-align:middle}.dco-v36-source{display:inline-block;margin-left:6px;white-space:normal}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.dco-v36-loading-icon,.loading .dco-v36-status-dot{animation:none}}
+</style>
 </head>
 <body>
 <div id="load"></div><div id="toast"></div><div id="lb" class="lb" onclick="this.classList.remove('on')"><img id="lbimg"></div>
@@ -2073,18 +2116,19 @@ function execVisitSchedule(tr){var arr=(tr.jadwalHariIni||[]).slice(0,6);if(!arr
  return '<div class="exec-store-list">'+arr.map(function(j){return '<div class="exec-store-row" onclick="go(\'jadwal\')" role="button"><span class="sdot ok"></span><span class="name">'+esc(j.toko||'—')+' <span style="font-weight:500;color:#8791a5">· '+esc(j.pic||'—')+'</span></span><span class="state">'+esc(parseHour(j.jamMulai)||'')+'</span></div>';}).join('')+'</div>';}
 renderDash=function(ms,tr){if(!tr||!S.meta)return;S._ms=ms;S.tr=tr;var date=S.dashDate||"",rows=Array.isArray(S.storeSummary)?S.storeSummary:[],open=ms.filter(execOpen),late=open.filter(isLate),done=ms.filter(function(x){return x.status==='Selesai';}),hi=open.filter(function(x){return x.prioritas==='Kritis'||x.prioritas==='Tinggi';}),reported=rows.filter(function(x){return x.masalah&&x.masalah.lapor>0;}).length,total=rows.length||tr.toko.length||0,coverage=total?Math.round(100*reported/total):0,visit=tr.visit||{},pending=rows.reduce(function(a,x){return a+execSafeNum(x.issues&&x.issues.pending);},0);
  var tab=S.dashTab||'ringkasan',tabs=[['ringkasan','01 · Overview'],['kepatuhan','02 · Kepatuhan'],['masalah','03 · Action Plan'],['visit','04 · Visit & Issue'],['score','05 · Scorecard'],['periodic','06 · Weekly & Monthly']],f=filter();
- var header='<div class="exec-hero"><div><span class="exec-eyebrow">TSI · COMMERCIAL OPERATIONS</span><h2>Executive Control Center</h2><p>Monitoring operasional, akuntabilitas PIC, dan kepatuhan 12 store — satu ruang keputusan terintegrasi.</p></div><div class="exec-current"><span class="status"><span class="exec-live-dot"></span> Data operasional</span><small>Tanggal monitoring</small><input type="date" aria-label="Tanggal monitoring" title="Pilih tanggal laporan toko" style="width:168px;padding:7px 9px;font-weight:800;color:#293e64" value="'+esc(date)+'" onchange="loadStoreMatrix(this.value)"></div></div>';
+ var header='<div class="exec-hero"><div><span class="exec-eyebrow">TSI · COMMERCIAL OPERATIONS</span><h2>Executive Control Center</h2><p>Monitoring operasional, akuntabilitas PIC, dan kepatuhan 12 store — satu ruang keputusan terintegrasi.</p></div><div class="exec-current"><span class="status"><span class="exec-live-dot"></span> Data operasional</span><small>Snapshot kepatuhan</small><b class="exec-snapshot-date">'+esc(date?fmtTgl(date):'Belum ada')+'</b><button type="button" class="btn s" onclick="document.getElementById(&quot;filterCard&quot;).scrollIntoView()">Ubah filter ↑</button></div></div>';
  var nav='<div class="exec-nav" role="tablist" aria-label="Tampilan dashboard">'+tabs.map(function(x){return '<button role="tab" aria-selected="'+(tab===x[0])+'" class="btn '+(tab===x[0]?'on':'')+'" onclick="switchDashTab(\''+x[0]+'\')">'+x[1]+'</button>';}).join('')+'</div>';
  var html='<div class="exec-root"><div class="dco-dashboard-scope"><b>'+esc(dcoPeriodScopeText())+'</b><span>Snapshot kepatuhan: '+esc(date?fmtTgl(date):'belum tersedia')+' · Skor dihitung untuk seluruh periode'+(tr.chartLimited?' · Grafik harian: '+esc(fmtTgl(tr.chartFrom))+' – '+esc(fmtTgl(tr.chartTo)):'')+'</span></div>'+nav;
  if(tab==='ringkasan'){
    html+=execHead('Health overview','Skor dan temuan mengikuti rentang data; briefing dan checklist kepatuhan adalah snapshot tanggal akhir.');
    html+='<div class="exec-metric-grid">'+
-    execMetric('Briefing toko',reported+' / '+total,'📣','#159775','#e2f8f1','<span>'+coverage+'% toko · snapshot tanggal akhir</span>',"switchDashTab('kepatuhan')")+
+    execMetric('Briefing periode',execSafeNum(tr.summary&&tr.summary.briefingSubmitted)+' / '+execSafeNum(tr.summary&&tr.summary.briefingExpected),'📣','#159775','#e2f8f1','<span>Hari-toko tercatat · '+(tr.elapsedDays||0)+' hari</span>',"switchDashTab('kepatuhan')")+
     execMetric('Action masih terbuka',open.length,'📋','#6857e9','#eeebff','<span>Periode filter</span>',"switchDashTab('masalah')")+
     execMetric('Masalah overdue',late.length,'⏱','#e14e59','#fff0f1','<span>Butuh pemulihan</span>',"execOpenModule('MASALAH',{periode:'semua',khusus:'terlambat'})")+
     execMetric('Prioritas kritis / tinggi',hi.length,'⚠','#d9891b','#fff2df','<span>Belum selesai</span>',"execOpenModule('MASALAH',{periode:'semua',khusus:'kritis'})")+
     execMetric('Visit periode',visit.n||0,'📍','#555fc9','#ebeeff','<span>Rata-rata '+(visit.avg==null?'—':visit.avg+'%')+'</span>',"switchDashTab('visit')")+
     execMetric('Issue dari periode masih pending',pending,'🔎','#cd6c32','#fff1e9','<span>Status terkini dari issue periode</span>',"goIssues('pending')")+'</div>';
+   html+='<div class="dco-v36-period-stats"><div><span>Checklist selesai · periode</span><b>'+execSafeNum(tr.summary&&tr.summary.checklistDone)+' / '+execSafeNum(tr.summary&&tr.summary.checklistExpected)+'</b></div><div><span>DSO terkirim · periode</span><b>'+execSafeNum(tr.summary&&tr.summary.dsoSubmitted)+' / '+execSafeNum(tr.summary&&tr.summary.dsoExpected)+'</b></div><div><span>Briefing toko · snapshot</span><b>'+reported+' / '+total+'</b></div></div>';
    html+='<div class="exec-split">';
    html+='<div class="exec-card">'+execHead('Action requiring attention','Diurutkan berdasarkan keterlambatan dan prioritas; klik untuk membuka Rekap Masalah.','<button class="btn s" onclick="switchDashTab(\'masalah\')">Lihat semua</button>')+execIssueRows(ms,7)+'</div>';
    html+='<div class="exec-card">'+execHead('Briefing compliance','Status input masing-masing toko pada '+esc(fmtTgl(date))+'.','<button class="btn s" onclick="switchDashTab(\'kepatuhan\')">Detail status</button>')+execStoreList(rows)+'</div></div>';
@@ -4342,6 +4386,96 @@ Object.assign(window,{loadCampaignUI,cpList,cpReload,cpChoose,cpTab,cpEditCampai
  var previousView=window.dcoPeriodView;
  window.dcoPeriodView=function(mode){var result=previousView&&previousView.apply(this,arguments);if(typeof window.dcoHistoryVisibility==='function')window.dcoHistoryVisibility();if(mode==='history')dcoPeriodHistDisplay();return result;};
  document.addEventListener('DOMContentLoaded',function(){if($('prHistMode'))dcoPeriodHistDisplay();});
+})();
+</script>
+
+<script>
+/* V36: authoritative filter reconciliation for Dashboard; rest of modules retain existing flows. */
+(function () {
+  'use strict';
+  var previousRefresh = refresh;
+  var lastAppliedKey = '', appliedAt = null;
+  var scopeKey = function (x) { return [x.from||'', x.to||'', x.toko||'SEMUA'].join('|'); };
+  var scopeLabel = function (x) {
+    var store = x.toko==='SEMUA'?'Semua toko':x.toko;
+    var date = (x.from?fmtTgl(x.from):'Data awal')+' – '+fmtTgl(x.to||S.meta.today);
+    return store+' · '+date;
+  };
+  function feedback(kind, content) {
+    var box = document.getElementById('dcoFilterFeedback');
+    if(!box)return;
+    box.className = 'dco-v36-filter-feedback '+kind;
+    box.innerHTML = '<span class="dco-v36-status-dot" aria-hidden="true"></span>'+content;
+  }
+  function countString(x){return Number(x||0).toLocaleString('id-ID');}
+  function proveResponse(scope, rows, tr, summary) {
+    if(!Array.isArray(rows))throw new Error('Data masalah tidak valid dari server.');
+    if(!tr || !Array.isArray(tr.toko) || !tr.score || !tr.summary)throw new Error('Server masih menggunakan kode tracking lama. Upload src/server/report.js V36 dan deploy ulang.');
+    if(scope.from && tr.from!==scope.from)throw new Error('Tanggal awal server tidak cocok dengan filter.');
+    if(scope.to && tr.to!==scope.to)throw new Error('Tanggal akhir server tidak cocok dengan filter.');
+    if(scope.toko!=='SEMUA' && (tr.toko.length!==1 || tr.toko[0]!==scope.toko))throw new Error('Toko pada hasil tracking tidak cocok dengan pilihan.');
+    if(!Array.isArray(summary))throw new Error('Ringkasan toko bukan daftar yang valid.');
+    if(scope.snapshot && tr.toko.length && summary.length!==tr.toko.length)throw new Error('Jumlah toko snapshot tidak cocok dengan jumlah toko hasil tracking.');
+    if(rows.some(function(x){return (scope.toko!=='SEMUA'&&x.toko!==scope.toko)||(scope.from&&x.tanggal<scope.from)||(scope.to&&x.tanggal>scope.to);}))throw new Error('Ada data masalah di luar filter. Periksa sumber database.');
+    if(summary.some(function(x){return (scope.snapshot&&x.tanggal!==scope.snapshot)||(scope.toko!=='SEMUA'&&x.toko!==scope.toko);}))throw new Error('Tanggal snapshot/toko tidak cocok dengan filter.');
+    var counts=tr.summary;
+    ['briefingSubmitted','briefingExpected','checklistDone','checklistExpected','dsoSubmitted','dsoExpected'].forEach(function(k){if(!Number.isFinite(Number(counts[k])))throw new Error('Ringkasan server tidak lengkap: '+k);});
+  }
+  function quickButtons() {
+    if(document.getElementById('dcoV36Quick'))return;
+    var filterCard = document.getElementById('filterCard');
+    if(!filterCard)return;
+    var toolbar=document.createElement('div');toolbar.id='dcoV36Quick';toolbar.className='dco-v36-toolbar';
+    toolbar.innerHTML='<div class="dco-v36-quick"><span>Periode cepat</span><button type="button" class="dco-v36-chip" data-preset="hari">Hari ini</button><button type="button" class="dco-v36-chip" data-preset="minggu">Minggu</button><button type="button" class="dco-v36-chip" data-preset="bulan">Bulan</button><button type="button" class="dco-v36-chip" data-preset="tahun">Tahun</button></div><div id="dcoFilterFeedback" role="status" aria-live="polite" class="dco-v36-filter-feedback idle"><span class="dco-v36-status-dot"></span> Pilih toko dan periode untuk menampilkan data terbaru.</div>';
+    filterCard.appendChild(toolbar);
+    toolbar.querySelectorAll('[data-preset]').forEach(function(b){b.addEventListener('click',function(){if(b.dataset.preset==='minggu' && S.meta && document.getElementById('fWeek'))document.getElementById('fWeek').value=dcoDateToWeek(S.meta.today);dcoMainPeriodChange(b.dataset.preset);});});
+  }
+  function syncButtons(){
+    var root=document.getElementById('dcoV36Quick'); if(!root)return;
+    var cur=document.getElementById('fPeriode').value;
+    root.querySelectorAll('[data-preset]').forEach(function(b){b.classList.toggle('selected',b.dataset.preset===cur);});
+  }
+  window.dcoV36FilterStatus = function(){return {appliedKey:lastAppliedKey,appliedAt:appliedAt};};
+  refresh=function(manual){
+    if(S.tab!=='dash')return previousRefresh.apply(this,arguments);
+    quickButtons();syncButtons();
+    if(!S.meta)return Promise.resolve(false);
+    var scope=dcoDashboardScope(), seq=S.refreshSeq=(S.refreshSeq||0)+1;
+    var icon=document.getElementById('refIc');if(icon)icon.classList.add('spin');
+    if(!dcoDateRangeValid(scope.from,scope.to)){
+      feedback('error','Rentang tanggal tidak valid. Pilih tanggal awal yang tidak melebihi tanggal akhir.');
+      if(icon)icon.classList.remove('spin');return Promise.resolve(false);
+    }
+    var requestedKey=scopeKey(scope);
+    feedback('loading','Memuat data: <b>'+esc(scopeLabel(scope))+'</b> · menunggu tiga sumber data');
+    document.getElementById('pDash').innerHTML='<div class="dco-v36-loading" aria-live="polite"><div class="dco-v36-loading-icon">↻</div><b>Memverifikasi filter Dashboard…</b><span>'+esc(scopeLabel(scope))+'</span><p>Angka lama disembunyikan sampai semua sumber data selesai diperiksa.</p></div>';
+    var query={from:scope.from||'',to:scope.to||'',toko:scope.toko};
+    return Promise.all([
+      call('list',{type:'MASALAH',filter:query},true),
+      call('tracking',query,true),
+      scope.snapshot?call('storeSummary',{tanggal:scope.snapshot,from:scope.from,to:scope.to,toko:scope.toko},true):Promise.resolve([])
+    ]).then(function(results){
+      if(seq!==S.refreshSeq || S.tab!=='dash')return false;
+      proveResponse(scope,results[0],results[1],results[2]);
+      // Commit the visible scope atomically AFTER data verification.
+      S.dashScope=Object.assign({},scope);S.dashDate=scope.snapshot;S._ms=results[0];S.tr=results[1];S.storeSummary=results[2];
+      lastAppliedKey=requestedKey;appliedAt=new Date();
+      renderDash(results[0],results[1]);
+      feedback('ok','<b>Filter aktif:</b> '+esc(scopeLabel(scope))+' <span class="dco-v36-divider">·</span> '+countString(results[1].summary.storeCount)+' toko · '+countString(results[1].elapsedDays)+' hari berjalan <span class="dco-v36-divider">·</span> '+appliedAt.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Makassar'})+' WITA'+' <span class="dco-v36-source">3 sumber diverifikasi</span>');
+      // Notifications are live/current and are deliberately not part of the dated KPI.
+      call('notif',{},true).then(function(n){if(seq===S.refreshSeq&&S.tab==='dash'){S.notif=n;renderNotif();}}).catch(function(){/* Notifications do not distort Dashboard KPIs. */});
+      return true;
+    }).catch(function(error){
+      if(seq!==S.refreshSeq||S.tab!=='dash')return false;
+      var msg=String(error&&error.message||error);
+      feedback('error','<b>Filter belum diterapkan.</b> '+esc(msg));
+      document.getElementById('pDash').innerHTML='<div class="dco-v36-error"><strong>Data tidak dapat diverifikasi</strong><p>'+esc(msg)+'</p><p>Dashboard tidak menampilkan angka lama agar tidak menyesatkan.</p><button type="button" class="btn p" onclick="refresh(true)">↻ Coba lagi</button></div>';
+      return false;
+    }).finally(function(){if(seq===S.refreshSeq&&icon)icon.classList.remove('spin');});
+  };
+  var previousGo=go;
+  go=function(tab){var result=previousGo.apply(this,arguments);quickButtons();syncButtons();return result;};
+  document.addEventListener('DOMContentLoaded',function(){quickButtons();syncButtons();});
 })();
 </script>
 </body>
