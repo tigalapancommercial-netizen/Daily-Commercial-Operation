@@ -8,6 +8,7 @@ su postgres -c "psql -q -c 'drop database if exists $DB' -c 'create database $DB
 run tests/sql/00_supabase_stub.sql
 run supabase/migrations/20261112_006_dco_parity.sql && echo "OK   migrasi 006 (pertama)"
 run supabase/migrations/20261112_006_dco_parity.sql && echo "OK   migrasi 006 (ulang, idempotent)"
+run supabase/migrations/20261208_008_v10.sql && run supabase/migrations/20261208_008_v10.sql && echo "OK   migrasi 008 v10 (2x, idempotent)"
 if [ -f supabase/data_import/20261112_007_import_data.sql ]; then
   run supabase/data_import/20261112_007_import_data.sql && run supabase/data_import/20261112_007_import_data.sql && echo "OK   impor data 007 (2x, tanpa duplikat)"
 fi

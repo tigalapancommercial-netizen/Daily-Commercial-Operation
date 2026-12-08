@@ -5,8 +5,7 @@ import { getCfg_ } from './core.js';
 import { buildXlsx, inspectXlsx, u8ToB64, b64ToU8, sha256Hex, downloadBytes } from '../xlsx.js';
 
 // ================= FOTO =================
-export async function uploadFoto_(ctx, dataUrl, options = {}) { const out = await uploadPhoto(ctx.token, dataUrl, options); return { id: out.path, receipt: out.receipt }; }
-export async function photoReceipt_(ctx, id) { return rpc('dco_photo_receipt', {p_token:ctx.token, p_path:String(id||'')}); }
+export async function uploadFoto_(ctx, dataUrl) { return { id: await uploadPhoto(ctx.token, dataUrl) }; }
 export async function fotoB64_(id) {
   id = String(id || '');
   if (!STORAGE_PATH_RE.test(id)) return '';   // ID Drive lama: tampil via thumbnail Drive; tidak bisa diambil dari browser
@@ -172,4 +171,22 @@ export async function syncMasalah_(ctx) {
   if (update.length) await ctx.save('MASALAH', update, 'update');
   if (fresh.length) await ctx.save('MASALAH', fresh, 'insert');
   return { added: fresh.length, updated: update.length, existing: current.length, sourceValid: Object.keys(seen).length };
+}
+
+// ================= v10: Kualitas Data & Galeri Bukti =================
+export async function dataCheck_(ctx, from, to) { mustMgr_(ctx.me); return ctx.call('dco_data_check', { p_from: from || '', p_to: to || '' }); }
+export async function fixDates_(ctx, type, ids) {
+  mustMaster_(ctx.me); if (!ids || !ids.length) throw new Error('Tidak ada data terpilih');
+  const r = await ctx.call('dco_fix_dates', { p_type: type, p_ids: ids }); ctx.invalidate(type); return r;
+}
+export async function photoList_(ctx, from, to, toko) {
+  const rows = await ctx.call('dco_photo_list', { p_from: from || '', p_to: to || '', p_toko: toko || 'SEMUA' });
+  return (rows || []).map((r) => {
+    let ids = [];
+    if (r.modul === 'DSO' || r.modul === 'Visit') { try { const o = JSON.parse(r.foto || '{}'); ids = Object.keys(o).map((k) => ({ k, v: o[k] })); } catch (e) { ids = []; } }
+    else ids = String(r.foto || '').split(',').filter(Boolean).map((v) => ({ k: '', v }));
+    const out = [];
+    ids.forEach((x) => String(x.v || '').split(',').filter(Boolean).forEach((v) => out.push({ foto: v.trim(), item: x.k })));
+    return Object.assign({}, r, { fotos: out });
+  });
 }

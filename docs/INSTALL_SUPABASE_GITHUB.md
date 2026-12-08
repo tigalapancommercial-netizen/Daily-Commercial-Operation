@@ -6,12 +6,14 @@ Target: `https://tigalapancommercial-netizen.github.io/Daily-Commercial-Operatio
 1. Buka project Supabase → **SQL Editor** → **New query**.
 2. Salin seluruh isi `supabase/migrations/20261112_006_dco_parity.sql` → **Run**. Harus selesai tanpa error
    (pesan NOTICE "already exists, skipping" normal bila dijalankan ulang — file ini aman dijalankan berkali-kali).
-3. Cek pemasangan: jalankan `select public.dco_ping();` → harus muncul `"version": "v9"`, `"stores": 12`, `"users": 14`.
-4. **Impor data lama** (Rekap Masalah 33 baris, Daily Routine, Checklist): buka file
+3. Cek pemasangan: jalankan `select public.dco_ping();` → harus muncul `"stores": 12`, `"users": 14`.
+4. **Update v10:** salin isi `supabase/migrations/20261208_008_v10.sql` → **Run**. Cek: `select public.dco_ping();` → `"version": "v10"`.
+   (Wajib untuk multi-foto, Galeri Bukti, dan Kualitas Data. Aman dijalankan ulang.)
+5. **Impor data lama** (Rekap Masalah 33 baris, Daily Routine, Checklist): buka file
    `JANGAN_UPLOAD_KE_GITHUB/20261112_007_import_data.sql` dari paket ZIP → salin → **Run**.
    Hasil akhir menampilkan jumlah baris per tabel (masalah 33, rutin 1, ceklis 1). Aman dijalankan ulang (tidak menggandakan).
-5. Tidak perlu mengatur Supabase Auth / Site URL / Redirect URL — v9 memakai login username + PIN seperti Apps Script.
-6. Pastikan **Project Settings → Data API → Exposed schemas** memuat `public` (bawaan Supabase).
+6. Tidak perlu mengatur Supabase Auth / Site URL / Redirect URL — v9 memakai login username + PIN seperti Apps Script.
+7. Pastikan **Project Settings → Data API → Exposed schemas** memuat `public` (bawaan Supabase).
 
 > Migrasi v8 (`supabase/legacy_v8/`) tidak diperlukan. Bila sudah pernah dijalankan, biarkan saja — v9 memakai schema
 > terpisah (`dco`), bucket terpisah (`dco-foto`) dan fungsi berawalan `dco_`, jadi tidak bentrok.
@@ -53,3 +55,9 @@ Data di spreadsheet terus bertambah selama Apps Script masih dipakai. Saat hari 
 | Halaman putih / 404 asset | Base path `vite.config.js` harus `/Daily-Commercial-Operation/` (sudah diatur di workflow) |
 | Tombol Sinkron Rekap Masalah gagal | Sheet sumber harus "Siapa saja yang memiliki link: Viewer", atau isi `VITE_GOOGLE_API_KEY` |
 | Backup sangat besar gagal | Pilih rentang tanggal lebih pendek (batas file 25 MB) |
+
+## F. Memperbaiki laporan yang terlanjur salah tanggal (v10)
+1. Login Master → **Analitik & Indikator** → tab **🩺 Kualitas Data**.
+2. Daftar berisi laporan yang tanggalnya berbeda dari tanggal input sebenarnya (45 hari terakhir). Tanda ⚠️ = perlu dicek,
+   "wajar" = misalnya Closing dikirim lewat tengah malam.
+3. Centang (atau **Pilih semua ⚠️**) → **📅 Pindahkan terpilih ke tanggal input**. SLA kirim DSO dihitung ulang otomatis.

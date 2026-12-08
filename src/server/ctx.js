@@ -26,6 +26,20 @@ export class Ctx {
     // salinan agar perubahan objek tidak merusak cache
     return (await this.cache.get(key)).map((r) => Object.assign({}, r));
   }
+  // Ambil beberapa tabel dalam 1 panggilan (RPC dco_rows_batch, migrasi 008). Gagal -> dibaca satu per satu.
+  async prefetch(list) {
+    const todo = list.filter(([t, f]) => !this.cache.has(t + '|' + JSON.stringify(f || {})));
+    if (todo.length < 2 || Ctx.noBatch) return;
+    const reqs = todo.map(([t, f], i) => ({ key: 'k' + i, type: t, filter: f || {} }));
+    const p = rpc('dco_rows_batch', { p_token: this.token, p_reqs: reqs });
+    todo.forEach(([t, f], i) => {
+      this.cache.set(t + '|' + JSON.stringify(f || {}), p.then((res) => (res['k' + i] || []).map(toCamel)));
+    });
+    try { await p; } catch (e) {
+      if (/belum terpasang|Could not find|dco_rows_batch/i.test(String(e.message))) Ctx.noBatch = true;
+      todo.forEach(([t, f]) => this.cache.delete(t + '|' + JSON.stringify(f || {})));
+    }
+  }
   invalidate(type) { for (const k of Array.from(this.cache.keys())) if (k.indexOf(type + '|') === 0) this.cache.delete(k); }
   async save(type, rows, mode) {
     if (!rows.length) return [];

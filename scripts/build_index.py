@@ -131,6 +131,11 @@ var lgLoginBase=login;login=function(){var b=$('lgBtn'),u=$('lUser').value;if(b)
   if(p&&p.then)p.then(function(){try{localStorage.setItem('ac_last_user',String(u).trim());}catch(e){}done();},done);else done();return p;};
 """
 
+UI = root / 'ui'
+V10_CSS = (UI / 'v10.css').read_text(encoding='utf-8')
+V10_JS = (UI / 'v10_core.js').read_text(encoding='utf-8') + '\n' + (UI / 'v10_pages.js').read_text(encoding='utf-8') + '\n'
+assert '</script' not in V10_JS.lower()
+
 PATCHES = [
   # 1. modul aplikasi (Vite) + jembatan sebelum script utama
   ('<title>Assignment Checklist Store</title>',
@@ -167,6 +172,11 @@ PATCHES = [
   ('BETWEEN', '<div id="vLogin" class="login">', '<div id="vApp"', LOGIN_HTML),
   ('</style>', LOGIN_CSS + '</style>'),
   ("(function(){try{var m=localStorage.getItem('ac_me');", LOGIN_JS + "(function(){try{var m=localStorage.getItem('ac_me');"),
+
+  # ===================== v10 — permintaan 12 Nov & 8 Des 2026 =====================
+  # tanggal otomatis, kamera+galeri multi-foto, bukti checklist terlihat, Analitik, Galeri Bukti, Kualitas Data, tampilan modern
+  ('</style>', V10_CSS + '</style>'),
+  ("(function(){try{var m=localStorage.getItem('ac_me');", V10_JS + "(function(){try{var m=localStorage.getItem('ac_me');"),
 ]
 out = src
 for patch in PATCHES:
@@ -185,16 +195,6 @@ for patch in PATCHES:
 # viewport bawaan doGet Apps Script; jika sudah ada meta viewport di referensi, hindari ganda
 if out.count('name="viewport"') > 1:
     out = out.replace('\n<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">', '', 1)
-from patch_v10_photo_nav import patch_html
-out = patch_html(out)
-from patch_v11_compact import patch_html as patch_v11
-out = patch_v11(out)
-from patch_v12_before_after import patch_html as patch_v12
-out = patch_v12(out)
-from patch_v13_dso_timestamp import patch_html as patch_v13
-out = patch_v13(out)
-from patch_v14_assignment_autocheck import patch_html as patch_v14
-out = patch_v14(out)
 target = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else root / 'index.html'
 target.write_text(out, encoding='utf-8')
 print(target.name, 'dibuat:', len(out), 'byte,', len(PATCHES), 'patch')

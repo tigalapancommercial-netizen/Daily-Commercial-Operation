@@ -4,10 +4,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 DB=${DB:-dcotest}; PORT=${PORT:-54321}
-psql_() { su postgres -c "psql -q -v ON_ERROR_STOP=1 -d $1 -f $2" >/dev/null; }
+psql_() { su postgres -c "PGOPTIONS='-c client_min_messages=warning' psql -q -v ON_ERROR_STOP=1 -d $1 -f $2" >/dev/null; }
 su postgres -c "psql -q -c 'drop database if exists $DB' -c 'create database $DB'" >/dev/null
 psql_ $DB tests/sql/00_supabase_stub.sql
 psql_ $DB supabase/migrations/20261112_006_dco_parity.sql
+psql_ $DB supabase/migrations/20261208_008_v10.sql
 if [ -f supabase/data_import/20261112_007_import_data.sql ]; then psql_ $DB supabase/data_import/20261112_007_import_data.sql; fi
 rm -rf tests/.storage tests/screenshots
 VITE_SUPABASE_URL=http://localhost:$PORT VITE_SUPABASE_PUBLISHABLE_KEY=local-test-key npm run build >/dev/null
