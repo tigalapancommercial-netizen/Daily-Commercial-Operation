@@ -1,3 +1,38 @@
+# v10.2 — 8 Desember 2026 (storage bersih, filter Week, sidebar, deploy)
+
+## Hapus di aplikasi = file foto ikut terhapus
+- Migrasi `010`: trigger `photo_gc` di tabel data. Setiap baris dihapus, foto diganti, atau foto di-✕, file lama masuk
+  antrean lalu aplikasi menghapusnya dari Supabase Storage (latar belakang, ±3 detik). Berlaku juga untuk hapus dari SQL Editor.
+- Pengecekan "foto masih dipakai?" memindai seluruh tabel skema `dco` (termasuk tabel versi lama) — foto yang masih dipakai aman.
+- Hapus tanpa backup: foto **selalu** ikut dihapus (pilihan "Hapus foto: Tidak" dihilangkan; foto tanpa data hanya memenuhi storage).
+- Arsip (Backup + hapus dari aplikasi): pilihan baru **"Hapus juga foto bukti"**. Bila tidak dicentang, foto disimpan untuk file
+  backup dan ikut terhapus otomatis saat file backup itu dihapus (✕).
+- Hapus Visit kini juga menghapus foto visit (sebelumnya terlewat).
+- **Panel Penyimpanan (Storage) & Database** di Pengaturan › Backup & Arsip: pemakaian file storage vs kuota 1 GB, database vs 500 MB,
+  rincian foto (dipakai / milik backup / yatim), tombol **Bersihkan storage sekarang** (menghapus foto yatim: upload batal, foto
+  yang sudah diganti, sisa data versi lama), dan **Kosongkan** bucket lama `store-evidence` (aplikasi sebelum v9) dengan konfirmasi ketik.
+- File backup lama otomatis diperiksa (dibuka & dibaca path fotonya) sebelum pembersihan pertama agar link foto arsipnya tetap aman.
+
+## Filter per Week (ISO, Senin–Minggu)
+- Filter utama (Dashboard, Rekap Masalah, Visit): kolom **Week** (W1–W53 dengan tanggal) + periode "Minggu ini" / "Minggu lalu".
+- Dashboard tab Kepatuhan & Scorecard: pilihan Week di samping 7/14/30 hr; data & label mengikuti week.
+- Analitik & Indikator, Galeri Bukti Foto: pilihan Week.
+- Checklist & DSO: Week (riwayat) + penanda "W50" di samping tanggal. Pending Matter: filter Week (tanggal visit).
+- Jadwal Visit: label "W50 · 7–13 Des" + lompat ke week. Backup & Hapus: pilih week mengisi Dari/Sampai.
+
+## Tampilan
+- Sidebar: menu paling bawah (Pengaturan) tidak lagi tertutup kartu pengguna. Isi sidebar tidak menyusut, bisa digulir
+  (scrollbar tipis), lebih rapat di layar pendek.
+
+## Deploy
+- `scripts/check.mjs`: pemeriksaan file workflow kini hanya **WARN** (tidak lagi menggagalkan build) — di v10.1 build gagal karena
+  `.github/workflows/deploy.yml` di repo belum terganti. Juga memperingatkan file migrasi versi lama di `supabase/migrations`.
+
+## Uji
+- `tests/ui_v102_probe.py` (baru, 33 uji): sidebar layar pendek, hapus masalah/ganti foto/✕ foto checklist/hapus DSO/hapus permanen →
+  file terhapus di storage, arsip simpan/hapus foto, hapus backup → foto arsip terhapus, pembersih foto yatim, kosongkan bucket lama,
+  Week di semua halaman, tampilan HP. e2e 172/172, uji Backup 21/21 tetap lulus.
+
 # v10.1 — 8 Desember 2026 (perbaikan Backup, Hapus & deploy)
 
 ## Perbaikan

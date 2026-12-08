@@ -566,6 +566,34 @@ body.v10-busy::after{content:attr(data-busy);position:fixed;top:66px;left:50%;tr
 .v10-msg.warn{background:#fffbeb;border-color:#fde68a;color:#92400e}
 .v10-msg.bad{background:#fef2f2;border-color:#fecaca;color:#991b1b}
 @media(max-width:600px){.v10-mdl{align-items:flex-end;padding:0}.v10-mdl-box{border-radius:20px 20px 0 0;width:100%;padding-bottom:calc(16px + env(safe-area-inset-bottom))}.v10-mdl-act .btn{flex:1}}
+
+/* v10.2 sidebar: menu bawah tidak lagi tertutup kartu pengguna — isi sidebar tidak menyusut & bisa digulir */
+aside .logo,aside button,aside .v10-navgrp,aside .me{flex-shrink:0}
+aside{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
+aside::-webkit-scrollbar{display:block;width:6px}
+aside::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22);border-radius:6px}
+aside .me{margin-top:auto;white-space:normal;line-height:1.35}
+aside .me>div{white-space:nowrap}
+@media(max-height:780px){aside button{padding:7px 11px;min-height:34px}aside .v10-navgrp{margin-top:6px!important;padding-top:4px!important;padding-bottom:2px!important}aside .logo{padding-bottom:8px}}
+@media(max-height:640px){aside button{padding:5px 11px;min-height:30px}aside .logo i{width:32px;height:32px;flex-basis:32px}}
+
+/* v10.2 filter week */
+.v10-wksel{max-width:100%;font-weight:600}
+.v10-toolbar .v10-wksel{width:auto;min-width:250px;padding:7px 10px;border-radius:12px}
+#pDash .v10-wksel{width:auto;min-width:160px;padding:6px 10px;border-radius:10px;margin-left:6px;font-size:12.5px}
+.v10-wkchip{display:inline-flex;align-items:center;margin-left:6px;padding:2px 8px;border-radius:999px;background:#eef2ff;color:#4338ca;font-size:11.5px;font-weight:800;letter-spacing:.02em;vertical-align:middle;white-space:nowrap}
+input[type=date]+.v10-wkchip{margin-top:4px}
+
+/* v10.2 storage */
+.v10-sbar{margin:8px 0}
+.v10-sbar-h{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;margin-bottom:4px}
+.v10-sbar-h b{white-space:nowrap}
+.v10-sbar-t{height:9px;border-radius:99px;background:#eef0f6;overflow:hidden}
+.v10-sbar-t i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#6366f1,#8b5cf6)}
+.v10-sbar-t i.warn{background:linear-gradient(90deg,#f59e0b,#f97316)}
+.v10-sbar-t i.bad{background:linear-gradient(90deg,#ef4444,#dc2626)}
+.v10-mdl-opt{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:12.5px;cursor:pointer;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:9px 11px}
+.v10-mdl-opt input{width:18px;height:18px;margin-top:1px;flex:none}
 </style>
 </head>
 <body>
@@ -1520,10 +1548,10 @@ function v10NavGroups(){var nav=$('sideNav');if(!nav)return;nav.querySelectorAll
   nav.querySelectorAll('button[data-t]').forEach(function(b){var g=V10_GROUPS[b.dataset.t];if(g)b.insertAdjacentHTML('beforebegin','<div class="v10-navgrp">'+g+'</div>');});}
 var v10BootBase=boot;boot=function(){var r=v10BootBase.apply(this,arguments);v10NavGroups();setTimeout(v10VersionCheck,1500);return r;};
 // Versi database yang dibutuhkan aplikasi ini (dco_ping.version dari migrasi terakhir)
-var V10_DB='v10.1';
+var V10_DB='v10.2';
 function v10VersionCheck(){if(!S.me||!isMaster())return;call('version',{},true).then(function(v){if(v&&v.version===V10_DB)return;if($('v10Ban'))return;
-  var files=v&&v.version==='v10'?['20261208_009_v10_1_backup.sql']:['20261208_008_v10.sql','20261208_009_v10_1_backup.sql'];
-  document.querySelector('main').insertAdjacentHTML('afterbegin','<div id="v10Ban" class="v10-ban">⚠️ Database Supabase belum versi terbaru ('+V10_DB+'). Jalankan di Supabase SQL Editor (berurutan): '+files.map(function(f){return '<b>supabase/migrations/'+f+'</b>';}).join(' lalu ')+'. Tanpa ini multi-foto, Galeri, Kualitas Data, serta Backup data besar bisa gagal. <button class="btn s" onclick="this.parentNode.remove()">Tutup</button></div>');},function(){});}
+  var all=['20261208_008_v10.sql','20261208_009_v10_1_backup.sql','20261208_010_v10_2_storage.sql'],files=v&&v.version==='v10.1'?all.slice(2):v&&v.version==='v10'?all.slice(1):all;
+  document.querySelector('main').insertAdjacentHTML('afterbegin','<div id="v10Ban" class="v10-ban">⚠️ Database Supabase belum versi terbaru ('+V10_DB+'). Jalankan di Supabase SQL Editor (berurutan): '+files.map(function(f){return '<b>supabase/migrations/'+f+'</b>';}).join(' lalu ')+'. Tanpa ini fitur baru (multi-foto, Galeri, Kualitas Data, Backup, pembersihan foto di storage) bisa gagal. <button class="btn s" onclick="this.parentNode.remove()">Tutup</button></div>');},function(){});}
 
 var v10GoBase=go;go=function(t){if(S.me&&!isMgr()&&STORE_TABS.indexOf(t)<0)t='ceklis';['pAnalitik','pGaleri'].forEach(function(id){$(id).classList.add('hid');});
   if(t!=='analitik'&&t!=='galeri'){if(!isMgr())v10StoreDates(t);return v10GoBase(t);}
@@ -1559,13 +1587,13 @@ function v10Pc(v){return v==null?'–':v+'%';}
 // ---------- ANALITIK ----------
 S.an={days:7,toko:'SEMUA',tab:'ringkasan'};S.anData=null;
 function v10AnSet(k,v){S.an[k]=v;if(k==='tab'&&S.anData&&(v!=='kualitas'||S.anData.dq)){v10RenderAnalitik();return;}v10LoadAnalitik();}
-function v10LoadAnalitik(){var a=S.an,to=v10Today(),from=addDays(to,-(a.days-1)),el=$('pAnalitik');
-  if(!S.anData||S.anData.key!==a.days+'|'+a.toko)el.innerHTML=v10AnHead()+'<div class="v10-kpis">'+'<div class="skel"></div>'.repeat(4)+'</div><div class="skel" style="height:220px"></div>';
+function v10LoadAnalitik(){var a=S.an,rg=v10AnRange(a),to=rg.to,from=rg.from,el=$('pAnalitik'),key=(a.week||a.days)+'|'+a.toko;
+  if(!S.anData||S.anData.key!==key)el.innerHTML=v10AnHead()+'<div class="v10-kpis">'+'<div class="skel"></div>'.repeat(4)+'</div><div class="skel" style="height:220px"></div>';
   var reqs=[call('tracking',{from:from,to:to,toko:a.toko},true),call('list',{type:'MASALAH',filter:{toko:a.toko}},true),call('issueList',{filter:{toko:a.toko}},true)];
   if(a.tab==='kualitas')reqs.push(call('dataCheck',{from:addDays(to,-45),to:to},true).catch(function(e){return {err:String(e)};}));
-  return Promise.all(reqs).then(function(r){S.anData={key:a.days+'|'+a.toko,tr:r[0],ms:r[1]||[],iss:r[2]||[],dq:r[3]||null,from:from,to:to};S.anCalc=v10AnCalc(S.anData);v10RenderAnalitik();});}
+  return Promise.all(reqs).then(function(r){S.anData={key:key,tr:r[0],ms:r[1]||[],iss:r[2]||[],dq:r[3]||null,from:from,to:to};S.anCalc=v10AnCalc(S.anData);v10RenderAnalitik();});}
 function v10AnHead(){var a=S.an,tabs=[['ringkasan','📊 Ringkasan'],['toko','🏬 Per Toko'],['masalah','⚠️ Masalah'],['dso','⏱ DSO & SLA'],['kualitas','🩺 Kualitas Data']];
-  return '<div class="card v10-toolbar"><div class="seg">'+[7,14,30].map(function(d){return '<button class="'+(a.days===d?'on':'')+'" onclick="v10AnSet(\'days\','+d+')">'+d+' hari</button>';}).join('')+'</div>'
+  return '<div class="card v10-toolbar"><div class="seg">'+[7,14,30].map(function(d){return '<button class="'+(!a.week&&a.days===d?'on':'')+'" onclick="v10AnSet(\'days\','+d+')">'+d+' hari</button>';}).join('')+'</div>'+v10WeekSel('',a.week,'v10AnSet(\'week\',this.value)','Week…')
     +'<select onchange="v10AnSet(\'toko\',this.value)"><option value="SEMUA">Semua toko ('+S.meta.toko.length+')</option>'+S.meta.toko.map(function(t){return '<option '+(a.toko===t?'selected':'')+' value="'+esc(t)+'">'+esc(t)+'</option>';}).join('')+'</select>'
     +'<span class="mu v10-range">'+(S.anData?fmtTgl(S.anData.from)+' – '+fmtTgl(S.anData.to):'')+'</span></div>'
     +'<div class="v10-tabs">'+tabs.map(function(t){return '<button class="'+(a.tab===t[0]?'on':'')+'" onclick="v10AnSet(\'tab\',\''+t[0]+'\')">'+t[1]+'</button>';}).join('')+'</div>';}
@@ -1601,7 +1629,7 @@ function v10RenderAnalitik(){var a=S.an,c=S.anCalc,el=$('pAnalitik');if(!c)retur
         +v10Kpi('DSO ditolak',td.rej,'perlu dikirim ulang toko',td.rej?'lo':'hi','↩',"goWith('dso',{riwayat:1})")
         +v10Kpi('Masalah overdue',k.over,'melewati due date',k.over?'lo':'hi','⏰',"goWith('MASALAH',{periode:'semua',khusus:'terlambat'})")
       :'<p class="mu">Data hari ini belum tersedia.</p>')+'</div></div>';
-    h+='<div class="v10-sec"><h3>Periode '+a.days+' hari</h3><div class="v10-kpis">'
+    h+='<div class="v10-sec"><h3>Periode '+v10AnLbl(a)+'</h3><div class="v10-kpis">'
       +v10Kpi('Skor rata-rata toko',v10Pc(k.skor),'gabungan berbobot',v10Tone(k.skor),'🏆',"v10AnSet('tab','toko')")
       +v10Kpi('Kepatuhan checklist',v10Pc(k.ck),'item selesai / item wajib',v10Tone(k.ck),'✅')
       +v10Kpi('DSO terkirim',v10Pc(k.dso),'laporan masuk / target',v10Tone(k.dso),'📨',"v10AnSet('tab','dso')")
@@ -1625,14 +1653,14 @@ function v10RenderAnalitik(){var a=S.an,c=S.anCalc,el=$('pAnalitik');if(!c)retur
       +'<div class="v10-legend"><span><i class="hi"></i>≥ 85%</span><span><i class="md"></i>70–84%</span><span><i class="lo"></i>< 70%</span></div></div>';
   }else if(a.tab==='masalah'){
     h+='<div class="v10-kpis">'+v10Kpi('Open',k.open,'semua periode','n','📂',"goWith('MASALAH',{periode:'semua',khusus:'open'})")+v10Kpi('Overdue',k.over,'lewat due date',k.over?'lo':'hi','⏰',"goWith('MASALAH',{periode:'semua',khusus:'terlambat'})")
-      +v10Kpi('Kritis / Tinggi open',k.kritis,'prioritas tinggi',k.kritis?'md':'hi','🔥',"goWith('MASALAH',{periode:'semua',khusus:'kritis'})")+v10Kpi('Baru periode ini',k.baru,a.days+' hari terakhir','n','🆕')
+      +v10Kpi('Kritis / Tinggi open',k.kritis,'prioritas tinggi',k.kritis?'md':'hi','🔥',"goWith('MASALAH',{periode:'semua',khusus:'kritis'})")+v10Kpi('Baru periode ini',k.baru,a.week?v10AnLbl(a):a.days+' hari terakhir','n','🆕')
       +v10Kpi('Selesai periode ini',k.selesai,'tgl selesai dalam periode','hi','🏁')+v10Kpi('Rata-rata penyelesaian',k.resAvg==null?'–':k.resAvg+' hari','median '+(k.resMed==null?'–':k.resMed+' hari'),'n','⌛')+'</div>';
     h+='<div class="v10-grid2"><div class="card"><h3>🧊 Umur masalah open</h3>'+v10Bars(c.buckets)+'</div><div class="card"><h3>📌 Status masalah periode ini</h3>'+v10Donut(c.status.map(function(s,i){return {label:s.label,value:s.value,color:{'Open':'#6366f1','On Progress':'#06b6d4','Pending':'#f59e0b','Selesai':'#22c55e','Dibatalkan':'#94a3b8'}[s.label]||['#a855f7','#ec4899','#14b8a6'][i%3]};}))+'</div></div>';
     h+='<div class="v10-grid3"><div class="card"><h3>🏷 Kategori '+(k.baru?'(baru periode ini)':'(open)')+'</h3>'+v10Bars(c.kat.slice(0,8).map(function(x){x.go="goWith('MASALAH',{periode:'semua',q:'"+esc(x.label).replace(/'/g,'')+"'})";return x;}))+'</div>'
       +'<div class="card"><h3>👤 PIC dengan overdue terbanyak</h3>'+v10Bars(c.picOver.map(function(x){x.color='linear-gradient(90deg,#f97316,#ef4444)';return x;}))+'</div>'
       +'<div class="card"><h3>🏬 Masalah open per toko</h3>'+v10Bars(c.tokoOpen.map(function(x){x.go="goWith('MASALAH',{toko:'"+esc(x.label)+"',periode:'semua',khusus:'open'})";x.color='linear-gradient(90deg,#0ea5e9,#6366f1)';return x;}))+'</div></div>';
   }else if(a.tab==='dso'){
-    h+='<div class="card"><h3>⏱ Kinerja per form DSO ('+a.days+' hari)</h3><div class="v10-forms">'+c.formStat.map(function(s){var miss=Math.max(0,s.exp-s.sent);return '<div class="v10-form"><b>'+esc(s.f.nama)+'</b><span class="mu">batas '+s.f.batas+'</span>'
+    h+='<div class="card"><h3>⏱ Kinerja per form DSO ('+v10AnLbl(a)+')</h3><div class="v10-forms">'+c.formStat.map(function(s){var miss=Math.max(0,s.exp-s.sent);return '<div class="v10-form"><b>'+esc(s.f.nama)+'</b><span class="mu">batas '+s.f.batas+'</span>'
       +'<div class="v10-stack" title="tepat '+s.ot+' · terlambat '+(s.sent-s.ot)+' · belum '+miss+'"><i style="width:'+v10Pct(s.ot,s.exp)+'%;background:#22c55e"></i><i style="width:'+v10Pct(s.sent-s.ot,s.exp)+'%;background:#f59e0b"></i><i style="width:'+v10Pct(miss,s.exp)+'%;background:#e2e8f0"></i></div>'
       +'<div class="v10-legend"><span><i style="background:#22c55e"></i>Tepat '+s.ot+'</span><span><i style="background:#f59e0b"></i>Terlambat '+(s.sent-s.ot)+'</span><span><i style="background:#cbd5e1"></i>Belum '+miss+'</span><span>✔ Approved '+v10Pc(v10Pct(s.ap,s.sent))+'</span></div></div>';}).join('')+'</div></div>';
     h+='<div class="card"><h3>🏬 DSO per toko</h3><div class="tbl v10-tbl"><table><tr><th>Toko</th><th>Terkirim</th><th>Tepat waktu</th><th>Terlambat</th><th>Ditolak</th><th>Approved</th></tr>'+c.per.slice().sort(function(x,y){return (y.sc.dso||0)-(x.sc.dso||0);}).map(function(p){return '<tr class="clk" onclick="goWith(\'dso\',{toko:\''+esc(p.toko)+'\',riwayat:1})"><td><b>'+esc(p.toko)+'</b></td><td>'+scb(p.sc.dso)+'</td><td>'+sc(p.sc.dsoOnTime)+'</td><td>'+(p.late?'<span class="late">'+p.late+'</span>':'0')+'</td><td>'+p.rej+'</td><td>'+sc(p.sc.dsoApproved)+'</td></tr>';}).join('')+'</table></div></div>';
@@ -1664,10 +1692,10 @@ function v10DqFix(){var by={};Object.keys(S.dqSel).forEach(function(k){if(!S.dqS
 // ---------- GALERI BUKTI ----------
 S.gal={days:7,toko:'SEMUA',modul:'Semua',limit:120};S.galRows=null;
 function v10GalSet(k,v){S.gal[k]=v;if(k==='modul'){S.gal.limit=120;v10RenderGaleri();return;}v10LoadGaleri();}
-function v10LoadGaleri(){var g=S.gal,to=v10Today(),from=addDays(to,-(g.days-1));$('pGaleri').innerHTML=v10GalHead(0)+'<div class="v10-gal">'+'<div class="skel" style="height:160px"></div>'.repeat(6)+'</div>';
+function v10LoadGaleri(){var g=S.gal,rg=v10AnRange(g),to=rg.to,from=rg.from;$('pGaleri').innerHTML=v10GalHead(0)+'<div class="v10-gal">'+'<div class="skel" style="height:160px"></div>'.repeat(6)+'</div>';
   return call('photoList',{from:from,to:to,toko:g.toko},true).then(function(rows){S.galRows=rows||[];S.galRange=[from,to];v10RenderGaleri();},function(e){$('pGaleri').innerHTML=v10GalHead(0)+'<div class="card empty">Galeri belum tersedia: jalankan SQL 008 di Supabase.<br><span class="mu">'+esc(String(e))+'</span></div>';});}
 function v10GalHead(n){var g=S.gal,mods=['Semua','Checklist','DSO','Masalah','Issue Visit','Visit'],cnt={};(S.galRows||[]).forEach(function(r){cnt[r.modul]=(cnt[r.modul]||0)+r.fotos.length;cnt.Semua=(cnt.Semua||0)+r.fotos.length;});
-  return '<div class="card v10-toolbar"><div class="seg">'+[[1,'Hari ini'],[7,'7 hari'],[30,'30 hari']].map(function(d){return '<button class="'+(g.days===d[0]?'on':'')+'" onclick="v10GalSet(\'days\','+d[0]+')">'+d[1]+'</button>';}).join('')+'</div>'
+  return '<div class="card v10-toolbar"><div class="seg">'+[[1,'Hari ini'],[7,'7 hari'],[30,'30 hari']].map(function(d){return '<button class="'+(!g.week&&g.days===d[0]?'on':'')+'" onclick="v10GalSet(\'days\','+d[0]+')">'+d[1]+'</button>';}).join('')+'</div>'+v10WeekSel('',g.week,'v10GalSet(\'week\',this.value)','Week…')
     +'<select onchange="v10GalSet(\'toko\',this.value)"><option value="SEMUA">Semua toko</option>'+S.meta.toko.map(function(t){return '<option '+(g.toko===t?'selected':'')+' value="'+esc(t)+'">'+esc(t)+'</option>';}).join('')+'</select>'
     +'<span class="mu v10-range">'+(S.galRange?fmtTgl(S.galRange[0])+' – '+fmtTgl(S.galRange[1]):'')+'</span></div>'
     +'<div class="v10-tabs">'+mods.map(function(m){return '<button class="'+(g.modul===m?'on':'')+'" onclick="v10GalSet(\'modul\',\''+m+'\')">'+m+' <span class="n">'+(cnt[m]||0)+'</span></button>';}).join('')+'</div>';}
@@ -1719,7 +1747,7 @@ function v10Modal(o){return new Promise(function(res){
   document.body.appendChild(m);
   var inp=m.querySelector('.v10-mdl-in'),ck=m.querySelector('.v10-mdl-ck input'),ok=m.querySelector('[data-x="1"]');
   function valid(){var v=true;if(inp)v=v10Norm(inp.value)===o.input.match;if(ck)v=v&&ck.checked;ok.disabled=!v;return v;}
-  function close(r){document.removeEventListener('keydown',key,true);m.remove();res(r);}
+  function close(r){if(r&&o.onOk)o.onOk(m);document.removeEventListener('keydown',key,true);m.remove();res(r);}
   function key(e){if(e.key==='Escape'){e.preventDefault();close(false);}else if(e.key==='Enter'&&inp&&document.activeElement===inp&&valid()){e.preventDefault();close(true);}}
   if(inp)inp.addEventListener('input',valid);if(ck)ck.addEventListener('change',valid);valid();
   m.addEventListener('click',function(e){var b=e.target.closest('[data-x]');if(b){if(b.disabled)return;close(b.dataset.x==='1');}else if(e.target===m&&!o.noCancel)close(false);});
@@ -1746,13 +1774,16 @@ doBackup=function(){var scope=$('bkScope').value,from=$('bkFrom').value,to=$('bk
     if(!p||!p.total)return toast('Tidak ada data pada rentang tersebut',true);
     var open=v10Sum(p.blocked);
     var html='<p class="mu">Rentang: '+v10BkRange(from,to)+'</p>'+v10BkTable(p.counts)+'<p><b>Total: '+p.total+' baris</b></p>';
-    if(hapus){html+='<div class="v10-msg warn">Setelah file backup dibuat &amp; diverifikasi, data di atas <b>dihapus dari aplikasi</b> (diarsipkan). Foto bukti tetap disimpan.</div>';
+    var hapusFoto=false;
+    if(hapus){html+='<div class="v10-msg warn">Setelah file backup dibuat &amp; diverifikasi, data di atas <b>dihapus dari aplikasi</b> (diarsipkan).</div>'
+      +'<label class="v10-mdl-opt"><input type="checkbox" id="v10BkFoto"> <span><b>Hapus juga foto bukti dari storage</b> (hemat ruang). Bila tidak dicentang, foto disimpan agar link foto di file backup tetap bisa dibuka; foto ikut terhapus saat file backup dihapus.</span></label>';
       if(open)html+='<div class="v10-msg info">'+open+' masalah/issue masih <b>open</b> → tetap di aplikasi (tidak diarsipkan), tetapi ikut tersalin di file backup. Visit yang issue-nya masih open juga tetap aktif.</div>';}
     else html+='<div class="v10-msg ok">Mode salin: data di aplikasi <b>tidak berubah</b>.</div>';
     return v10Modal({title:hapus?'Backup & arsipkan data?':'Buat backup data?',html:html,okText:hapus?'Backup & arsipkan':'Buat backup',okClass:hapus?'r':'p',
-      input:hapus&&allTime?{label:'Semua waktu akan diarsipkan. Ketik ARSIP untuk melanjutkan:',match:'ARSIP'}:null}).then(function(ok){
+      input:hapus&&allTime?{label:'Semua waktu akan diarsipkan. Ketik ARSIP untuk melanjutkan:',match:'ARSIP'}:null,
+      onOk:function(m){var c=m.querySelector('#v10BkFoto');hapusFoto=!!(c&&c.checked);}}).then(function(ok){
       if(!ok)return;S.v10BusyMsg='Membuat & memverifikasi backup…';
-      return call('backup',{scope:scope,from:from,to:to,hapus:hapus,skipOpen:true}).then(function(out){
+      return call('backup',{scope:scope,from:from,to:to,hapus:hapus,skipOpen:true,hapusFoto:hapusFoto}).then(function(out){
         if(out.id&&window.__dcoBackup)window.__dcoBackup(out.id);
         v10BackupDone(out);renderSet();loadNotif();});
     });
@@ -1760,12 +1791,13 @@ doBackup=function(){var scope=$('bkScope').value,from=$('bkFrom').value,to=$('bk
 
 function v10BackupDone(out){var del=v10Sum(out.deleted),kept=v10Sum(out.kept);
   var html='<p><b>'+esc(out.nama)+'</b><br><span class="mu">'+v10Size(out.size)+' · tersimpan di database & diunduh sebagai file .xlsx</span></p>'+v10BkTable(out.counts,out.dihapus?Object.assign({_label:'Diarsipkan'},out.deleted):null);
-  if(out.dihapus)html+='<div class="v10-msg '+(del?'ok':'info')+'">'+(del?del+' baris diarsipkan (dihapus dari aplikasi).':'Tidak ada baris yang diarsipkan.')+(kept?' '+kept+' data masih open tetap aktif.':'')+'</div>';
+  if(out.dihapus)html+='<div class="v10-msg '+(del?'ok':'info')+'">'+(del?del+' baris diarsipkan (dihapus dari aplikasi).':'Tidak ada baris yang diarsipkan.')+(kept?' '+kept+' data masih open tetap aktif.':'')
+    +(out.fotoDihapus?' '+out.fotoDihapus+' foto dihapus dari storage.':out.fotoDisimpan?' '+out.fotoDisimpan+' foto disimpan untuk file backup.':'')+'</div>';
   else html+='<div class="v10-msg ok">Data aktif tetap tersedia di aplikasi.</div>';
   html+='<p class="mu" style="margin-top:8px">File tidak terunduh? Tekan <b>Unduh ulang</b> atau buka dari Daftar backup.</p>';
   v10Modal({title:'✅ Backup berhasil diverifikasi',html:html,okText:'⬇ Unduh ulang',okClass:'',cancelText:'Tutup'}).then(function(again){if(again&&window.__dcoBackup)window.__dcoBackup(out.id);});}
 
-wipe=function(){var scope=$('wScope').value,from=$('wFrom').value,to=$('wTo').value,typed=v10Norm($('wConfirm').value),allTime=!from&&!to,foto=$('wFoto').value==='1';
+wipe=function(){var scope=$('wScope').value,from=$('wFrom').value,to=$('wTo').value,typed=v10Norm($('wConfirm').value),allTime=!from&&!to,foto=true;
   if(!v10BkCheckRange(from,to))return;
   if(typed!=='HAPUS PERMANEN'){toast('Ketik HAPUS PERMANEN di kolom konfirmasi',true);$('wConfirm').focus();return;}
   call('archivePreview',{scope:scope,from:from,to:to}).then(function(p){
@@ -1789,15 +1821,154 @@ function v10BkList(){var el=$('v10BkList');if(!el)return;
         +'<td style="white-space:nowrap"><button class="btn s" onclick="window.__dcoBackup('+Number(b.id)+')">⬇ Unduh</button> <button class="btn s r" onclick="v10BkDel('+Number(b.id)+')" title="Hapus file backup">✕</button></td></tr>';}).join('')+'</table>'
       :'<span class="mu">Belum ada backup</span>';
   }).catch(function(e){if(el.isConnected)el.innerHTML='<span class="mu">Daftar backup gagal dimuat: '+esc(e&&e.message||e)+'</span>';});}
-function v10BkDel(id){v10Modal({title:'Hapus file backup ini?',html:'<p>File backup dihapus dari database. Data aktif di aplikasi tidak berubah. Pastikan file .xlsx sudah Anda simpan bila masih dibutuhkan.</p>',okText:'Hapus file',okClass:'r'}).then(function(ok){
-  if(!ok)return;call('backupDelete',{id:id}).then(function(){toast('File backup dihapus','ok');v10BkList();}).catch(function(){});});}
+function v10BkDel(id){v10Modal({title:'Hapus file backup ini?',html:'<p>File backup dihapus dari database, dan foto bukti milik arsip ini (yang tidak dipakai data aktif) ikut dihapus dari storage. Data aktif di aplikasi tidak berubah. Pastikan file .xlsx sudah Anda simpan bila masih dibutuhkan.</p>',okText:'Hapus file',okClass:'r'}).then(function(ok){
+  if(!ok)return;call('backupDelete',{id:id}).then(function(){toast('File backup dihapus','ok');v10BkList();setTimeout(v10StorLoad,3500);}).catch(function(){});});}
 
 var v10RenderSetBase=renderSet;
 renderSet=function(){v10RenderSetBase.apply(this,arguments);if(S.setTab!=='backup')return;
   var c=$('wConfirm');if(c){c.setAttribute('autocomplete','off');c.setAttribute('autocapitalize','characters');c.setAttribute('spellcheck','false');
     var lb=c.parentNode.querySelector('label');if(lb)lb.textContent='Ketik HAPUS PERMANEN';}
   var old=$('bkList');if(old&&!$('v10BkList')){old.style.display='none';old.insertAdjacentHTML('afterend','<div id="v10BkList" class="mu">memuat…</div>');}
-  v10BkList();};
+  var wf=$('wFoto');if(wf){wf.value='1';wf.parentNode.style.display='none';}
+  var w=$('wConfirm');if(w&&!$('v10WNote')){var card=w.closest('.card');if(card)card.insertAdjacentHTML('beforeend','<div id="v10WNote" class="mu" style="margin-top:6px">Data dihapus permanen dari database, foto buktinya ikut dihapus dari storage.</div>');}
+  var bs=$('bkScope');if(bs&&!$('v10Stor')){var c1=bs.closest('.card');if(c1)c1.insertAdjacentHTML('beforebegin',v10StorCard());}
+  v10BkList();v10StorLoad();};
+
+// ---------- v10.2: Penyimpanan (Storage) & Database ----------
+var V10_CAP={storage:1073741824,db:524288000};   // kuota paket Free Supabase: 1 GB file, 500 MB database
+function v10MB(b){b=Number(b)||0;return b>=1073741824?(b/1073741824).toFixed(2)+' GB':b>=1048576?(b/1048576).toFixed(1)+' MB':Math.max(0,Math.round(b/1024))+' KB';}
+function v10SBar(label,used,cap){var pct=Math.min(100,Math.round((Number(used)||0)/cap*100));
+  return '<div class="v10-sbar"><div class="v10-sbar-h"><span>'+label+'</span><b>'+v10MB(used)+' / '+v10MB(cap)+' · '+pct+'%</b></div><div class="v10-sbar-t"><i class="'+(pct>=90?'bad':pct>=70?'warn':'')+'" style="width:'+pct+'%"></i></div></div>';}
+function v10StorCard(){return '<div class="card" id="v10Stor"><h3>💾 Penyimpanan (Storage) &amp; Database</h3><div id="v10StorBody" class="mu">memuat…</div></div>';}
+function v10StorLoad(){var el=$('v10StorBody');if(!el)return;
+  call('storageUsage',{},true).then(function(u){if(!el.isConnected)return;S.v10Stor=u;var f=u.foto||{},bk=u.backups||{},tot=0,legacy=null;
+    (u.buckets||[]).forEach(function(b){tot+=Number(b.bytes)||0;if(b.bucket==='store-evidence')legacy=b;});
+    var h=v10SBar('File storage (semua bucket)',tot,V10_CAP.storage)+v10SBar('Database',u.db_bytes,V10_CAP.db);
+    h+='<table class="v10-bkt" style="margin-top:10px"><tr><th>Foto aplikasi (bucket dco-foto)</th><th>File</th><th>Ukuran</th></tr>'
+      +'<tr><td>✅ Dipakai data aktif</td><td>'+(f.used_files||0)+'</td><td>'+v10MB(f.used_bytes)+'</td></tr>'
+      +'<tr><td>🗄 Disimpan untuk file backup arsip</td><td>'+(f.kept_files||0)+'</td><td>'+v10MB(f.kept_bytes)+'</td></tr>'
+      +'<tr><td><b>🧹 Foto yatim — tidak dipakai, siap dibersihkan</b></td><td><b>'+(f.orphan_files||0)+'</b></td><td><b>'+v10MB(f.orphan_bytes)+'</b></td></tr>'
+      +(f.recent_files?'<tr><td class="mu">Baru diunggah (&lt; 1 jam, belum disimpan ke data)</td><td>'+f.recent_files+'</td><td></td></tr>':'')
+      +(u.gc_queue?'<tr><td class="mu">Antrean hapus otomatis</td><td>'+u.gc_queue+'</td><td></td></tr>':'')+'</table>';
+    var other=(u.buckets||[]).filter(function(b){return b.bucket!=='dco-foto';});
+    if(other.length)h+='<table class="v10-bkt"><tr><th>Bucket lain</th><th>File</th><th>Ukuran</th><th></th></tr>'+other.map(function(b){return '<tr><td>'+esc(b.bucket)+(b.bucket==='store-evidence'?'<div class="mu">foto aplikasi versi lama (sebelum v9) — tidak dipakai aplikasi ini</div>':'<div class="mu">bukan milik aplikasi ini — tidak disentuh</div>')+'</td><td>'+b.files+'</td><td>'+v10MB(b.bytes)+'</td><td>'+(b.bucket==='store-evidence'&&b.files?'<button class="btn s r" onclick="v10StorLegacy()">Kosongkan</button>':'')+'</td></tr>';}).join('')+'</table>';
+    h+='<div class="row" style="margin-top:10px;align-items:center"><div style="flex:0"><button class="btn p" id="v10StorBtn" onclick="v10StorClean()">🧹 Bersihkan storage sekarang</button></div><div style="flex:0"><button class="btn" onclick="v10StorLoad()">↻ Hitung ulang</button></div>'
+      +'<div class="mu" style="flex:1 1 260px">Backup tersimpan: '+(bk.count||0)+' file ('+v10MB(bk.bytes)+') — hapus file backup lama di Daftar backup untuk mengurangi Database.</div></div>'
+      +'<div class="v10-msg info">Menghapus data di aplikasi kini otomatis menghapus foto buktinya dari storage. Angka di dashboard Supabase diperbarui berkala (bisa beberapa jam); ruang Database dari data yang dihapus dipakai ulang otomatis sehingga angkanya tidak langsung turun.</div>';
+    el.innerHTML=h;
+  }).catch(function(e){if(el.isConnected)el.innerHTML='Pemakaian storage belum bisa dihitung. Jalankan <b>supabase/migrations/20261208_010_v10_2_storage.sql</b> di Supabase SQL Editor.<div class="mu">'+esc(e&&e.message||e)+'</div>';});}
+function v10StorClean(){var f=(S.v10Stor&&S.v10Stor.foto)||{},bk=(S.v10Stor&&S.v10Stor.backups)||{};
+  v10Modal({title:'Bersihkan storage?',okText:'Bersihkan',html:'<p>Yang dihapus hanya foto <b>yatim</b>: tidak dipakai data mana pun dan bukan milik file backup arsip (upload yang batal, foto yang sudah diganti / di-✕, sisa data yang sudah dihapus).</p>'
+    +'<p><b>Perkiraan: '+(f.orphan_files||0)+' foto · '+v10MB(f.orphan_bytes)+'</b></p>'+((bk.perlu_daftar||[]).length?'<p class="mu">'+bk.perlu_daftar.length+' file backup lama diperiksa dulu agar foto arsipnya tetap aman.</p>':'')}).then(function(ok){
+    if(!ok)return;S.v10BusyMsg='Membersihkan storage…';
+    return call('storageClean',{}).then(function(r){
+      v10Modal({title:r.error?'⚠️ Pembersihan belum tuntas':'✅ Storage dibersihkan',noCancel:true,okText:'Tutup',html:'<p><b>'+r.deleted+' file foto dihapus</b>'+(r.bytes?' (± '+v10MB(r.bytes)+')':'')+'.</p>'
+        +(r.registered?'<p class="mu">'+r.registered+' file backup lama didaftarkan fotonya.</p>':'')+(r.error?'<div class="v10-msg bad">'+esc(r.error)+'</div>':'')});v10StorLoad();});
+  }).catch(function(){});}
+function v10StorLegacy(){var b=((S.v10Stor&&S.v10Stor.buckets)||[]).filter(function(x){return x.bucket==='store-evidence';})[0]||{};
+  v10Modal({title:'Kosongkan bucket lama "store-evidence"?',okText:'Kosongkan',okClass:'r',input:{label:'Ketik HAPUS BUCKET LAMA untuk melanjutkan:',match:'HAPUS BUCKET LAMA'},
+    html:'<p>Bucket ini berisi <b>'+(b.files||0)+' file ('+v10MB(b.bytes)+')</b> dari aplikasi versi lama (sebelum v9). Aplikasi sekarang tidak memakainya.</p><div class="v10-msg bad">File dihapus permanen. Unduh dulu dari dashboard Supabase bila masih diperlukan.</div>'}).then(function(ok){
+    if(!ok)return;S.v10BusyMsg='Mengosongkan bucket lama…';
+    return call('storageLegacy',{confirm:'HAPUS BUCKET LAMA'}).then(function(r){toast(r.deleted+' file bucket lama dihapus ('+v10MB(r.bytes)+')',r.error?true:'ok');if(r.error)setTimeout(function(){toast(r.error,true);},2600);v10StorLoad();});
+  }).catch(function(){});}
+
+// =======================================================================
+// v10.2: Filter per MINGGU (week ISO 8601: Senin–Minggu, W1 = minggu yang memuat 4 Januari).
+// Ada di: filter utama (Dashboard, Rekap Masalah, Visit), Dashboard scorecard, Checklist & DSO (riwayat),
+// Pending Matter, Jadwal, Analitik, Galeri, Backup & Hapus.
+// =======================================================================
+var V10_BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+function v10UD(s){var p=String(s).split('-');return new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));}
+function v10US(d){return d.toISOString().slice(0,10);}
+function v10IsoWeek(s){var d=v10UD(s),day=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-day+3);var y=d.getUTCFullYear(),j4=new Date(Date.UTC(y,0,4));
+  return {y:y,w:1+Math.round(((d-j4)/864e5-3+((j4.getUTCDay()+6)%7))/7)};}
+function v10WeekKey(s){var k=v10IsoWeek(s);return k.y+'-W'+('0'+k.w).slice(-2);}
+function v10WeekRange(key){var m=/^(\d{4})-W(\d{2})$/.exec(String(key||''));if(!m)return null;var j4=new Date(Date.UTC(+m[1],0,4)),mon=new Date(j4);
+  mon.setUTCDate(j4.getUTCDate()-((j4.getUTCDay()+6)%7)+(+m[2]-1)*7);var sun=new Date(mon);sun.setUTCDate(mon.getUTCDate()+6);return {from:v10US(mon),to:v10US(sun)};}
+// Rentang untuk data: akhir minggu dipotong di hari ini (minggu berjalan)
+function v10WeekData(key){var r=v10WeekRange(key),td=v10Today();if(!r)return null;return {from:r.from,to:r.to>td?td:r.to};}
+function v10WeekNo(key){return 'W'+(+String(key).slice(6));}
+function v10WeekLabel(key,noYear){var r=v10WeekRange(key);if(!r)return '';var a=r.from.split('-'),b=r.to.split('-'),cy=v10Today().slice(0,4);
+  var rng=a[1]===b[1]?(+a[2])+'–'+(+b[2])+' '+V10_BLN[+b[1]-1]:(+a[2])+' '+V10_BLN[+a[1]-1]+'–'+(+b[2])+' '+V10_BLN[+b[1]-1];
+  return v10WeekNo(key)+' · '+rng+(noYear||b[0]===cy?'':' '+b[0]);}
+function v10WeekList(n){var t=v10Today(),cur=v10WeekRange(v10WeekKey(t)).from,out=[];for(var i=0;i<(n||53);i++)out.push(v10WeekKey(addDays(cur,-7*i)));return out;}
+function v10WeekOpts(sel,blank){var cur=v10WeekKey(v10Today()),last=v10WeekKey(addDays(v10Today(),-7));
+  return '<option value="">'+(blank||'— Pilih week —')+'</option>'+v10WeekList(53).map(function(k){return '<option value="'+k+'"'+(k===sel?' selected':'')+'>'+v10WeekLabel(k)+(k===cur?' (minggu ini)':k===last?' (minggu lalu)':'')+'</option>';}).join('');}
+function v10WeekSel(id,sel,onch,blank){return '<select '+(id?'id="'+id+'" ':'')+'class="v10-wksel" onchange="'+onch+'">'+v10WeekOpts(sel,blank)+'</select>';}
+
+// ---------- Filter utama (Dashboard / Rekap Masalah / Visit) ----------
+S.trkWeek='';
+function v10FilterWeekInit(){var p=$('fPeriode');if(!p||$('fWeek'))return;
+  p.querySelector('option[value="hari"]').insertAdjacentHTML('afterend','<option value="w0">Minggu ini</option><option value="w1">Minggu lalu</option><option value="week">Per week (pilih)…</option>');
+  p.parentNode.insertAdjacentHTML('afterend','<div style="flex:1 1 170px"><label>Week</label>'+v10WeekSel('fWeek','','v10SetWeek(this.value)')+'</div>');
+  ['fFrom','fTo'].forEach(function(id){$(id).addEventListener('change',function(){$('fWeek').value='';S.trkWeek='';});});}
+function v10ApplyWeek(key,per){var r=v10WeekRange(key);if(!r)return;$('fFrom').value=r.from;$('fTo').value=r.to;if($('fWeek'))$('fWeek').value=key;$('fPeriode').value=per||'week';S.trkWeek=key;}
+function v10SetWeek(key){if(!key){setPeriode('bulan');refresh();return;}var cur=v10WeekKey(v10Today()),last=v10WeekKey(addDays(v10Today(),-7));
+  v10ApplyWeek(key,key===cur?'w0':key===last?'w1':'week');refresh();}
+var v10SetPeriodeBase=setPeriode;
+setPeriode=function(v){if(v==='w0'||v==='w1'){v10ApplyWeek(v10WeekKey(addDays(v10Today(),v==='w1'?-7:0)),v);return;}
+  if(v==='week'){var k=($('fWeek')&&$('fWeek').value)||v10WeekKey(v10Today());v10ApplyWeek(k,'week');return;}
+  if($('fWeek'))$('fWeek').value='';S.trkWeek='';return v10SetPeriodeBase.apply(this,arguments);};
+
+// ---------- Checklist / DSO (mode riwayat) & Pending Matter ----------
+S.ckWeek='';S.dsWeek='';S.isWeek='';
+function v10PageWeekInit(){
+  [['ckTgl','ckWeek','v10PageWeek(\'ck\',this.value)'],['dsTgl','dsWeek','v10PageWeek(\'ds\',this.value)']].forEach(function(x){var el=$(x[0]);if(!el||$(x[1]+'Sel'))return;
+    el.parentNode.insertAdjacentHTML('afterend','<div style="flex:0 1 210px"><label>Week (riwayat)</label>'+v10WeekSel(x[1]+'Sel','',x[2],'— 30 hari s/d tanggal —')+'</div>');});
+  var q=$('isQ');if(q&&!$('isWeekSel'))q.parentNode.insertAdjacentHTML('beforebegin','<div><label>Week (tgl visit)</label>'+v10WeekSel('isWeekSel','','S.isWeek=this.value;loadIssues()','Semua minggu')+'</div>');}
+function v10PageWeek(p,key){if(p==='ck'){S.ckWeek=key;if(key){S.ckMode='riwayat';}loadCeklis();}else{S.dsWeek=key;if(key){S.dsMode='riwayat';}loadDso();}}
+var v10IssuesRenderBase=renderIssues;
+renderIssues=function(){if(S.isWeek&&S.issues){var r=v10WeekRange(S.isWeek);S.issues=S.issues.filter(function(x){var t=String(x.tanggal||'').slice(0,10);return t>=r.from&&t<=r.to;});}return v10IssuesRenderBase.apply(this,arguments);};
+
+// ---------- Jadwal: label week + lompat ke week ----------
+var v10LoadJadwalBase=loadJadwal;
+loadJadwal=function(){var r=v10LoadJadwalBase.apply(this,arguments);var k=v10WeekKey(S.jdStart);$('jdRange').textContent=v10WeekNo(k)+' · '+$('jdRange').textContent;
+  var box=$('jdRange').parentNode;if(!$('jdWeekSel'))box.insertAdjacentHTML('beforeend','<div style="margin-top:6px">'+v10WeekSel('jdWeekSel','','if(this.value){S.jdStart=v10WeekRange(this.value).from;loadJadwal();}','Lompat ke week…')+'</div>');
+  $('jdWeekSel').value=$('jdWeekSel').querySelector('option[value="'+k+'"]')?k:'';return r;};
+
+// ---------- Semua permintaan data mengikuti week yang dipilih ----------
+var v10CallWeekBase=call;
+call=function(fn,p){var a=[].slice.call(arguments);
+  if(p&&typeof p==='object'&&S.me){var r=null;
+    if(fn==='tracking'&&S.tab==='dash'&&S.trkWeek)r=v10WeekData(S.trkWeek),a[1]=Object.assign({},p,r);
+    if(fn==='tracking')S.lastTrk={from:a[1].from,to:a[1].to};
+    else if(fn==='list'&&p.type==='CEKLIS'&&S.tab==='ceklis'&&S.ckMode==='riwayat'&&S.ckWeek)r=v10WeekRange(S.ckWeek),a[1]=Object.assign({},p,{filter:Object.assign({},p.filter,r)});
+    else if(fn==='list'&&p.type==='DSO'&&S.tab==='dso'&&S.dsMode==='riwayat'&&S.dsWeek)r=v10WeekRange(S.dsWeek),a[1]=Object.assign({},p,{filter:Object.assign({},p.filter,r)});}
+  return v10CallWeekBase.apply(this,a);};
+
+// ---------- Dashboard: pilihan week di scorecard + label periode ----------
+var v10SetTrkBase=setTrk;setTrk=function(n){S.trkWeek='';if($('fWeek')&&$('fWeek').value){$('fWeek').value='';setPeriode('bulan');}return v10SetTrkBase.apply(this,arguments);};
+function v10DashWeekUi(){var d=$('pDash');if(!d)return;var b=d.querySelector('button[onclick^="setTrk("]');
+  if(b&&!d.querySelector('.v10-wksel')){b.parentNode.insertAdjacentHTML('afterend',v10WeekSel('','', 'v10SetWeek(this.value)','Week…'));}
+  var sel=d.querySelector('.v10-wksel');if(sel)sel.value=S.trkWeek||'';
+  if(!S.trkWeek)return;d.querySelectorAll('button[onclick^="setTrk("]').forEach(function(x){x.classList.remove('on');});
+  var lbl=v10WeekLabel(S.trkWeek),N=S.trkDays,w=document.createTreeWalker(d,NodeFilter.SHOW_TEXT),n,list=[];while((n=w.nextNode()))list.push(n);
+  list.forEach(function(t){if(t.parentNode&&t.parentNode.closest&&t.parentNode.closest('button,select'))return;var v=t.nodeValue,o=v;
+    v=v.replace(new RegExp('\\b'+N+' hari terakhir','g'),lbl).replace(new RegExp('Visiting '+N+' hari','g'),'Visiting '+lbl).replace(new RegExp('^'+N+' hari · '),lbl+' · ');if(v!==o)t.nodeValue=v;});}
+var v10RenderDashWk=renderDash;renderDash=function(){var r=v10RenderDashWk.apply(this,arguments);try{v10DashWeekUi();}catch(e){}return r;};
+
+// ---------- Analitik & Galeri ----------
+function v10AnRange(a){if(a.week)return v10WeekData(a.week);var to=v10Today();return {from:addDays(to,-(a.days-1)),to:to};}
+function v10AnLbl(a){return a.week?v10WeekLabel(a.week):a.days+' hari';}
+S.an.week='';S.gal.week='';
+var v10AnSetBase=v10AnSet;v10AnSet=function(k,v){if(k==='days')S.an.week='';if(k==='week'){S.an.week=v;S.anData=null;v10LoadAnalitik();return;}return v10AnSetBase.apply(this,arguments);};
+var v10GalSetBase=v10GalSet;v10GalSet=function(k,v){if(k==='days')S.gal.week='';if(k==='week'){S.gal.week=v;v10LoadGaleri();return;}return v10GalSetBase.apply(this,arguments);};
+
+// ---------- Backup & Hapus: isi Dari/Sampai dari week ----------
+function v10BkWeek(pre,key){var r=v10WeekRange(key);$(pre+'From').value=r?r.from:'';$(pre+'To').value=r?r.to:'';}
+function v10BkWeekInit(){[['bk','bkWeekSel'],['w','wWeekSel']].forEach(function(x){var f=$(x[0]+'From');if(!f||$(x[1]))return;
+  f.parentNode.insertAdjacentHTML('beforebegin','<div><label>Week</label>'+v10WeekSel(x[1],'','v10BkWeek(\''+x[0]+'\',this.value)','— atau pilih week —')+'</div>');
+  [x[0]+'From',x[0]+'To'].forEach(function(id){$(id).addEventListener('change',function(){$(x[1]).value='';});});});}
+var v10RenderSetWk=renderSet;renderSet=function(){var r=v10RenderSetWk.apply(this,arguments);if(S.setTab==='backup')v10BkWeekInit();return r;};
+
+// ---------- Chip "W50" di samping pemilih tanggal harian ----------
+function v10WeekChip(inp){if(!inp||!inp.value)return;var c=inp.nextElementSibling;if(!c||!c.classList.contains('v10-wkchip')){inp.insertAdjacentHTML('afterend','<span class="v10-wkchip"></span>');c=inp.nextElementSibling;}
+  var k=v10WeekKey(inp.value);c.textContent=v10WeekNo(k);c.title='Minggu '+v10WeekLabel(k)+' (ISO)';}
+function v10WeekChips(){['ckTgl','dsTgl','matrixDate'].forEach(function(id){v10WeekChip($(id));});}
+document.addEventListener('change',function(e){if(e.target&&['ckTgl','dsTgl','matrixDate'].indexOf(e.target.id)>=0)v10WeekChip(e.target);},true);
+
+var v10BootWk=boot;boot=function(){var r=v10BootWk.apply(this,arguments);try{v10FilterWeekInit();v10PageWeekInit();setTimeout(v10WeekChips,400);}catch(e){}return r;};
+var v10GoWk=go;go=function(){var r=v10GoWk.apply(this,arguments);setTimeout(v10WeekChips,300);return r;};
 
 (function(){try{var m=localStorage.getItem('ac_me');if(m){S.me=JSON.parse(m);boot();}}catch(e){}})();
 </script>

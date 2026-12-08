@@ -275,7 +275,7 @@ export async function visitValidasi_(ctx, p) {
   if (p.keterangan != null) u.keterangan = p.keterangan;
   await ctx.save('VISIT', [u], 'update'); return { ok: true };
 }
-export async function visitHapus_(ctx, id) { mustMgr_(ctx.me); const r = await ctx.del('VISIT', [id]); return { ok: true, linkedIssues: r.linkedIssues || 0 }; }
+export async function visitHapus_(ctx, id) { mustMgr_(ctx.me); const r = await ctx.del('VISIT', [id]); await removePhotos(r.photos); return { ok: true, linkedIssues: r.linkedIssues || 0 }; }
 
 // ================= JADWAL VISIT =================
 export async function jadwalSave_(ctx, d) {

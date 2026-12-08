@@ -1,8 +1,8 @@
 // Port Code.gs v6: Foto, Pengaturan, Toko & User, Backup/Arsip/Hapus, Sinkron Rekap Masalah
-import { rpc, toCamel, uploadPhoto, removePhotos, photoUrl, STORAGE_PATH_RE } from '../db.js';
+import { rpc, toCamel, uploadPhoto, removePhotos, photoUrl, STORAGE_PATH_RE, storageError } from '../db.js';
 import { DEFAULT_CFG, SCHEMA, TOKO_AWAL, SRC_MASALAH_ID, keys_, now_, stamp_, parseTglId_, mustMgr_, mustMaster_ } from './util.js';
 import { getCfg_ } from './core.js';
-import { buildXlsx, inspectXlsx, u8ToB64, b64ToU8, sha256Hex, downloadBytes } from '../xlsx.js';
+import { buildXlsx, inspectXlsx, xlsxText, u8ToB64, b64ToU8, sha256Hex, downloadBytes } from '../xlsx.js';
 
 // ================= FOTO =================
 export async function uploadFoto_(ctx, dataUrl) { return { id: await uploadPhoto(ctx.token, dataUrl) }; }
@@ -98,17 +98,23 @@ export async function backup_(ctx, scope, from, to, hapus, opt) {
   const hash = await sha256Hex(file);
   const saved = await ctx.call('dco_backup_save', { p_nama: name, p_info: { scope, from: from || '', to: to || '', counts, total, kept, mode: hapus ? 'ARSIP' : 'SALIN' }, p_b64: u8ToB64(file) });
   if (saved.sha256 !== hash || saved.size !== file.length) throw new Error('Verifikasi backup tersimpan gagal; tidak ada data aktif yang dihapus');
-  let deleted = {};
+  // Foto data yang diarsipkan: disimpan untuk file backup (default) atau ikut dihapus (opt.hapusFoto)
+  const hapusFoto = !!(hapus && opt && opt.hapusFoto);
+  const keepList = hapus && !hapusFoto ? photoPathsIn_(JSON.stringify(plans)) : [];
+  await ctx.call('dco_backup_keep', { p_id: saved.id, p_photos: keepList }).catch(() => null);
+  let deleted = {}, fotoDihapus = 0;
   if (hapus) {
     const ids = {}; let nDel = 0;
     types.forEach((t) => { ids[t] = plans[t].filter((r) => !(keep[t] && keep[t].has(String(r.id)))).map((r) => r.id); nDel += ids[t].length; });
     if (nDel) {
-      const r = await ctx.call('dco_archive_delete', { p_types: types, p_from: from || '', p_to: to || '', p_ids: ids, p_block_open: true, p_collect_photos: false, p_confirm: '' });
+      const r = await ctx.call('dco_archive_delete', { p_types: types, p_from: from || '', p_to: to || '', p_ids: ids, p_block_open: true, p_collect_photos: hapusFoto, p_confirm: '' });
       deleted = r.deleted || {};
+      if (hapusFoto) fotoDihapus = await removePhotos(r.photos || []);
     }
     types.forEach((t) => ctx.invalidate(t));
   }
-  return { id: saved.id, nama: name, url: '#dco-backup:' + saved.id, size: saved.size, counts, total, deleted, kept, dihapus: !!hapus };
+  return { id: saved.id, nama: name, url: '#dco-backup:' + saved.id, size: saved.size, counts, total, deleted, kept, dihapus: !!hapus,
+    fotoDisimpan: keepList.length, fotoDihapus };
 }
 export async function backupList_(ctx) {
   mustMaster_(ctx.me);
@@ -131,6 +137,7 @@ export async function wipe_(ctx, scope, from, to, hapusFoto, confirm, allTime) {
   if (!from && !to && !allTime) throw new Error('Pilih rentang tanggal atau konfirmasi semua waktu');
   if (from && to && from > to) throw new Error('Rentang tanggal salah');
   const types = archiveTypes_(scope);
+  hapusFoto = hapusFoto !== false;
   const r = await ctx.call('dco_archive_delete', { p_types: types, p_from: from || '', p_to: to || '', p_ids: null, p_block_open: false, p_collect_photos: !!hapusFoto, p_confirm: confirm });
   types.forEach((t) => ctx.invalidate(t));
   const del = r.deleted || {}, photos = r.photos || [], trashed = hapusFoto ? await removePhotos(photos) : 0;
@@ -213,4 +220,79 @@ export async function photoList_(ctx, from, to, toko) {
     ids.forEach((x) => String(x.v || '').split(',').filter(Boolean).forEach((v) => out.push({ foto: v.trim(), item: x.k })));
     return Object.assign({}, r, { fotos: out });
   });
+}
+
+// ===================== v10.2: kebersihan Storage =====================
+const PATH_G = /\d{4}-\d{2}\/[0-9a-f]{32}_[A-Za-z0-9]{4,16}\.(?:jpg|jpeg|png|webp)/g;
+export function photoPathsIn_(text) { return Array.from(new Set(String(text || '').match(PATH_G) || [])); }
+
+// Antrean foto lama (baris dihapus / foto diganti) -> hapus filenya. Boleh dipanggil semua pengguna.
+let gcBusy = false;
+export async function photoGc_(ctx) {
+  if (gcBusy) return { deleted: 0 };
+  gcBusy = true; let deleted = 0;
+  try {
+    for (let i = 0; i < 10; i++) {
+      const r = await ctx.call('dco_photo_gc', { p_limit: 300 });
+      const list = (r && r.photos) || [];
+      if (list.length) deleted += await removePhotos(list);
+      if (!r || !r.remaining || !list.length) break;
+    }
+  } catch (e) { /* fungsi belum ada (SQL 010 belum dijalankan) -> abaikan */ } finally { gcBusy = false; }
+  return { deleted };
+}
+
+export async function storageUsage_(ctx) { mustMaster_(ctx.me); return ctx.call('dco_storage_usage'); }
+
+// Daftarkan foto milik backup lama (dibuat sebelum v10.2) agar link fotonya tidak ikut dibersihkan
+async function registerOldBackups_(ctx, ids) {
+  if (!ids || !ids.length) return 0;
+  const info = {}; (await ctx.call('dco_backup_list')).forEach((b) => { info[b.id] = b.info || {}; });
+  let n = 0;
+  for (const id of ids) {
+    const mode = (info[id] || {}).mode;
+    let paths = [];
+    if (mode !== 'SALIN') {
+      const b = await ctx.call('dco_backup_get', { p_id: Number(id) });
+      paths = photoPathsIn_(xlsxText(b64ToU8(b.b64)));
+    }
+    await ctx.call('dco_backup_keep', { p_id: Number(id), p_photos: paths }); n++;
+  }
+  return n;
+}
+
+// Bersihkan foto yatim (tidak dipakai data apa pun & bukan milik backup arsip), umur > 1 jam
+export async function storageClean_(ctx) {
+  mustMaster_(ctx.me);
+  const u = await ctx.call('dco_storage_usage');
+  const registered = await registerOldBackups_(ctx, (u.backups && u.backups.perlu_daftar) || []);
+  const gc = await photoGc_(ctx);
+  let deleted = gc.deleted, bytes = 0, failed = 0, err = '';
+  for (let i = 0; i < 60; i++) {
+    const r = await ctx.call('dco_storage_orphans', { p_bucket: 'dco-foto', p_limit: 200, p_min_age: 60, p_confirm: '' });
+    const names = r.names || [];
+    if (!names.length) break;
+    const n = await removePhotos(names);
+    deleted += n; if (n) bytes += Math.round(r.bytes * (n / names.length));
+    if (n < names.length) { failed += names.length - n; err = storageError || 'Storage menolak penghapusan (izin hapus). Jalankan SQL 006 & 010 lagi.'; break; }
+    if (!r.remaining) break;
+  }
+  return { deleted, bytes, failed, registered, error: err };
+}
+
+// Kosongkan bucket versi lama "store-evidence" (foto aplikasi sebelum v9, tidak dipakai aplikasi ini)
+export async function storageLegacy_(ctx, confirm) {
+  mustMaster_(ctx.me); confirm = kataKonfirmasi_(confirm);
+  if (confirm !== 'HAPUS BUCKET LAMA') throw new Error('Ketik HAPUS BUCKET LAMA untuk konfirmasi');
+  let deleted = 0, bytes = 0, err = '';
+  for (let i = 0; i < 200; i++) {
+    const r = await ctx.call('dco_storage_orphans', { p_bucket: 'store-evidence', p_limit: 500, p_min_age: 0, p_confirm: confirm });
+    const names = r.names || [];
+    if (!names.length) break;
+    const n = await removePhotos(names, 'store-evidence');
+    deleted += n; if (n) bytes += Math.round(r.bytes * (n / names.length));
+    if (n < names.length) { err = storageError || 'Storage menolak penghapusan bucket lama. Jalankan SQL 010.'; break; }
+    if (!r.remaining) break;
+  }
+  return { deleted, bytes, error: err };
 }

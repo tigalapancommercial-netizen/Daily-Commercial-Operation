@@ -133,7 +133,7 @@ var lgLoginBase=login;login=function(){var b=$('lgBtn'),u=$('lUser').value;if(b)
 
 UI = root / 'ui'
 V10_CSS = (UI / 'v10.css').read_text(encoding='utf-8')
-V10_JS = ''.join((UI / f).read_text(encoding='utf-8') + '\n' for f in ('v10_core.js', 'v10_pages.js', 'v10_backup.js'))
+V10_JS = ''.join((UI / f).read_text(encoding='utf-8') + '\n' for f in ('v10_core.js', 'v10_pages.js', 'v10_backup.js', 'v10_week.js'))
 assert '</script' not in V10_JS.lower()
 
 PATCHES = [

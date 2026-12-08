@@ -12,10 +12,10 @@ function v10NavGroups(){var nav=$('sideNav');if(!nav)return;nav.querySelectorAll
   nav.querySelectorAll('button[data-t]').forEach(function(b){var g=V10_GROUPS[b.dataset.t];if(g)b.insertAdjacentHTML('beforebegin','<div class="v10-navgrp">'+g+'</div>');});}
 var v10BootBase=boot;boot=function(){var r=v10BootBase.apply(this,arguments);v10NavGroups();setTimeout(v10VersionCheck,1500);return r;};
 // Versi database yang dibutuhkan aplikasi ini (dco_ping.version dari migrasi terakhir)
-var V10_DB='v10.1';
+var V10_DB='v10.2';
 function v10VersionCheck(){if(!S.me||!isMaster())return;call('version',{},true).then(function(v){if(v&&v.version===V10_DB)return;if($('v10Ban'))return;
-  var files=v&&v.version==='v10'?['20261208_009_v10_1_backup.sql']:['20261208_008_v10.sql','20261208_009_v10_1_backup.sql'];
-  document.querySelector('main').insertAdjacentHTML('afterbegin','<div id="v10Ban" class="v10-ban">⚠️ Database Supabase belum versi terbaru ('+V10_DB+'). Jalankan di Supabase SQL Editor (berurutan): '+files.map(function(f){return '<b>supabase/migrations/'+f+'</b>';}).join(' lalu ')+'. Tanpa ini multi-foto, Galeri, Kualitas Data, serta Backup data besar bisa gagal. <button class="btn s" onclick="this.parentNode.remove()">Tutup</button></div>');},function(){});}
+  var all=['20261208_008_v10.sql','20261208_009_v10_1_backup.sql','20261208_010_v10_2_storage.sql'],files=v&&v.version==='v10.1'?all.slice(2):v&&v.version==='v10'?all.slice(1):all;
+  document.querySelector('main').insertAdjacentHTML('afterbegin','<div id="v10Ban" class="v10-ban">⚠️ Database Supabase belum versi terbaru ('+V10_DB+'). Jalankan di Supabase SQL Editor (berurutan): '+files.map(function(f){return '<b>supabase/migrations/'+f+'</b>';}).join(' lalu ')+'. Tanpa ini fitur baru (multi-foto, Galeri, Kualitas Data, Backup, pembersihan foto di storage) bisa gagal. <button class="btn s" onclick="this.parentNode.remove()">Tutup</button></div>');},function(){});}
 
 var v10GoBase=go;go=function(t){if(S.me&&!isMgr()&&STORE_TABS.indexOf(t)<0)t='ceklis';['pAnalitik','pGaleri'].forEach(function(id){$(id).classList.add('hid');});
   if(t!=='analitik'&&t!=='galeri'){if(!isMgr())v10StoreDates(t);return v10GoBase(t);}
@@ -51,13 +51,13 @@ function v10Pc(v){return v==null?'–':v+'%';}
 // ---------- ANALITIK ----------
 S.an={days:7,toko:'SEMUA',tab:'ringkasan'};S.anData=null;
 function v10AnSet(k,v){S.an[k]=v;if(k==='tab'&&S.anData&&(v!=='kualitas'||S.anData.dq)){v10RenderAnalitik();return;}v10LoadAnalitik();}
-function v10LoadAnalitik(){var a=S.an,to=v10Today(),from=addDays(to,-(a.days-1)),el=$('pAnalitik');
-  if(!S.anData||S.anData.key!==a.days+'|'+a.toko)el.innerHTML=v10AnHead()+'<div class="v10-kpis">'+'<div class="skel"></div>'.repeat(4)+'</div><div class="skel" style="height:220px"></div>';
+function v10LoadAnalitik(){var a=S.an,rg=v10AnRange(a),to=rg.to,from=rg.from,el=$('pAnalitik'),key=(a.week||a.days)+'|'+a.toko;
+  if(!S.anData||S.anData.key!==key)el.innerHTML=v10AnHead()+'<div class="v10-kpis">'+'<div class="skel"></div>'.repeat(4)+'</div><div class="skel" style="height:220px"></div>';
   var reqs=[call('tracking',{from:from,to:to,toko:a.toko},true),call('list',{type:'MASALAH',filter:{toko:a.toko}},true),call('issueList',{filter:{toko:a.toko}},true)];
   if(a.tab==='kualitas')reqs.push(call('dataCheck',{from:addDays(to,-45),to:to},true).catch(function(e){return {err:String(e)};}));
-  return Promise.all(reqs).then(function(r){S.anData={key:a.days+'|'+a.toko,tr:r[0],ms:r[1]||[],iss:r[2]||[],dq:r[3]||null,from:from,to:to};S.anCalc=v10AnCalc(S.anData);v10RenderAnalitik();});}
+  return Promise.all(reqs).then(function(r){S.anData={key:key,tr:r[0],ms:r[1]||[],iss:r[2]||[],dq:r[3]||null,from:from,to:to};S.anCalc=v10AnCalc(S.anData);v10RenderAnalitik();});}
 function v10AnHead(){var a=S.an,tabs=[['ringkasan','📊 Ringkasan'],['toko','🏬 Per Toko'],['masalah','⚠️ Masalah'],['dso','⏱ DSO & SLA'],['kualitas','🩺 Kualitas Data']];
-  return '<div class="card v10-toolbar"><div class="seg">'+[7,14,30].map(function(d){return '<button class="'+(a.days===d?'on':'')+'" onclick="v10AnSet(\'days\','+d+')">'+d+' hari</button>';}).join('')+'</div>'
+  return '<div class="card v10-toolbar"><div class="seg">'+[7,14,30].map(function(d){return '<button class="'+(!a.week&&a.days===d?'on':'')+'" onclick="v10AnSet(\'days\','+d+')">'+d+' hari</button>';}).join('')+'</div>'+v10WeekSel('',a.week,'v10AnSet(\'week\',this.value)','Week…')
     +'<select onchange="v10AnSet(\'toko\',this.value)"><option value="SEMUA">Semua toko ('+S.meta.toko.length+')</option>'+S.meta.toko.map(function(t){return '<option '+(a.toko===t?'selected':'')+' value="'+esc(t)+'">'+esc(t)+'</option>';}).join('')+'</select>'
     +'<span class="mu v10-range">'+(S.anData?fmtTgl(S.anData.from)+' – '+fmtTgl(S.anData.to):'')+'</span></div>'
     +'<div class="v10-tabs">'+tabs.map(function(t){return '<button class="'+(a.tab===t[0]?'on':'')+'" onclick="v10AnSet(\'tab\',\''+t[0]+'\')">'+t[1]+'</button>';}).join('')+'</div>';}
@@ -93,7 +93,7 @@ function v10RenderAnalitik(){var a=S.an,c=S.anCalc,el=$('pAnalitik');if(!c)retur
         +v10Kpi('DSO ditolak',td.rej,'perlu dikirim ulang toko',td.rej?'lo':'hi','↩',"goWith('dso',{riwayat:1})")
         +v10Kpi('Masalah overdue',k.over,'melewati due date',k.over?'lo':'hi','⏰',"goWith('MASALAH',{periode:'semua',khusus:'terlambat'})")
       :'<p class="mu">Data hari ini belum tersedia.</p>')+'</div></div>';
-    h+='<div class="v10-sec"><h3>Periode '+a.days+' hari</h3><div class="v10-kpis">'
+    h+='<div class="v10-sec"><h3>Periode '+v10AnLbl(a)+'</h3><div class="v10-kpis">'
       +v10Kpi('Skor rata-rata toko',v10Pc(k.skor),'gabungan berbobot',v10Tone(k.skor),'🏆',"v10AnSet('tab','toko')")
       +v10Kpi('Kepatuhan checklist',v10Pc(k.ck),'item selesai / item wajib',v10Tone(k.ck),'✅')
       +v10Kpi('DSO terkirim',v10Pc(k.dso),'laporan masuk / target',v10Tone(k.dso),'📨',"v10AnSet('tab','dso')")
@@ -117,14 +117,14 @@ function v10RenderAnalitik(){var a=S.an,c=S.anCalc,el=$('pAnalitik');if(!c)retur
       +'<div class="v10-legend"><span><i class="hi"></i>≥ 85%</span><span><i class="md"></i>70–84%</span><span><i class="lo"></i>< 70%</span></div></div>';
   }else if(a.tab==='masalah'){
     h+='<div class="v10-kpis">'+v10Kpi('Open',k.open,'semua periode','n','📂',"goWith('MASALAH',{periode:'semua',khusus:'open'})")+v10Kpi('Overdue',k.over,'lewat due date',k.over?'lo':'hi','⏰',"goWith('MASALAH',{periode:'semua',khusus:'terlambat'})")
-      +v10Kpi('Kritis / Tinggi open',k.kritis,'prioritas tinggi',k.kritis?'md':'hi','🔥',"goWith('MASALAH',{periode:'semua',khusus:'kritis'})")+v10Kpi('Baru periode ini',k.baru,a.days+' hari terakhir','n','🆕')
+      +v10Kpi('Kritis / Tinggi open',k.kritis,'prioritas tinggi',k.kritis?'md':'hi','🔥',"goWith('MASALAH',{periode:'semua',khusus:'kritis'})")+v10Kpi('Baru periode ini',k.baru,a.week?v10AnLbl(a):a.days+' hari terakhir','n','🆕')
       +v10Kpi('Selesai periode ini',k.selesai,'tgl selesai dalam periode','hi','🏁')+v10Kpi('Rata-rata penyelesaian',k.resAvg==null?'–':k.resAvg+' hari','median '+(k.resMed==null?'–':k.resMed+' hari'),'n','⌛')+'</div>';
     h+='<div class="v10-grid2"><div class="card"><h3>🧊 Umur masalah open</h3>'+v10Bars(c.buckets)+'</div><div class="card"><h3>📌 Status masalah periode ini</h3>'+v10Donut(c.status.map(function(s,i){return {label:s.label,value:s.value,color:{'Open':'#6366f1','On Progress':'#06b6d4','Pending':'#f59e0b','Selesai':'#22c55e','Dibatalkan':'#94a3b8'}[s.label]||['#a855f7','#ec4899','#14b8a6'][i%3]};}))+'</div></div>';
     h+='<div class="v10-grid3"><div class="card"><h3>🏷 Kategori '+(k.baru?'(baru periode ini)':'(open)')+'</h3>'+v10Bars(c.kat.slice(0,8).map(function(x){x.go="goWith('MASALAH',{periode:'semua',q:'"+esc(x.label).replace(/'/g,'')+"'})";return x;}))+'</div>'
       +'<div class="card"><h3>👤 PIC dengan overdue terbanyak</h3>'+v10Bars(c.picOver.map(function(x){x.color='linear-gradient(90deg,#f97316,#ef4444)';return x;}))+'</div>'
       +'<div class="card"><h3>🏬 Masalah open per toko</h3>'+v10Bars(c.tokoOpen.map(function(x){x.go="goWith('MASALAH',{toko:'"+esc(x.label)+"',periode:'semua',khusus:'open'})";x.color='linear-gradient(90deg,#0ea5e9,#6366f1)';return x;}))+'</div></div>';
   }else if(a.tab==='dso'){
-    h+='<div class="card"><h3>⏱ Kinerja per form DSO ('+a.days+' hari)</h3><div class="v10-forms">'+c.formStat.map(function(s){var miss=Math.max(0,s.exp-s.sent);return '<div class="v10-form"><b>'+esc(s.f.nama)+'</b><span class="mu">batas '+s.f.batas+'</span>'
+    h+='<div class="card"><h3>⏱ Kinerja per form DSO ('+v10AnLbl(a)+')</h3><div class="v10-forms">'+c.formStat.map(function(s){var miss=Math.max(0,s.exp-s.sent);return '<div class="v10-form"><b>'+esc(s.f.nama)+'</b><span class="mu">batas '+s.f.batas+'</span>'
       +'<div class="v10-stack" title="tepat '+s.ot+' · terlambat '+(s.sent-s.ot)+' · belum '+miss+'"><i style="width:'+v10Pct(s.ot,s.exp)+'%;background:#22c55e"></i><i style="width:'+v10Pct(s.sent-s.ot,s.exp)+'%;background:#f59e0b"></i><i style="width:'+v10Pct(miss,s.exp)+'%;background:#e2e8f0"></i></div>'
       +'<div class="v10-legend"><span><i style="background:#22c55e"></i>Tepat '+s.ot+'</span><span><i style="background:#f59e0b"></i>Terlambat '+(s.sent-s.ot)+'</span><span><i style="background:#cbd5e1"></i>Belum '+miss+'</span><span>✔ Approved '+v10Pc(v10Pct(s.ap,s.sent))+'</span></div></div>';}).join('')+'</div></div>';
     h+='<div class="card"><h3>🏬 DSO per toko</h3><div class="tbl v10-tbl"><table><tr><th>Toko</th><th>Terkirim</th><th>Tepat waktu</th><th>Terlambat</th><th>Ditolak</th><th>Approved</th></tr>'+c.per.slice().sort(function(x,y){return (y.sc.dso||0)-(x.sc.dso||0);}).map(function(p){return '<tr class="clk" onclick="goWith(\'dso\',{toko:\''+esc(p.toko)+'\',riwayat:1})"><td><b>'+esc(p.toko)+'</b></td><td>'+scb(p.sc.dso)+'</td><td>'+sc(p.sc.dsoOnTime)+'</td><td>'+(p.late?'<span class="late">'+p.late+'</span>':'0')+'</td><td>'+p.rej+'</td><td>'+sc(p.sc.dsoApproved)+'</td></tr>';}).join('')+'</table></div></div>';
@@ -156,10 +156,10 @@ function v10DqFix(){var by={};Object.keys(S.dqSel).forEach(function(k){if(!S.dqS
 // ---------- GALERI BUKTI ----------
 S.gal={days:7,toko:'SEMUA',modul:'Semua',limit:120};S.galRows=null;
 function v10GalSet(k,v){S.gal[k]=v;if(k==='modul'){S.gal.limit=120;v10RenderGaleri();return;}v10LoadGaleri();}
-function v10LoadGaleri(){var g=S.gal,to=v10Today(),from=addDays(to,-(g.days-1));$('pGaleri').innerHTML=v10GalHead(0)+'<div class="v10-gal">'+'<div class="skel" style="height:160px"></div>'.repeat(6)+'</div>';
+function v10LoadGaleri(){var g=S.gal,rg=v10AnRange(g),to=rg.to,from=rg.from;$('pGaleri').innerHTML=v10GalHead(0)+'<div class="v10-gal">'+'<div class="skel" style="height:160px"></div>'.repeat(6)+'</div>';
   return call('photoList',{from:from,to:to,toko:g.toko},true).then(function(rows){S.galRows=rows||[];S.galRange=[from,to];v10RenderGaleri();},function(e){$('pGaleri').innerHTML=v10GalHead(0)+'<div class="card empty">Galeri belum tersedia: jalankan SQL 008 di Supabase.<br><span class="mu">'+esc(String(e))+'</span></div>';});}
 function v10GalHead(n){var g=S.gal,mods=['Semua','Checklist','DSO','Masalah','Issue Visit','Visit'],cnt={};(S.galRows||[]).forEach(function(r){cnt[r.modul]=(cnt[r.modul]||0)+r.fotos.length;cnt.Semua=(cnt.Semua||0)+r.fotos.length;});
-  return '<div class="card v10-toolbar"><div class="seg">'+[[1,'Hari ini'],[7,'7 hari'],[30,'30 hari']].map(function(d){return '<button class="'+(g.days===d[0]?'on':'')+'" onclick="v10GalSet(\'days\','+d[0]+')">'+d[1]+'</button>';}).join('')+'</div>'
+  return '<div class="card v10-toolbar"><div class="seg">'+[[1,'Hari ini'],[7,'7 hari'],[30,'30 hari']].map(function(d){return '<button class="'+(!g.week&&g.days===d[0]?'on':'')+'" onclick="v10GalSet(\'days\','+d[0]+')">'+d[1]+'</button>';}).join('')+'</div>'+v10WeekSel('',g.week,'v10GalSet(\'week\',this.value)','Week…')
     +'<select onchange="v10GalSet(\'toko\',this.value)"><option value="SEMUA">Semua toko</option>'+S.meta.toko.map(function(t){return '<option '+(g.toko===t?'selected':'')+' value="'+esc(t)+'">'+esc(t)+'</option>';}).join('')+'</select>'
     +'<span class="mu v10-range">'+(S.galRange?fmtTgl(S.galRange[0])+' – '+fmtTgl(S.galRange[1]):'')+'</span></div>'
     +'<div class="v10-tabs">'+mods.map(function(m){return '<button class="'+(g.modul===m?'on':'')+'" onclick="v10GalSet(\'modul\',\''+m+'\')">'+m+' <span class="n">'+(cnt[m]||0)+'</span></button>';}).join('')+'</div>';}

@@ -12,6 +12,12 @@ async function login_(username, pin) {
   return r.data;
 }
 
+// Setelah aksi yang bisa menghapus / mengganti foto, file lama di Storage ikut dibersihkan (latar belakang)
+const GC_AFTER = new Set(['update', 'add', 'bulk', 'ceklisSet', 'dsoSubmit', 'dsoPatch', 'dsoHapus', 'visitSave', 'visitHapus', 'issueUpdate',
+  'rutinSave', 'rutinHapus', 'jadwalHapus', 'defHapus', 'backup', 'backupDelete', 'wipe', 'fixDates', 'meta']);
+let gcTimer = null;
+function scheduleGc_(ctx) { clearTimeout(gcTimer); gcTimer = setTimeout(() => { A.photoGc_(ctx).catch(() => {}); }, 2500); }
+
 export async function api(action, p, sesi) {
   try {
     p = p || {};
@@ -55,7 +61,7 @@ export async function api(action, p, sesi) {
       userSave: () => A.userSave_(ctx, p),
       hapusUser: () => A.hapusUser_(ctx, p.username),
       gantiPin: () => A.gantiPin_(ctx, p.pinLama, p.pinBaru).then((u) => { forgetToken(sesi); return u; }),
-      backup: () => A.backup_(ctx, p.scope, p.from, p.to, p.hapus, { skipOpen: !!p.skipOpen }),
+      backup: () => A.backup_(ctx, p.scope, p.from, p.to, p.hapus, { skipOpen: !!p.skipOpen, hapusFoto: !!p.hapusFoto }),
       backupList: () => A.backupList_(ctx),
       backupDelete: () => A.backupDelete_(ctx, p.id),
       wipe: () => A.wipe_(ctx, p.scope, p.from, p.to, p.hapusFoto, p.confirm, p.allTime),
@@ -64,9 +70,16 @@ export async function api(action, p, sesi) {
       fixDates: () => A.fixDates_(ctx, p.type, p.ids),
       photoList: () => A.photoList_(ctx, p.from, p.to, p.toko),
       version: () => rpc('dco_ping', {}).then((r) => ({ version: r.version, today: r.today, now: r.now })),
+      // ---- v10.2: kebersihan storage ----
+      storageUsage: () => A.storageUsage_(ctx),
+      storageClean: () => A.storageClean_(ctx),
+      storageLegacy: () => A.storageLegacy_(ctx, p.confirm),
+      photoGc: () => A.photoGc_(ctx),
     }[action];
     if (!fn) throw new Error('Aksi tidak dikenal: ' + action);
-    return JSON.stringify({ ok: true, data: await fn() });
+    const data = await fn();
+    if (GC_AFTER.has(action)) scheduleGc_(ctx);
+    return JSON.stringify({ ok: true, data });
   } catch (e) {
     const msg = String((e && e.message) || e);
     if (/login ulang/.test(msg)) forgetToken(sesi);

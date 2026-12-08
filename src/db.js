@@ -94,10 +94,21 @@ export async function uploadPhoto(token, dataUrl) {
   }
   throw new Error('Gagal mengunggah foto');
 }
-export async function removePhotos(paths) {
-  const list = (paths || []).filter((p) => /^\d{4}-\d{2}\/[0-9a-f]{32}_/.test(String(p)));
+// Hapus file di Supabase Storage (izin hapus diberikan server lewat dco.photo_trash, berlaku 15 menit).
+// Mengembalikan jumlah file yang benar-benar terhapus; pesan gagal terakhir disimpan di storageError.
+export let storageError = '';
+export async function removePhotos(paths, bucket) {
+  bucket = bucket || BUCKET;
+  const list = (paths || []).map(String).filter((p) => (bucket === BUCKET ? /^\d{4}-\d{2}\/[0-9a-f]{32}_/.test(p) : !!p));
   if (!list.length || !sb) return 0;
-  try { const { data } = await sb.storage.from(BUCKET).remove(list); return (data || []).length; } catch (e) { return 0; }
+  let n = 0;
+  for (let i = 0; i < list.length; i += 100) {
+    try {
+      const { data, error } = await sb.storage.from(bucket).remove(list.slice(i, i + 100));
+      if (error) storageError = friendly(error); else n += (data || []).length;
+    } catch (e) { storageError = friendly(e); }
+  }
+  return n;
 }
 export const STORAGE_PATH_RE = /^\d{4}-\d{2}\/[0-9a-f]{32}_[A-Za-z0-9]{4,16}\.(jpg|jpeg|png|webp)$/;
 export function photoUrl(id, w) {

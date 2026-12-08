@@ -3,6 +3,7 @@
 # Butuh: PostgreSQL 16 (psql via user postgres), Node 20+, Python3 + playwright + Google Chrome.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+service postgresql start >/dev/null 2>&1 || true
 DB=${DB:-dcotest}; PORT=${PORT:-54321}
 psql_() { su postgres -c "PGOPTIONS='-c client_min_messages=warning' psql -q -v ON_ERROR_STOP=1 -d $1 -f $2" >/dev/null; }
 setup_db() {
@@ -11,6 +12,7 @@ setup_db() {
   psql_ $1 supabase/migrations/20261112_006_dco_parity.sql
   psql_ $1 supabase/migrations/20261208_008_v10.sql
   psql_ $1 supabase/migrations/20261208_009_v10_1_backup.sql
+  psql_ $1 supabase/migrations/20261208_010_v10_2_storage.sql
   if [ -f supabase/data_import/20261112_007_import_data.sql ]; then psql_ $1 supabase/data_import/20261112_007_import_data.sql; fi
 }
 setup_db $DB
@@ -28,3 +30,11 @@ MOCK=$!
 sleep 1.5
 echo "I. UI Backup & Hapus (v10.1)"
 E2E_URL=http://localhost:$PORT DB=${DB}_ui python3 tests/ui_backup_probe.py
+# Uji v10.2: sidebar, hapus = foto ikut terhapus di Storage, pembersih storage, filter Week
+kill $MOCK 2>/dev/null || true; sleep 0.5
+setup_db ${DB}_v102
+node tests/mock_supabase.mjs $PORT ${DB}_v102 dist > /tmp/dco_mock_v102.log 2>&1 &
+MOCK=$!
+sleep 1.5
+echo "J. v10.2 — sidebar, storage, week"
+E2E_URL=http://localhost:$PORT DB=${DB}_v102 python3 tests/ui_v102_probe.py

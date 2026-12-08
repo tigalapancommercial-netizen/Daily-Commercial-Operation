@@ -1,4 +1,4 @@
-# Panduan Pemasangan v10.1 (Supabase + GitHub Pages)
+# Panduan Pemasangan v10.2 (Supabase + GitHub Pages)
 
 Target: `https://tigalapancommercial-netizen.github.io/Daily-Commercial-Operation/`
 
@@ -11,6 +11,10 @@ Target: `https://tigalapancommercial-netizen.github.io/Daily-Commercial-Operatio
    (Wajib untuk multi-foto, Galeri Bukti, dan Kualitas Data. Aman dijalankan ulang.)
    **Update v10.1:** salin isi `supabase/migrations/20261208_009_v10_1_backup.sql` → **Run**. Cek: `select public.dco_ping();` → `"version": "v10.1"`.
    (Batas waktu proses Backup/Arsip/Hapus dinaikkan ke 60 detik + index tanggal. Aman dijalankan ulang.)
+   **Update v10.2:** salin isi `supabase/migrations/20261208_010_v10_2_storage.sql` → **Run**. Cek: `select public.dco_ping();` → `"version": "v10.2"`.
+   (Hapus data = foto ikut terhapus di Storage + panel Pembersih Storage. Aman dijalankan ulang.)
+   ⚠️ Di repo lama mungkin ada file migrasi versi lain (mis. `20261112_008_multiphoto.sql`, `20261113_010_…` s/d `018`). **Jangan dijalankan**;
+   yang dipakai hanya 006, 008 (`20261208_008_v10`), 009 (`20261208_009_v10_1_backup`), 010 (`20261208_010_v10_2_storage`).
 5. **Impor data lama** (Rekap Masalah 33 baris, Daily Routine, Checklist): buka file
    `JANGAN_UPLOAD_KE_GITHUB/20261112_007_import_data.sql` dari paket ZIP → salin → **Run**.
    Hasil akhir menampilkan jumlah baris per tabel (masalah 33, rutin 1, ceklis 1). Aman dijalankan ulang (tidak menggandakan).
@@ -65,7 +69,10 @@ Data di spreadsheet terus bertambah selama Apps Script masih dipakai. Saat hari 
 | Hapus menolak "Ketik HAPUS PERMANEN" | Ketik dua kata `HAPUS PERMANEN` (huruf besar/kecil bebas) di kolom konfirmasi |
 | Actions gagal: `No artifacts named "github-pages"` | Pakai `deploy.yml` v10.1 (job build & deploy terpisah) lalu **Re-run all jobs** |
 | Situs sudah diperbarui tetapi HP masih tampilan lama | Tutup tab lalu buka lagi (2x). Pastikan `public/dco-sw.js` v10.1 ikut terunggah |
-| Banner "Database Supabase belum versi terbaru" | Jalankan file SQL yang disebut di banner (008 / 009) |
+| Banner "Database Supabase belum versi terbaru" | Jalankan file SQL yang disebut di banner (008 / 009 / 010) |
+| Storage Supabase tidak berkurang setelah menghapus | Jalankan SQL 010, lalu Pengaturan › Backup & Arsip › **Bersihkan storage sekarang**. Angka di dashboard Supabase diperbarui berkala (bisa beberapa jam) |
+| Database size tidak turun setelah menghapus | Normal: PostgreSQL memakai ulang ruang itu. Hapus file backup lama (Daftar backup ✕) untuk mengurangi |
+| Build Actions: `WARN workflow …` | `.github/workflows/deploy.yml` di repo masih versi lama → ganti lewat editor GitHub (lihat bagian I) |
 
 ## F. Memperbaiki laporan yang terlanjur salah tanggal (v10)
 1. Login Master → **Analitik & Indikator** → tab **🩺 Kualitas Data**.
@@ -82,3 +89,17 @@ Menu **Pengaturan → Backup & Arsip** (khusus Master).
   Tanpa tanggal (semua waktu) diminta mengetik `ARSIP`.
 - **Hapus tanpa backup**: ketik `HAPUS PERMANEN`, tekan Hapus, centang pernyataan di jendela konfirmasi. Tidak bisa dipulihkan.
 - **Daftar backup**: ⬇ Unduh file lama kapan saja, ✕ untuk menghapus file backup yang sudah tidak diperlukan (menghemat kuota database).
+
+## H. Storage bersih (v10.2)
+- Menghapus data di aplikasi (masalah, tugas, checklist, DSO, visit, hapus permanen) otomatis menghapus file foto buktinya.
+  Mengganti / meng-✕ foto juga menghapus file lama.
+- **Pengaturan › Backup & Arsip › Penyimpanan (Storage) & Database**: lihat pemakaian, lalu **Bersihkan storage sekarang** untuk
+  menghapus foto yatim (tidak dipakai data apa pun). Foto milik file backup arsip tidak disentuh sampai file backup-nya dihapus.
+- Bucket `store-evidence` = foto aplikasi versi lama (sebelum v9). Bila masih ada, tombol **Kosongkan** muncul (ketik `HAPUS BUCKET LAMA`).
+  Unduh dulu dari dashboard Supabase bila filenya masih diperlukan.
+
+## I. Mengganti file workflow di GitHub (folder `.github` sering tidak ikut terunggah)
+Upload lewat browser sering melewatkan folder yang diawali titik (`.github`). Ganti isinya langsung di GitHub:
+1. Buka repo → folder `.github` → `workflows` → `deploy.yml` → ikon **pensil (Edit)**.
+2. Hapus semua isinya (Ctrl+A, Delete), tempel isi `deploy.yml` dari paket ZIP (`Daily-Commercial-Operation/.github/workflows/deploy.yml`).
+3. **Commit changes**. Actions otomatis berjalan: job **build** lalu **deploy** — tunggu keduanya hijau.

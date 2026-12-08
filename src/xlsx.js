@@ -68,3 +68,9 @@ export function downloadBytes(u8, name, type) {
   const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
+
+// Seluruh teks lembar kerja (untuk mencari path foto di file backup lama)
+export function xlsxText(u8) {
+  const files = unzipSync(u8);
+  return Object.keys(files).filter((k) => /^xl\/worksheets\/.+\.xml$/.test(k)).map((k) => strFromU8(files[k])).join('\n');
+}
