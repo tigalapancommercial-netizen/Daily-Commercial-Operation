@@ -1,5 +1,8 @@
 name: Deploy Daily Operation Commercial (GitHub Pages)
 
+# Pola resmi GitHub Pages: job "build" mengunggah artifact, job "deploy" (terpisah) menerbitkannya.
+# Menjalankan upload + deploy di job yang sama bisa gagal dengan pesan
+# 'No artifacts named "github-pages" were found' karena artifact belum terbaca oleh API.
 on:
   push:
     branches: [main, master]
@@ -9,17 +12,15 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  actions: read
 
 concurrency:
   group: github-pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
-  build-and-deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -47,7 +48,7 @@ jobs:
             npm install --no-audit --no-fund
           fi
 
-      - name: Build Vite application
+      - name: Check & build Vite application
         env:
           GITHUB_PAGES_BASE: /Daily-Commercial-Operation/
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
@@ -65,6 +66,23 @@ jobs:
         with:
           path: dist
 
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
+    steps:
       - name: Publish website
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Wait before retry
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+
+      - name: Publish website (retry)
+        id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
