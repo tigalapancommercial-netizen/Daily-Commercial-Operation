@@ -55,8 +55,9 @@ export async function api(action, p, sesi) {
       userSave: () => A.userSave_(ctx, p),
       hapusUser: () => A.hapusUser_(ctx, p.username),
       gantiPin: () => A.gantiPin_(ctx, p.pinLama, p.pinBaru).then((u) => { forgetToken(sesi); return u; }),
-      backup: () => A.backup_(ctx, p.scope, p.from, p.to, p.hapus),
+      backup: () => A.backup_(ctx, p.scope, p.from, p.to, p.hapus, { skipOpen: !!p.skipOpen }),
       backupList: () => A.backupList_(ctx),
+      backupDelete: () => A.backupDelete_(ctx, p.id),
       wipe: () => A.wipe_(ctx, p.scope, p.from, p.to, p.hapusFoto, p.confirm, p.allTime),
       // ---- v10 ----
       dataCheck: () => A.dataCheck_(ctx, p.from, p.to),

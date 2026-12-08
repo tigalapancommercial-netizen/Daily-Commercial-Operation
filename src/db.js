@@ -38,8 +38,13 @@ export function toSnake(row) {
 function friendly(err) {
   const msg = String((err && (err.message || err.error_description || err.error)) || err || '');
   if (/Failed to fetch|NetworkError|Load failed|fetch failed/i.test(msg)) return 'Server tidak terhubung. Periksa koneksi internet lalu coba lagi.';
-  if ((err && err.code === 'PGRST202') || /Could not find the function/i.test(msg))
-    return 'Database belum terpasang: jalankan file supabase/migrations/20261112_006_dco_parity.sql di Supabase SQL Editor.';
+  if ((err && err.code === 'PGRST202') || /Could not find the function/i.test(msg)) {
+    const fn = (msg.match(/function\s+public\.(\w+)/i) || [])[1];
+    return 'Fungsi database ' + (fn ? '"' + fn + '" ' : '') + 'belum terpasang. Jalankan file SQL di folder supabase/migrations (006, 008, 009 berurutan) di Supabase SQL Editor.';
+  }
+  if ((err && err.code === '57014') || /statement timeout|canceling statement/i.test(msg))
+    return 'Proses terlalu lama dan dihentikan server. Jalankan migrasi 009, atau perkecil rentang tanggal lalu coba lagi.';
+  if (/Payload Too Large|request entity too large|\b413\b/i.test(msg)) return 'Data terlalu besar untuk sekali kirim. Perkecil rentang tanggal lalu coba lagi.';
   if (/JWT|Invalid API key|No API key/i.test(msg)) return 'Konfigurasi Supabase salah (URL / publishable key). Periksa GitHub Secrets.';
   return msg || 'Server tidak dapat memproses permintaan';
 }

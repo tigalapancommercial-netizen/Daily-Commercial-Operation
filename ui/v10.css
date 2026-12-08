@@ -2,7 +2,7 @@
 /* =====================================================================
    v10 — tampilan modern: tipografi, kartu, navigasi berkelompok, indikator memuat, komponen analitik & galeri
    ===================================================================== */
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+/* font Plus Jakarta Sans dimuat lewat <link> di <head> (bukan @import, agar tidak diabaikan Vite) */
 :root{--bg:#f4f6fb;--bd:#e6e9f2;--tx:#0f172a;--mu:#64748b;--p:#5b4cf0;--p2:#4338ca;--rad:18px;
   --sh:0 1px 2px rgba(16,24,40,.04),0 6px 22px rgba(30,27,75,.06);--sh2:0 2px 4px rgba(16,24,40,.06),0 16px 40px rgba(30,27,75,.12)}
 body{font-family:'Plus Jakarta Sans',Inter,system-ui,'Segoe UI',Roboto,sans-serif;background:radial-gradient(1200px 500px at 100% -10%,#ede9fe 0,transparent 60%),radial-gradient(900px 420px at -10% 0,#e0f2fe 0,transparent 55%),var(--bg);background-attachment:fixed;letter-spacing:-.005em}
@@ -54,7 +54,7 @@ section:not(.hid){animation:v10in .28s ease-out}
 @keyframes v10in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 /* indikator memuat saat pindah menu */
 body.v10-busy main section:not(.hid){opacity:.62;transition:opacity .2s}
-body.v10-busy::after{content:"Memuat data…";position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:30;background:#111827;color:#fff;font-size:12px;font-weight:700;padding:7px 14px 7px 32px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.25);
+body.v10-busy::after{content:attr(data-busy);position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:30;background:#111827;color:#fff;font-size:12px;font-weight:700;padding:7px 14px 7px 32px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.25);
   background-image:radial-gradient(circle at 15px 50%,#a78bfa 0 4px,transparent 5px);animation:v10pulse 1s ease-in-out infinite}
 @keyframes v10pulse{50%{background-image:radial-gradient(circle at 15px 50%,#f472b6 0 5px,transparent 6px)}}
 .skel{border-radius:14px;background:linear-gradient(90deg,#eef1f7 25%,#f8f9fc 37%,#eef1f7 63%);background-size:400% 100%;animation:v10sk 1.3s ease infinite;min-height:84px;margin-bottom:10px}
@@ -191,3 +191,26 @@ body.v10-busy::after{content:"Memuat data…";position:fixed;top:66px;left:50%;t
 .v10-rank .v10-spark{flex:0 0 72px;width:72px}
 #pAnalitik,#pGaleri{min-width:0;overflow-x:hidden}
 .v10-heat{max-width:100%}
+
+/* v10.1 modal konfirmasi (backup / hapus) */
+.v10-mdl{position:fixed;inset:0;z-index:80;background:rgba(15,23,42,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;animation:v10in .18s ease-out}
+.v10-mdl-box{background:#fff;border-radius:20px;box-shadow:0 24px 60px rgba(15,23,42,.35);width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:20px 20px 16px}
+.v10-mdl-box h3{margin:0 0 10px;font-size:17px}
+.v10-mdl-body p{margin:6px 0;font-size:13.5px}
+.v10-mdl-lb{display:block;margin:12px 0 6px;font-size:12.5px;font-weight:700;color:#334155}
+.v10-mdl-in{width:100%;font-size:16px;letter-spacing:.04em;text-transform:uppercase}
+.v10-mdl-ck{display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:13px;font-weight:600;color:#7f1d1d;cursor:pointer}
+.v10-mdl-ck input{width:18px;height:18px;margin-top:1px;flex:none}
+.v10-mdl-act{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
+.v10-mdl-act .btn{min-width:110px;justify-content:center}
+.v10-mdl-act .btn:disabled{opacity:.45;cursor:not-allowed}
+.v10-bkt{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}
+.v10-bkt th{text-align:left;font-size:11.5px;color:var(--mu);font-weight:700;border-bottom:1px solid var(--bd);padding:6px 8px}
+.v10-bkt td{border-bottom:1px solid #f1f3f8;padding:7px 8px;vertical-align:top}
+.v10-bkt td a{font-weight:700;word-break:break-all}
+.v10-msg{border-radius:12px;padding:9px 12px;font-size:12.5px;margin-top:8px;border:1px solid}
+.v10-msg.ok{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}
+.v10-msg.info{background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a}
+.v10-msg.warn{background:#fffbeb;border-color:#fde68a;color:#92400e}
+.v10-msg.bad{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+@media(max-width:600px){.v10-mdl{align-items:flex-end;padding:0}.v10-mdl-box{border-radius:20px 20px 0 0;width:100%;padding-bottom:calc(16px + env(safe-area-inset-bottom))}.v10-mdl-act .btn{flex:1}}

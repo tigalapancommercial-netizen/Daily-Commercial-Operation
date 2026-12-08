@@ -133,13 +133,13 @@ var lgLoginBase=login;login=function(){var b=$('lgBtn'),u=$('lUser').value;if(b)
 
 UI = root / 'ui'
 V10_CSS = (UI / 'v10.css').read_text(encoding='utf-8')
-V10_JS = (UI / 'v10_core.js').read_text(encoding='utf-8') + '\n' + (UI / 'v10_pages.js').read_text(encoding='utf-8') + '\n'
+V10_JS = ''.join((UI / f).read_text(encoding='utf-8') + '\n' for f in ('v10_core.js', 'v10_pages.js', 'v10_backup.js'))
 assert '</script' not in V10_JS.lower()
 
 PATCHES = [
   # 1. modul aplikasi (Vite) + jembatan sebelum script utama
   ('<title>Assignment Checklist Store</title>',
-   '<title>Assignment Checklist Store</title>\n<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">\n<link rel="icon" type="image/svg+xml" href="/favicon.svg">\n<script type="module" src="/src/main.js"></script>'),
+   '<title>Assignment Checklist Store</title>\n<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">\n<link rel="icon" type="image/svg+xml" href="/favicon.svg">\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">\n<script type="module" src="/src/main.js"></script>'),
   ('<script>\nvar S={me:null', SHIM + '<script>\nvar S={me:null'),
   # 2. foto: Supabase Storage (path) atau ID Google Drive lama
   ("function fotoUrl(id,w){return 'https://drive.google.com/thumbnail?id='+id+'&sz=w'+(w||800);}",

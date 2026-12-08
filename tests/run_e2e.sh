@@ -1,18 +1,30 @@
 #!/usr/bin/env bash
-# Uji lokal penuh: PostgreSQL lokal + stub Supabase + migrasi 006 + impor 007 + build + Playwright.
+# Uji lokal penuh: PostgreSQL lokal + stub Supabase + migrasi 006/008/009 + impor 007 + build + Playwright.
 # Butuh: PostgreSQL 16 (psql via user postgres), Node 20+, Python3 + playwright + Google Chrome.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 DB=${DB:-dcotest}; PORT=${PORT:-54321}
 psql_() { su postgres -c "PGOPTIONS='-c client_min_messages=warning' psql -q -v ON_ERROR_STOP=1 -d $1 -f $2" >/dev/null; }
-su postgres -c "psql -q -c 'drop database if exists $DB' -c 'create database $DB'" >/dev/null
-psql_ $DB tests/sql/00_supabase_stub.sql
-psql_ $DB supabase/migrations/20261112_006_dco_parity.sql
-psql_ $DB supabase/migrations/20261208_008_v10.sql
-if [ -f supabase/data_import/20261112_007_import_data.sql ]; then psql_ $DB supabase/data_import/20261112_007_import_data.sql; fi
+setup_db() {
+  su postgres -c "psql -q -c 'drop database if exists $1' -c 'create database $1'" >/dev/null
+  psql_ $1 tests/sql/00_supabase_stub.sql
+  psql_ $1 supabase/migrations/20261112_006_dco_parity.sql
+  psql_ $1 supabase/migrations/20261208_008_v10.sql
+  psql_ $1 supabase/migrations/20261208_009_v10_1_backup.sql
+  if [ -f supabase/data_import/20261112_007_import_data.sql ]; then psql_ $1 supabase/data_import/20261112_007_import_data.sql; fi
+}
+setup_db $DB
 rm -rf tests/.storage tests/screenshots
 VITE_SUPABASE_URL=http://localhost:$PORT VITE_SUPABASE_PUBLISHABLE_KEY=local-test-key npm run build >/dev/null
 node tests/mock_supabase.mjs $PORT $DB dist > /tmp/dco_mock.log 2>&1 &
-MOCK=$!; trap "kill $MOCK 2>/dev/null || true" EXIT
+MOCK=$!; trap 'kill $MOCK 2>/dev/null || true' EXIT
 sleep 1.5
 E2E_URL=http://localhost:$PORT python3 tests/e2e_test.py
+# Uji klik UI Backup & Hapus di database baru (jumlah data dapat diprediksi)
+kill $MOCK 2>/dev/null || true; sleep 0.5
+setup_db ${DB}_ui
+node tests/mock_supabase.mjs $PORT ${DB}_ui dist > /tmp/dco_mock_ui.log 2>&1 &
+MOCK=$!
+sleep 1.5
+echo "I. UI Backup & Hapus (v10.1)"
+E2E_URL=http://localhost:$PORT DB=${DB}_ui python3 tests/ui_backup_probe.py

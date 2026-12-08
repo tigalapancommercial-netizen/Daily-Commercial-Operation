@@ -36,8 +36,8 @@ var v10SaveFormBase=saveForm;saveForm=function(){var el=$('f_tanggal');if(el&&!S
 // ---------- 2. INDIKATOR MEMUAT ----------
 S._v10pend=0;
 var v10CallBase=call;call=function(a,p,silent){var track=['notif','fotoB64','uploadFoto','version'].indexOf(a)<0;
-  if(track){S._v10pend++;document.body.classList.add('v10-busy');}
-  var done=function(){if(track){S._v10pend=Math.max(0,S._v10pend-1);if(!S._v10pend)document.body.classList.remove('v10-busy');}};
+  if(track){S._v10pend++;document.body.setAttribute('data-busy',S.v10BusyMsg||'Memuat data…');document.body.classList.add('v10-busy');}
+  var done=function(){if(track){S._v10pend=Math.max(0,S._v10pend-1);if(!S._v10pend){document.body.classList.remove('v10-busy');S.v10BusyMsg='';}}};
   var pr=v10CallBase.apply(this,arguments);pr.then(done,done);return pr;};
 
 // ---------- 3. FOTO ----------

@@ -27,4 +27,17 @@ if (!CONFIGURED) {
 } else {
   ping().catch((e) => { const box = document.querySelector('#vLogin .box'); if (box) box.insertAdjacentHTML('beforeend', '<p style="margin-top:12px;color:#b91c1c;font-size:12px">' + String(e.message || e).replace(/</g, '&lt;') + '</p>'); });
 }
+// Bersihkan service worker & cache peninggalan versi lama (dco-sw.js) agar HP selalu memuat versi terbaru.
+// Hanya service worker di folder aplikasi ini (aplikasi lain di domain github.io yang sama tidak disentuh).
+if ('serviceWorker' in navigator) {
+  const scope = new URL(import.meta.env.BASE_URL || '/', location.origin).href;
+  navigator.serviceWorker.getRegistrations().then(async (regs) => {
+    const mine = regs.filter((r) => String(r.scope).indexOf(scope) === 0);
+    if (!mine.length) return;
+    await Promise.all(mine.map((r) => r.unregister().catch(() => false)));
+    try { if (window.caches) { const keys = await caches.keys(); await Promise.all(keys.filter((k) => /dco/i.test(k)).map((k) => caches.delete(k))); } } catch (e) { /* abaikan */ }
+    let again = false; try { again = sessionStorage.getItem('dco_sw_reset') === '1'; sessionStorage.setItem('dco_sw_reset', '1'); } catch (e) { again = true; }
+    if (navigator.serviceWorker.controller && !again) location.reload();
+  }).catch(() => {});
+}
 window.__dcoFlush && window.__dcoFlush();

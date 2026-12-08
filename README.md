@@ -1,44 +1,58 @@
-# Tigalapan Daily Commercial Operation (DCO) v26 — Paket integrasi UI
+# Daily Operation Commercial — Assignment Checklist Store (v10.1, Supabase)
 
-## Apa yang diperbaiki
-- Kartu profil sidebar (nama pengguna dan role) dibuat proporsional/responsif.
-- Bilah mengambang `0 draft · 0 foto` / `Draft` / `Foto` disembunyikan, sehingga tidak menutupi form atau tabel.
-- **Tidak mematikan** autosave IndexedDB versi v25, tetapi **belum mengubah** kode auto-restore draft maupun unggahan foto ke Supabase.
+> **v10.1:** Backup/Arsip/Hapus diperbaiki (arsip sebagian, konfirmasi di aplikasi, batas waktu 60 dtk), deploy GitHub Pages 2 job,
+> pembersih cache versi lama di HP. Jalankan `supabase/migrations/20261208_009_v10_1_backup.sql`.
+>
+> **Baru di v10:** tanggal otomatis berganti, foto Kamera + Galeri (multi-foto, WebP ringan), bukti checklist langsung terlihat,
+> menu **Analitik & Indikator**, **Galeri Bukti Foto**, **Kualitas Data**, tampilan baru. Lihat [docs/CHANGELOG_v10.md](docs/CHANGELOG_v10.md).
 
-## Mengapa tidak ada `index.html` produksi dalam ZIP ini?
-Source `index.html` aplikasi asli tidak berhasil diakses di sesi pembuatan. Mengganti dengan HTML buatan ulang akan **menghilangkan menu dan fungsi yang ada**. Karena itu, paket ini berisi *pembuat* `index.html` lengkap dari **file asli** Anda, bukan file placeholder yang tidak bisa dipakai.
+Aplikasi ini adalah **pindahan 1:1** dari Apps Script v6/v7 (`Code.gs` + `Index.html`) ke **Supabase + GitHub Pages**.
+Tampilan, menu, alur, rumus scorecard, SLA, notifikasi, role, dan pesan error **sama persis** dengan versi Apps Script,
+karena UI referensi dipakai apa adanya (CSS/markup/script tidak diubah) dan seluruh fungsi server `Code.gs` dipindahkan
+fungsi-per-fungsi ke JavaScript + fungsi database Supabase.
 
-### Cara termudah — tanpa coding
-1. Ekstrak ZIP dan buka `installer.html` dengan Chrome/Edge.
-2. Pilih file **`index.html` asli** dari repository `tigalapancommercial-netizen/Daily-Commercial-Operation` di komputer.
-3. Klik **Unduh index.html lengkap (v26)**.
-4. Di GitHub, backup file root `index.html` dan ganti dengan file yang baru diunduh.
-5. Tambahkan `public/dco-v26-ui-hotfix.js` di folder `public/`.
-6. Commit; uji build dan aplikasi setelah deploy. **Jangan mengganti file lain.**
+| Bagian | Apps Script v6/v7 | v9 (repo ini) |
+|---|---|---|
+| Tampilan | `Index.html` | `index.html` = `legacy/Index.reference.html` + patch (lihat `scripts/build_index.py`); v9.1: menu per role, login baru, lihat `docs/PARITAS_APPS_SCRIPT.md` |
+| Server | `Code.gs` (`api(action,p,token)`) | `src/server/*.js` (port fungsi-per-fungsi) + RPC `dco_*` di Postgres |
+| Database | Tab spreadsheet | Schema `dco` (tabel = tab, kolom = kolom) |
+| Foto | Folder Drive | Supabase Storage bucket `dco-foto` (foto dikompres di HP seperti sebelumnya) |
+| Backup | Google Sheet di Drive | File Excel `.xlsx` disimpan di Supabase + langsung terunduh |
+| Login | username + PIN (PIN teks biasa di sheet) | username + PIN (**hash bcrypt**), sesi token 30 hari, kunci 10 menit setelah 5x salah |
 
-### Cara membuat ZIP gabungan dari source lengkap
-Jika Anda punya ZIP source aplikasi, gunakan Python 3:
+## Isi folder
+- `index.html` — UI referensi + jembatan `google.script.run` → Supabase.
+- `src/` — `main.js` (pemasang), `db.js` (Supabase RPC & Storage), `xlsx.js` (file backup), `server/` (port Code.gs).
+- `supabase/migrations/20261112_006_dco_parity.sql` — SQL dasar (tabel, fungsi aman, storage, data awal).
+- `supabase/migrations/20261208_008_v10.sql` — update v10 (multi-foto, batch baca, Kualitas Data, Galeri). Jalankan setelah 006.
+- `supabase/migrations/20261208_009_v10_1_backup.sql` — v10.1: batas waktu 60 dtk untuk backup/arsip/hapus + index tanggal. Jalankan setelah 008.
+- `ui/` — lapisan v10 (`v10_core.js`, `v10_pages.js`, `v10_backup.js`, `v10.css`) yang digabung ke `index.html` oleh `scripts/build_index.py`.
+- `supabase/legacy_v8/` — migrasi v8 lama (arsip; tidak dipakai aplikasi v9).
+- `scripts/import_sheets.py` — membuat SQL impor data dari spreadsheet lama (CSV/JSON).
+- `tests/` — uji database, uji end-to-end (172 skenario) dan penjelajah klik semua menu (`click_crawler.py`).
+- `docs/` — panduan pemasangan, peta paritas, catatan reminder email.
 
+## Mulai cepat
+1. Supabase → SQL Editor → jalankan `supabase/migrations/20261112_006_dco_parity.sql`, lalu `20261208_008_v10.sql`, lalu `20261208_009_v10_1_backup.sql`.
+2. (Data lama) jalankan file `20261112_007_import_data.sql` yang dikirim terpisah (**jangan diunggah ke GitHub**).
+3. GitHub → Settings → Secrets → Actions: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`.
+4. Push ke `main` → workflow GitHub Pages membangun & menerbitkan.
+5. Login `master` / `1234` → **segera Ganti PIN**, lalu ganti PIN semua user di Pengaturan → User.
+
+Langkah lengkap: [docs/INSTALL_SUPABASE_GITHUB.md](docs/INSTALL_SUPABASE_GITHUB.md).
+
+## Pengembangan lokal
 ```bash
-python tools/bangun_zip_v26.py "Daily-Commercial-Operation.zip" "Tigalapan_DCO_v26_GABUNGAN.zip"
+npm install
+cp .env.example .env.local   # isi URL + publishable key
+npm run dev
+npm run check                # pemeriksaan statis
+npm run test:db              # uji migrasi SQL (butuh PostgreSQL lokal)
+npm run test:e2e             # uji end-to-end (butuh PostgreSQL + Chrome + Playwright)
 ```
 
-Output memiliki `index.html` dan semua file asli di source input, serta JS UI hotfix. Skrip menolak ZIP tidak berisi `index.html`; jika source hanya patch, output tetap patch (tidak boleh diklaim repo lengkap).
-
-### Mengapa `./dco-v26-ui-hotfix.js` (bukan `/dco-v26-ui-hotfix.js`)?
-Untuk GitHub Pages pada subpath `/Daily-Commercial-Operation/`, URL absolut `/...` mengarah ke root domain dan bisa salah. Prefix relatif `./` mengikuti path aplikasi dan tetap cocok dengan folder `public/` pada Vite.
-
-## Batasan untuk keselamatan data
-Menurut panduan v25, penyimpanan draft lokal berjalan otomatis, **tetapi pemulihan draft dilakukan manual** lewat Draft/Pulihkan. Menyembunyikan panel **tidak sama** dengan menerapkan auto-restore. Sampai auto-restore diverifikasi, gunakan **Ctrl+Alt+D** sebagai akses darurat untuk membuka panel dan memulihkan draft. Jangan hapus data situs/browser saat draft belum tersinkron.
-
-**Untuk versi produksi yang benar-benar memenuhi permintaan auto-restore tanpa tombol**, diperlukan file `index.html`, `src/main.js`, `src/drafts.js`, dan `public/dco-sw.js` asli untuk diintegrasikan dan diuji terhadap Supabase/IndexedDB. Tanpa source tersebut, klaim seluruh formulir sudah otomatis pulih atau bebas error tidak dapat dibenarkan.
-
-## Cek instalasi
-- Tampilan desktop dan HP: profil proporsional; panel Draft/Foto tidak menutupi layar.
-- Refresh, logout/login, pindah menu, koneksi offline, pilih foto lalu tutup tab: periksa draft tetap ada.
-- Uji `Ctrl+Alt+D` agar akses draft darurat tersedia sebelum auto-restore dibangun.
-- Periksa browser Console, Vite build, dan Network (jangan ada 404 untuk `dco-v26-ui-hotfix.js`).
-- Uji batas penyimpanan, gagal unggah foto, dan data pengguna berbeda; jangan klaim draft tersimpan server bila hanya lokal.
-
-## Rollback
-Kembalikan backup `index.html` atau hapus tag `./dco-v26-ui-hotfix.js`, lalu deploy. Data IndexedDB tidak dihapus oleh hotfix.
+## Keamanan
+- Hanya **publishable/anon key** di frontend. Jangan pernah memasukkan `service_role`, secret key, atau password database ke variabel `VITE_*` atau GitHub.
+- Tabel schema `dco` tidak bisa diakses langsung dari API; semua akses lewat fungsi `dco_*` yang memeriksa sesi dan role di server
+  (STORE hanya tokonya & kolom yang diizinkan, data tervalidasi terkunci, SLA dihitung jam server WITA).
+- PIN disimpan sebagai hash bcrypt; PIN tidak pernah dikirim balik ke aplikasi / export.

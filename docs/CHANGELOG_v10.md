@@ -1,3 +1,35 @@
+# v10.1 — 8 Desember 2026 (perbaikan Backup, Hapus & deploy)
+
+## Perbaikan
+- **Deploy GitHub Actions gagal** (`No artifacts named "github-pages" were found`). Upload dan deploy sebelumnya berjalan di
+  job yang sama, sehingga deploy mencari artifact sepersekian detik setelah diunggah dan belum terbaca API GitHub.
+  `deploy.yml` kini memakai pola resmi: job **build** → job **deploy** terpisah (+ izin `actions: read`, coba ulang otomatis 1x).
+- **Peringatan Vite `@import must precede all other statements`**: font Plus Jakarta Sans kini dimuat lewat `<link>` di `<head>`
+  (sebelumnya @import diabaikan sehingga font tidak terpakai).
+- **Tampilan lama tetap muncul di HP**: repo berisi `dco-sw.js` (service worker versi lama yang menyimpan halaman di cache) dan
+  `dco-v26-ui-hotfix.js`. Keduanya diganti versi penonaktif: service worker lama mencabut dirinya, cache aplikasi dihapus,
+  halaman dimuat ulang sekali. Aplikasi juga mencabut service worker lama di foldernya saat dibuka.
+- **Hapus tanpa backup selalu gagal**: label meminta "Ketik HAPUS" padahal server mewajibkan `HAPUS PERMANEN`. Label diperbaiki;
+  huruf besar/kecil & spasi berlebih tidak lagi membuat gagal.
+- **Backup mode arsip selalu ditolak** bila ada satu saja masalah/issue yang masih open (pilihan bawaan "Semuanya" hampir pasti
+  gagal). Sekarang yang open **tetap aktif** di aplikasi (ikut tersalin di file), yang Selesai/Dibatalkan diarsipkan.
+  Visit yang issue-nya masih open juga tetap aktif.
+- **Konfirmasi "Ketik ARSIP" gagal diam-diam** bila diketik huruf kecil / dibatalkan. Semua konfirmasi Backup & Hapus kini memakai
+  jendela di dalam aplikasi (bukan prompt bawaan browser), tombol baru aktif setelah konfirmasi valid.
+- **Proses berat terhenti di Supabase** (peran anon dibatasi ±3 detik): migrasi `009` menaikkan batas waktu fungsi
+  backup/arsip/hapus/analitik ke 60 detik + index tanggal. Pesan error "statement timeout" diterjemahkan jadi petunjuk jelas.
+
+## Tambahan
+- Ringkasan hasil backup (ukuran file, baris per data, yang diarsipkan, yang tetap aktif) + tombol **Unduh ulang**.
+- **Daftar backup**: ukuran, mode (salin/arsip), pembuat, tombol ⬇ Unduh dan ✕ Hapus file backup (hemat kuota database).
+- Indikator memuat menampilkan proses yang berjalan ("Membuat & memverifikasi backup…", "Menghapus data…").
+- Banner Master bila database belum versi terbaru, menyebut file SQL yang perlu dijalankan (008 / 009).
+
+## Uji
+- `tests/ui_backup_probe.py` (baru): 21 uji klik nyata Backup salin, Arsip sebagian, Hapus permanen, Unduh & hapus file backup,
+  tampilan HP — semua lulus, tanpa dialog bawaan browser dan tanpa error JavaScript.
+- e2e lama 172/172 lulus; uji klik semua menu Master sama persis dengan v10 (0 navigasi gagal, 0 error).
+
 # v10 — 8 Desember 2026
 
 ## Perbaikan

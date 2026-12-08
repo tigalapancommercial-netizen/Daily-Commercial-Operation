@@ -1,14 +1,18 @@
-PANDUAN SINGKAT v9 — GITHUB PAGES + SUPABASE (detail: docs/INSTALL_SUPABASE_GITHUB.md)
+PANDUAN SINGKAT v10.1 — GITHUB PAGES + SUPABASE (detail: docs/INSTALL_SUPABASE_GITHUB.md)
 
-1. Supabase > SQL Editor > jalankan  supabase/migrations/20261112_006_dco_parity.sql
-   lalu (data lama) jalankan  JANGAN_UPLOAD_KE_GITHUB/20261112_007_import_data.sql  dari paket ZIP.
-   Cek: select public.dco_ping();   -> version v9, stores 12, users 14
+1. Supabase > SQL Editor > jalankan berurutan:
+     supabase/migrations/20261112_006_dco_parity.sql
+     supabase/migrations/20261208_008_v10.sql
+     supabase/migrations/20261208_009_v10_1_backup.sql
+   lalu (data lama, sekali saja) jalankan  JANGAN_UPLOAD_KE_GITHUB/20261112_007_import_data.sql  dari paket ZIP.
+   Cek: select public.dco_ping();   -> version v10.1, stores 12, users 14
 2. GitHub > Settings > Secrets and variables > Actions:
      VITE_SUPABASE_URL              = Project URL Supabase
      VITE_SUPABASE_PUBLISHABLE_KEY  = Publishable key / anon key   (JANGAN service_role / secret key)
 3. GitHub > Settings > Pages > Source: GitHub Actions  -> Actions > Run workflow
+   (2 job: build lalu deploy — tunggu keduanya hijau. Di .github/workflows cukup 1 file: deploy.yml)
 4. Buka https://tigalapancommercial-netizen.github.io/Daily-Commercial-Operation/
    Login master / 1234  -> segera Ganti PIN, lalu ganti PIN semua user di Pengaturan > User.
 
-Catatan: v9 TIDAK memakai Supabase Auth (tidak perlu Site URL / Redirect URL). Login tetap username + PIN seperti Apps Script.
+Catatan: aplikasi TIDAK memakai Supabase Auth (tidak perlu Site URL / Redirect URL). Login tetap username + PIN seperti Apps Script.
 JANGAN upload folder JANGAN_UPLOAD_KE_GITHUB, file .env.local, PIN, atau service_role key ke GitHub.

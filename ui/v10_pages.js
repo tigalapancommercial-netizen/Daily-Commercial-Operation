@@ -11,8 +11,11 @@ var V10_GROUPS={dash:'Ringkasan',ceklis:'Operasional Toko',jadwal:'Kunjungan & A
 function v10NavGroups(){var nav=$('sideNav');if(!nav)return;nav.querySelectorAll('.v10-navgrp').forEach(function(e){e.remove();});
   nav.querySelectorAll('button[data-t]').forEach(function(b){var g=V10_GROUPS[b.dataset.t];if(g)b.insertAdjacentHTML('beforebegin','<div class="v10-navgrp">'+g+'</div>');});}
 var v10BootBase=boot;boot=function(){var r=v10BootBase.apply(this,arguments);v10NavGroups();setTimeout(v10VersionCheck,1500);return r;};
-function v10VersionCheck(){if(!S.me||!isMaster())return;call('version',{},true).then(function(v){if(v&&v.version==='v10')return;if($('v10Ban'))return;
-  document.querySelector('main').insertAdjacentHTML('afterbegin','<div id="v10Ban" class="v10-ban">⚠️ Database Supabase belum diperbarui ke v10. Jalankan file <b>supabase/migrations/20261208_008_v10.sql</b> di Supabase SQL Editor agar multi-foto, Galeri, dan Kualitas Data berfungsi. <button class="btn s" onclick="this.parentNode.remove()">Tutup</button></div>');},function(){});}
+// Versi database yang dibutuhkan aplikasi ini (dco_ping.version dari migrasi terakhir)
+var V10_DB='v10.1';
+function v10VersionCheck(){if(!S.me||!isMaster())return;call('version',{},true).then(function(v){if(v&&v.version===V10_DB)return;if($('v10Ban'))return;
+  var files=v&&v.version==='v10'?['20261208_009_v10_1_backup.sql']:['20261208_008_v10.sql','20261208_009_v10_1_backup.sql'];
+  document.querySelector('main').insertAdjacentHTML('afterbegin','<div id="v10Ban" class="v10-ban">⚠️ Database Supabase belum versi terbaru ('+V10_DB+'). Jalankan di Supabase SQL Editor (berurutan): '+files.map(function(f){return '<b>supabase/migrations/'+f+'</b>';}).join(' lalu ')+'. Tanpa ini multi-foto, Galeri, Kualitas Data, serta Backup data besar bisa gagal. <button class="btn s" onclick="this.parentNode.remove()">Tutup</button></div>');},function(){});}
 
 var v10GoBase=go;go=function(t){if(S.me&&!isMgr()&&STORE_TABS.indexOf(t)<0)t='ceklis';['pAnalitik','pGaleri'].forEach(function(id){$(id).classList.add('hid');});
   if(t!=='analitik'&&t!=='galeri'){if(!isMgr())v10StoreDates(t);return v10GoBase(t);}

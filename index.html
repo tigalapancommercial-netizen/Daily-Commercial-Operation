@@ -5,6 +5,9 @@
 <title>Assignment Checklist Store</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <script type="module" src="/src/main.js"></script>
 <style>
 :root{--p:#4f46e5;--p2:#4338ca;--pl:#e0e7ff;--g:#16a34a;--gl:#dcfce7;--r:#dc2626;--rl:#fee2e2;--y:#d97706;--yl:#fef3c7;--c:#0891b2;--cl:#cffafe;--v:#7c3aed;--vl:#ede9fe;--pk:#db2777;--pkl:#fce7f3;--bg:#eef2ff;--bd:#e2e8f0;--tx:#0f172a;--mu:#64748b;--sb:#111827;--sh:0 2px 6px rgba(15,23,42,.06),0 8px 24px rgba(79,70,229,.08);--sbw:228px}
@@ -351,7 +354,7 @@ aside button span{white-space:normal;line-height:1.22;overflow-wrap:break-word;f
 /* =====================================================================
    v10 — tampilan modern: tipografi, kartu, navigasi berkelompok, indikator memuat, komponen analitik & galeri
    ===================================================================== */
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+/* font Plus Jakarta Sans dimuat lewat <link> di <head> (bukan @import, agar tidak diabaikan Vite) */
 :root{--bg:#f4f6fb;--bd:#e6e9f2;--tx:#0f172a;--mu:#64748b;--p:#5b4cf0;--p2:#4338ca;--rad:18px;
   --sh:0 1px 2px rgba(16,24,40,.04),0 6px 22px rgba(30,27,75,.06);--sh2:0 2px 4px rgba(16,24,40,.06),0 16px 40px rgba(30,27,75,.12)}
 body{font-family:'Plus Jakarta Sans',Inter,system-ui,'Segoe UI',Roboto,sans-serif;background:radial-gradient(1200px 500px at 100% -10%,#ede9fe 0,transparent 60%),radial-gradient(900px 420px at -10% 0,#e0f2fe 0,transparent 55%),var(--bg);background-attachment:fixed;letter-spacing:-.005em}
@@ -403,7 +406,7 @@ section:not(.hid){animation:v10in .28s ease-out}
 @keyframes v10in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 /* indikator memuat saat pindah menu */
 body.v10-busy main section:not(.hid){opacity:.62;transition:opacity .2s}
-body.v10-busy::after{content:"Memuat data…";position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:30;background:#111827;color:#fff;font-size:12px;font-weight:700;padding:7px 14px 7px 32px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.25);
+body.v10-busy::after{content:attr(data-busy);position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:30;background:#111827;color:#fff;font-size:12px;font-weight:700;padding:7px 14px 7px 32px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.25);
   background-image:radial-gradient(circle at 15px 50%,#a78bfa 0 4px,transparent 5px);animation:v10pulse 1s ease-in-out infinite}
 @keyframes v10pulse{50%{background-image:radial-gradient(circle at 15px 50%,#f472b6 0 5px,transparent 6px)}}
 .skel{border-radius:14px;background:linear-gradient(90deg,#eef1f7 25%,#f8f9fc 37%,#eef1f7 63%);background-size:400% 100%;animation:v10sk 1.3s ease infinite;min-height:84px;margin-bottom:10px}
@@ -540,6 +543,29 @@ body.v10-busy::after{content:"Memuat data…";position:fixed;top:66px;left:50%;t
 .v10-rank .v10-spark{flex:0 0 72px;width:72px}
 #pAnalitik,#pGaleri{min-width:0;overflow-x:hidden}
 .v10-heat{max-width:100%}
+
+/* v10.1 modal konfirmasi (backup / hapus) */
+.v10-mdl{position:fixed;inset:0;z-index:80;background:rgba(15,23,42,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;animation:v10in .18s ease-out}
+.v10-mdl-box{background:#fff;border-radius:20px;box-shadow:0 24px 60px rgba(15,23,42,.35);width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:20px 20px 16px}
+.v10-mdl-box h3{margin:0 0 10px;font-size:17px}
+.v10-mdl-body p{margin:6px 0;font-size:13.5px}
+.v10-mdl-lb{display:block;margin:12px 0 6px;font-size:12.5px;font-weight:700;color:#334155}
+.v10-mdl-in{width:100%;font-size:16px;letter-spacing:.04em;text-transform:uppercase}
+.v10-mdl-ck{display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:13px;font-weight:600;color:#7f1d1d;cursor:pointer}
+.v10-mdl-ck input{width:18px;height:18px;margin-top:1px;flex:none}
+.v10-mdl-act{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
+.v10-mdl-act .btn{min-width:110px;justify-content:center}
+.v10-mdl-act .btn:disabled{opacity:.45;cursor:not-allowed}
+.v10-bkt{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}
+.v10-bkt th{text-align:left;font-size:11.5px;color:var(--mu);font-weight:700;border-bottom:1px solid var(--bd);padding:6px 8px}
+.v10-bkt td{border-bottom:1px solid #f1f3f8;padding:7px 8px;vertical-align:top}
+.v10-bkt td a{font-weight:700;word-break:break-all}
+.v10-msg{border-radius:12px;padding:9px 12px;font-size:12.5px;margin-top:8px;border:1px solid}
+.v10-msg.ok{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}
+.v10-msg.info{background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a}
+.v10-msg.warn{background:#fffbeb;border-color:#fde68a;color:#92400e}
+.v10-msg.bad{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+@media(max-width:600px){.v10-mdl{align-items:flex-end;padding:0}.v10-mdl-box{border-radius:20px 20px 0 0;width:100%;padding-bottom:calc(16px + env(safe-area-inset-bottom))}.v10-mdl-act .btn{flex:1}}
 </style>
 </head>
 <body>
@@ -1364,8 +1390,8 @@ var v10SaveFormBase=saveForm;saveForm=function(){var el=$('f_tanggal');if(el&&!S
 // ---------- 2. INDIKATOR MEMUAT ----------
 S._v10pend=0;
 var v10CallBase=call;call=function(a,p,silent){var track=['notif','fotoB64','uploadFoto','version'].indexOf(a)<0;
-  if(track){S._v10pend++;document.body.classList.add('v10-busy');}
-  var done=function(){if(track){S._v10pend=Math.max(0,S._v10pend-1);if(!S._v10pend)document.body.classList.remove('v10-busy');}};
+  if(track){S._v10pend++;document.body.setAttribute('data-busy',S.v10BusyMsg||'Memuat data…');document.body.classList.add('v10-busy');}
+  var done=function(){if(track){S._v10pend=Math.max(0,S._v10pend-1);if(!S._v10pend){document.body.classList.remove('v10-busy');S.v10BusyMsg='';}}};
   var pr=v10CallBase.apply(this,arguments);pr.then(done,done);return pr;};
 
 // ---------- 3. FOTO ----------
@@ -1493,8 +1519,11 @@ var V10_GROUPS={dash:'Ringkasan',ceklis:'Operasional Toko',jadwal:'Kunjungan & A
 function v10NavGroups(){var nav=$('sideNav');if(!nav)return;nav.querySelectorAll('.v10-navgrp').forEach(function(e){e.remove();});
   nav.querySelectorAll('button[data-t]').forEach(function(b){var g=V10_GROUPS[b.dataset.t];if(g)b.insertAdjacentHTML('beforebegin','<div class="v10-navgrp">'+g+'</div>');});}
 var v10BootBase=boot;boot=function(){var r=v10BootBase.apply(this,arguments);v10NavGroups();setTimeout(v10VersionCheck,1500);return r;};
-function v10VersionCheck(){if(!S.me||!isMaster())return;call('version',{},true).then(function(v){if(v&&v.version==='v10')return;if($('v10Ban'))return;
-  document.querySelector('main').insertAdjacentHTML('afterbegin','<div id="v10Ban" class="v10-ban">⚠️ Database Supabase belum diperbarui ke v10. Jalankan file <b>supabase/migrations/20261208_008_v10.sql</b> di Supabase SQL Editor agar multi-foto, Galeri, dan Kualitas Data berfungsi. <button class="btn s" onclick="this.parentNode.remove()">Tutup</button></div>');},function(){});}
+// Versi database yang dibutuhkan aplikasi ini (dco_ping.version dari migrasi terakhir)
+var V10_DB='v10.1';
+function v10VersionCheck(){if(!S.me||!isMaster())return;call('version',{},true).then(function(v){if(v&&v.version===V10_DB)return;if($('v10Ban'))return;
+  var files=v&&v.version==='v10'?['20261208_009_v10_1_backup.sql']:['20261208_008_v10.sql','20261208_009_v10_1_backup.sql'];
+  document.querySelector('main').insertAdjacentHTML('afterbegin','<div id="v10Ban" class="v10-ban">⚠️ Database Supabase belum versi terbaru ('+V10_DB+'). Jalankan di Supabase SQL Editor (berurutan): '+files.map(function(f){return '<b>supabase/migrations/'+f+'</b>';}).join(' lalu ')+'. Tanpa ini multi-foto, Galeri, Kualitas Data, serta Backup data besar bisa gagal. <button class="btn s" onclick="this.parentNode.remove()">Tutup</button></div>');},function(){});}
 
 var v10GoBase=go;go=function(t){if(S.me&&!isMgr()&&STORE_TABS.indexOf(t)<0)t='ceklis';['pAnalitik','pGaleri'].forEach(function(id){$(id).classList.add('hid');});
   if(t!=='analitik'&&t!=='galeri'){if(!isMgr())v10StoreDates(t);return v10GoBase(t);}
@@ -1669,6 +1698,106 @@ function v10DashPulse(ms,tr){var el=$('pDash');if(!el||!tr||!tr.grid||S.tab!=='d
     +v10Kpi('Lapor briefing',br+'<small>/'+T.length+'</small>','toko sudah lapor',v10Tone(v10Pct(br,T.length)),'📣',"goWith('MASALAH',{periode:'hari'})")
     +v10Kpi('Masalah overdue',over,(rej?rej+' DSO ditolak · ':'')+'lewat due date',over?'lo':'hi','⏰',"goWith('MASALAH',{periode:'semua',khusus:'terlambat'})")+'</div></div>';
   var nav=el.querySelector('.exec-nav, .v6-dash-tabs');if(nav)nav.insertAdjacentHTML('beforebegin',h);else el.insertAdjacentHTML('afterbegin',h);}
+
+// =======================================================================
+// v10.1: Backup & Hapus — konfirmasi di dalam aplikasi (tanpa prompt bawaan browser),
+// arsip sebagian (data open tetap aktif), kata konfirmasi tidak peka huruf besar/kecil,
+// daftar backup dengan ukuran & tombol hapus, pesan hasil yang jelas.
+// =======================================================================
+var V10_BK_LABEL={MASALAH:'Rekap Masalah',TUGAS:'Tugas',CEKLIS:'Checklist Harian',DSO:'Daily Store Operation',VISIT:'Visiting',VISIT_ISSUE:'Issue Visit',JADWAL:'Jadwal Visit'};
+function v10Norm(s){return String(s||'').trim().toUpperCase().replace(/\s+/g,' ');}
+function v10Size(n){n=Number(n)||0;return n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';}
+function v10Sum(o){return Object.keys(o||{}).reduce(function(a,k){return a+(Number(o[k])||0);},0);}
+
+// Modal konfirmasi: o={title,html,okText,okClass,cancelText,input:{label,match},check,noCancel} -> Promise<boolean>
+function v10Modal(o){return new Promise(function(res){
+  var m=document.createElement('div');m.className='v10-mdl';
+  m.innerHTML='<div class="v10-mdl-box" role="dialog" aria-modal="true"><h3>'+esc(o.title||'')+'</h3><div class="v10-mdl-body">'+(o.html||'')+'</div>'
+   +(o.input?'<label class="v10-mdl-lb">'+esc(o.input.label)+'</label><input class="v10-mdl-in" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="'+esc(o.input.match)+'">':'')
+   +(o.check?'<label class="v10-mdl-ck"><input type="checkbox"> <span>'+esc(o.check)+'</span></label>':'')
+   +'<div class="v10-mdl-act">'+(o.noCancel?'':'<button class="btn" data-x="0">'+esc(o.cancelText||'Batal')+'</button>')+'<button class="btn '+(o.okClass||'p')+'" data-x="1">'+esc(o.okText||'Lanjutkan')+'</button></div></div>';
+  document.body.appendChild(m);
+  var inp=m.querySelector('.v10-mdl-in'),ck=m.querySelector('.v10-mdl-ck input'),ok=m.querySelector('[data-x="1"]');
+  function valid(){var v=true;if(inp)v=v10Norm(inp.value)===o.input.match;if(ck)v=v&&ck.checked;ok.disabled=!v;return v;}
+  function close(r){document.removeEventListener('keydown',key,true);m.remove();res(r);}
+  function key(e){if(e.key==='Escape'){e.preventDefault();close(false);}else if(e.key==='Enter'&&inp&&document.activeElement===inp&&valid()){e.preventDefault();close(true);}}
+  if(inp)inp.addEventListener('input',valid);if(ck)ck.addEventListener('change',valid);valid();
+  m.addEventListener('click',function(e){var b=e.target.closest('[data-x]');if(b){if(b.disabled)return;close(b.dataset.x==='1');}else if(e.target===m&&!o.noCancel)close(false);});
+  document.addEventListener('keydown',key,true);
+  setTimeout(function(){(inp||ok).focus();},30);
+});}
+
+function v10BkRange(from,to){return from||to?((from?fmtTgl(from):'awal')+' s/d '+(to?fmtTgl(to):'hari ini')):'<b>Semua waktu</b>';}
+function v10BkTable(counts,extra){var ks=Object.keys(counts||{}).filter(function(k){return counts[k]||(extra&&extra[k]);});
+  if(!ks.length)return '';
+  return '<table class="v10-bkt"><tr><th>Data</th><th>Baris</th>'+(extra?'<th>'+esc(extra._label)+'</th>':'')+'</tr>'+ks.map(function(k){return '<tr><td>'+esc(V10_BK_LABEL[k]||k)+'</td><td>'+(counts[k]||0)+'</td>'+(extra?'<td>'+(extra[k]||0)+'</td>':'')+'</tr>';}).join('')+'</table>';}
+function v10BkCheckRange(from,to){if(from&&to&&from>to){toast('Tanggal "Dari" tidak boleh melewati "Sampai"',true);return false;}return true;}
+
+previewBackup=function(danger){var pre=danger?'w':'bk',scope=$(pre+'Scope').value,from=$(pre+'From').value,to=$(pre+'To').value;
+  if(!v10BkCheckRange(from,to))return Promise.resolve(null);
+  return call('archivePreview',{scope:scope,from:from,to:to}).then(function(p){var open=v10Sum(p.blocked);
+    v10Modal({title:'Pratinjau data '+(danger?'yang akan dihapus':'backup'),noCancel:true,okText:'Tutup',
+      html:'<p class="mu">Rentang: '+v10BkRange(from,to)+'</p>'+(p.total?v10BkTable(p.counts):'<p>Tidak ada data pada rentang ini.</p>')
+        +'<p><b>Total: '+p.total+' baris</b>'+(open?' · '+open+' masalah/issue masih open':'')+'</p>'});return p;});};
+
+doBackup=function(){var scope=$('bkScope').value,from=$('bkFrom').value,to=$('bkTo').value,hapus=$('bkHapus').value==='1',allTime=!from&&!to;
+  if(!v10BkCheckRange(from,to))return;
+  call('archivePreview',{scope:scope,from:from,to:to}).then(function(p){
+    if(!p||!p.total)return toast('Tidak ada data pada rentang tersebut',true);
+    var open=v10Sum(p.blocked);
+    var html='<p class="mu">Rentang: '+v10BkRange(from,to)+'</p>'+v10BkTable(p.counts)+'<p><b>Total: '+p.total+' baris</b></p>';
+    if(hapus){html+='<div class="v10-msg warn">Setelah file backup dibuat &amp; diverifikasi, data di atas <b>dihapus dari aplikasi</b> (diarsipkan). Foto bukti tetap disimpan.</div>';
+      if(open)html+='<div class="v10-msg info">'+open+' masalah/issue masih <b>open</b> → tetap di aplikasi (tidak diarsipkan), tetapi ikut tersalin di file backup. Visit yang issue-nya masih open juga tetap aktif.</div>';}
+    else html+='<div class="v10-msg ok">Mode salin: data di aplikasi <b>tidak berubah</b>.</div>';
+    return v10Modal({title:hapus?'Backup & arsipkan data?':'Buat backup data?',html:html,okText:hapus?'Backup & arsipkan':'Buat backup',okClass:hapus?'r':'p',
+      input:hapus&&allTime?{label:'Semua waktu akan diarsipkan. Ketik ARSIP untuk melanjutkan:',match:'ARSIP'}:null}).then(function(ok){
+      if(!ok)return;S.v10BusyMsg='Membuat & memverifikasi backup…';
+      return call('backup',{scope:scope,from:from,to:to,hapus:hapus,skipOpen:true}).then(function(out){
+        if(out.id&&window.__dcoBackup)window.__dcoBackup(out.id);
+        v10BackupDone(out);renderSet();loadNotif();});
+    });
+  }).catch(function(){});};
+
+function v10BackupDone(out){var del=v10Sum(out.deleted),kept=v10Sum(out.kept);
+  var html='<p><b>'+esc(out.nama)+'</b><br><span class="mu">'+v10Size(out.size)+' · tersimpan di database & diunduh sebagai file .xlsx</span></p>'+v10BkTable(out.counts,out.dihapus?Object.assign({_label:'Diarsipkan'},out.deleted):null);
+  if(out.dihapus)html+='<div class="v10-msg '+(del?'ok':'info')+'">'+(del?del+' baris diarsipkan (dihapus dari aplikasi).':'Tidak ada baris yang diarsipkan.')+(kept?' '+kept+' data masih open tetap aktif.':'')+'</div>';
+  else html+='<div class="v10-msg ok">Data aktif tetap tersedia di aplikasi.</div>';
+  html+='<p class="mu" style="margin-top:8px">File tidak terunduh? Tekan <b>Unduh ulang</b> atau buka dari Daftar backup.</p>';
+  v10Modal({title:'✅ Backup berhasil diverifikasi',html:html,okText:'⬇ Unduh ulang',okClass:'',cancelText:'Tutup'}).then(function(again){if(again&&window.__dcoBackup)window.__dcoBackup(out.id);});}
+
+wipe=function(){var scope=$('wScope').value,from=$('wFrom').value,to=$('wTo').value,typed=v10Norm($('wConfirm').value),allTime=!from&&!to,foto=$('wFoto').value==='1';
+  if(!v10BkCheckRange(from,to))return;
+  if(typed!=='HAPUS PERMANEN'){toast('Ketik HAPUS PERMANEN di kolom konfirmasi',true);$('wConfirm').focus();return;}
+  call('archivePreview',{scope:scope,from:from,to:to}).then(function(p){
+    if(!p||!p.total)return toast('Tidak ada data yang bisa dihapus pada rentang tersebut',true);
+    var html='<p class="mu">Rentang: '+v10BkRange(from,to)+'</p>'+v10BkTable(p.counts)+'<p><b>Total: '+p.total+' baris</b></p>'
+      +'<div class="v10-msg bad">Dihapus <b>permanen tanpa backup</b> dan tidak bisa dipulihkan. '+(foto?'Foto bukti ikut dihapus.':'Foto bukti tidak dihapus.')+'</div>';
+    return v10Modal({title:'Hapus permanen '+p.total+' baris?',html:html,okText:'Hapus permanen',okClass:'r',
+      check:allTime?'Saya paham SEMUA WAKTU untuk data ini akan dihapus':'Saya paham data tidak bisa dipulihkan'}).then(function(ok){
+      if(!ok)return;S.v10BusyMsg='Menghapus data…';
+      return call('wipe',{scope:scope,from:from,to:to,hapusFoto:foto,confirm:'HAPUS PERMANEN',allTime:allTime}).then(function(r){
+        toast(r.jumlah+' baris dihapus'+(foto?' · '+(r.fotoTrashed||0)+' foto dihapus':''),'ok');
+        if(foto&&r.fotoErrors)setTimeout(function(){toast(r.fotoErrors+' foto tidak bisa dihapus dari Storage (data tetap terhapus)',true);},2600);
+        $('wConfirm').value='';renderSet();});
+    });
+  }).catch(function(){});};
+
+function v10BkList(){var el=$('v10BkList');if(!el)return;
+  call('backupList',{},true).then(function(l){if(!el.isConnected)return;
+    el.innerHTML=l.length?'<table class="v10-bkt"><tr><th>Tanggal</th><th>File</th><th>Ukuran</th><th></th></tr>'+l.map(function(b){var i=b.info||{},mode=i.mode==='ARSIP'?'<span class="pill r">arsip</span>':'<span class="pill g">salin</span>';
+      return '<tr><td style="white-space:nowrap">'+esc(b.tgl)+'</td><td><a href="'+esc(b.url)+'">'+esc(b.nama)+'</a> '+mode+(b.oleh?'<div class="mu">oleh '+esc(b.oleh)+(i.total?' · '+i.total+' baris':'')+'</div>':'')+'</td><td style="white-space:nowrap">'+v10Size(b.size)+'</td>'
+        +'<td style="white-space:nowrap"><button class="btn s" onclick="window.__dcoBackup('+Number(b.id)+')">⬇ Unduh</button> <button class="btn s r" onclick="v10BkDel('+Number(b.id)+')" title="Hapus file backup">✕</button></td></tr>';}).join('')+'</table>'
+      :'<span class="mu">Belum ada backup</span>';
+  }).catch(function(e){if(el.isConnected)el.innerHTML='<span class="mu">Daftar backup gagal dimuat: '+esc(e&&e.message||e)+'</span>';});}
+function v10BkDel(id){v10Modal({title:'Hapus file backup ini?',html:'<p>File backup dihapus dari database. Data aktif di aplikasi tidak berubah. Pastikan file .xlsx sudah Anda simpan bila masih dibutuhkan.</p>',okText:'Hapus file',okClass:'r'}).then(function(ok){
+  if(!ok)return;call('backupDelete',{id:id}).then(function(){toast('File backup dihapus','ok');v10BkList();}).catch(function(){});});}
+
+var v10RenderSetBase=renderSet;
+renderSet=function(){v10RenderSetBase.apply(this,arguments);if(S.setTab!=='backup')return;
+  var c=$('wConfirm');if(c){c.setAttribute('autocomplete','off');c.setAttribute('autocapitalize','characters');c.setAttribute('spellcheck','false');
+    var lb=c.parentNode.querySelector('label');if(lb)lb.textContent='Ketik HAPUS PERMANEN';}
+  var old=$('bkList');if(old&&!$('v10BkList')){old.style.display='none';old.insertAdjacentHTML('afterend','<div id="v10BkList" class="mu">memuat…</div>');}
+  v10BkList();};
 
 (function(){try{var m=localStorage.getItem('ac_me');if(m){S.me=JSON.parse(m);boot();}}catch(e){}})();
 </script>

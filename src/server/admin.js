@@ -57,19 +57,34 @@ export async function archivePreview_(ctx, scope, from, to) {
   mustMaster_(ctx.me); if (from && to && from > to) throw new Error('Tanggal Dari tidak boleh melebihi Sampai');
   return ctx.call('dco_archive_preview', { p_types: archiveTypes_(scope), p_from: from || '', p_to: to || '' });
 }
-export async function backup_(ctx, scope, from, to, hapus) {
-  const me = ctx.me; mustMaster_(me); if (from && to && from > to) throw new Error('Rentang tanggal salah');
+const isOpen_ = (r) => r.status !== 'Selesai' && r.status !== 'Dibatalkan';
+const kataKonfirmasi_ = (s) => String(s || '').trim().toUpperCase().replace(/\s+/g, ' ');
+// opt.skipOpen: mode arsip tetap jalan; masalah/tugas/issue yang masih open (dan visit yang issue-nya open) TETAP aktif
+export async function backup_(ctx, scope, from, to, hapus, opt) {
+  const me = ctx.me; mustMaster_(me); if (from && to && from > to) throw new Error('Rentang tanggal salah: "Dari" melewati "Sampai"');
+  const skipOpen = !!(opt && opt.skipOpen);
   const types = archiveTypes_(scope), raw = await ctx.call('dco_archive_rows', { p_types: types, p_from: from || '', p_to: to || '' });
   const plans = {}, counts = {}; let total = 0;
   types.forEach((t) => { plans[t] = (raw[t] || []).map(toCamel); counts[t] = plans[t].length; total += counts[t]; });
   if (!total) throw new Error('Tidak ada data untuk periode yang dipilih');
-  if (hapus) ['MASALAH', 'TUGAS', 'VISIT_ISSUE'].forEach((t) => {
-    const plan = plans[t]; if (!plan) return; const pending = plan.filter((r) => r.status !== 'Selesai' && r.status !== 'Dibatalkan');
-    if (pending.length) throw new Error('Tidak boleh mengarsipkan ' + pending.length + ' ' + t + ' yang masih open/pending. Selesaikan dulu atau pilih mode Salin saja.');
-  });
+  // Baris yang tidak boleh diarsipkan karena masih open/pending
+  const keep = {}, kept = {};
+  if (hapus) {
+    ['MASALAH', 'TUGAS', 'VISIT_ISSUE'].forEach((t) => { if (plans[t]) keep[t] = new Set(plans[t].filter(isOpen_).map((r) => String(r.id))); });
+    if (plans.VISIT && plans.VISIT.length) {
+      const openVisit = new Set((await ctx.read('VISIT_ISSUE')).filter(isOpen_).map((i) => String(i.visitId)));
+      keep.VISIT = new Set(plans.VISIT.filter((v) => openVisit.has(String(v.id))).map((v) => String(v.id)));
+    }
+    Object.keys(keep).forEach((t) => { if (keep[t].size) kept[t] = keep[t].size; });
+    if (Object.keys(kept).length && !skipOpen) {
+      throw new Error('Tidak boleh mengarsipkan data yang masih open/pending (' + Object.keys(kept).map((t) => t + ': ' + kept[t]).join(', ') + '). Selesaikan dulu, pilih mode Salin saja, atau arsipkan yang sudah selesai saja.');
+    }
+  }
   const name = 'BACKUP_' + scope + '_' + (from || 'AWAL') + '_sd_' + (to || 'AKHIR') + '_' + stamp_();
-  const sheets = [{ name: 'INFO', rows: [['Backup', name], ['Dibuat', now_()], ['Oleh', me.nama], ['Scope', scope], ['Rentang', (from || 'awal') + ' sampai ' + (to || 'akhir')],
-    ['Mode', hapus ? 'ARSIP (hapus data aktif setelah verifikasi)' : 'SALIN SAJA'], ['Jumlah baris', String(total)]] }];
+  const info = [['Backup', name], ['Dibuat', now_()], ['Oleh', me.nama], ['Scope', scope], ['Rentang', (from || 'awal') + ' sampai ' + (to || 'akhir')],
+    ['Mode', hapus ? 'ARSIP (hapus data aktif setelah verifikasi)' : 'SALIN SAJA'], ['Jumlah baris', String(total)]];
+  if (Object.keys(kept).length) info.push(['Tetap aktif (masih open)', Object.keys(kept).map((t) => t + ': ' + kept[t]).join(', ')]);
+  const sheets = [{ name: 'INFO', rows: info }];
   types.forEach((t) => { const keys = keys_(t); sheets.push({ name: t, rows: [SCHEMA[t].map((c) => c[1])].concat(plans[t].map((r) => keys.map((k) => (r[k] == null ? '' : r[k])))) }); });
   const file = buildXlsx(sheets);
   // Verifikasi isi file SEBELUM disimpan / sebelum data aktif dihapus (jumlah, ID awal & akhir)
@@ -81,19 +96,27 @@ export async function backup_(ctx, scope, from, to, hapus) {
     if (n && String(c.lastId) !== String(plans[t][n - 1].id)) throw new Error('ID akhir backup ' + t + ' tidak cocok');
   });
   const hash = await sha256Hex(file);
-  const saved = await ctx.call('dco_backup_save', { p_nama: name, p_info: { scope, from: from || '', to: to || '', counts, total, mode: hapus ? 'ARSIP' : 'SALIN' }, p_b64: u8ToB64(file) });
+  const saved = await ctx.call('dco_backup_save', { p_nama: name, p_info: { scope, from: from || '', to: to || '', counts, total, kept, mode: hapus ? 'ARSIP' : 'SALIN' }, p_b64: u8ToB64(file) });
   if (saved.sha256 !== hash || saved.size !== file.length) throw new Error('Verifikasi backup tersimpan gagal; tidak ada data aktif yang dihapus');
   let deleted = {};
   if (hapus) {
-    const ids = {}; types.forEach((t) => { ids[t] = plans[t].map((r) => r.id); });
-    const r = await ctx.call('dco_archive_delete', { p_types: types, p_from: from || '', p_to: to || '', p_ids: ids, p_block_open: true, p_collect_photos: false, p_confirm: '' });
-    deleted = r.deleted || {}; types.forEach((t) => ctx.invalidate(t));
+    const ids = {}; let nDel = 0;
+    types.forEach((t) => { ids[t] = plans[t].filter((r) => !(keep[t] && keep[t].has(String(r.id)))).map((r) => r.id); nDel += ids[t].length; });
+    if (nDel) {
+      const r = await ctx.call('dco_archive_delete', { p_types: types, p_from: from || '', p_to: to || '', p_ids: ids, p_block_open: true, p_collect_photos: false, p_confirm: '' });
+      deleted = r.deleted || {};
+    }
+    types.forEach((t) => ctx.invalidate(t));
   }
-  return { nama: name, url: '#dco-backup:' + saved.id, counts, total, deleted, dihapus: !!hapus };
+  return { id: saved.id, nama: name, url: '#dco-backup:' + saved.id, size: saved.size, counts, total, deleted, kept, dihapus: !!hapus };
 }
 export async function backupList_(ctx) {
   mustMaster_(ctx.me);
-  return (await ctx.call('dco_backup_list')).map((b) => ({ nama: b.nama, url: '#dco-backup:' + b.id, tgl: b.tgl, id: b.id, size: b.size }));
+  return (await ctx.call('dco_backup_list')).map((b) => ({ nama: b.nama, url: '#dco-backup:' + b.id, tgl: b.tgl, id: b.id, size: b.size, oleh: b.oleh || '', info: b.info || {} }));
+}
+export async function backupDelete_(ctx, id) {
+  mustMaster_(ctx.me); if (!Number(id)) throw new Error('ID backup tidak valid');
+  return ctx.call('dco_backup_delete', { p_id: Number(id) });
 }
 export async function downloadBackup(token, id) {
   const b = await rpc('dco_backup_get', { p_token: token, p_id: Number(id) });
@@ -103,7 +126,8 @@ export async function downloadBackup(token, id) {
   return b.nama;
 }
 export async function wipe_(ctx, scope, from, to, hapusFoto, confirm, allTime) {
-  mustMaster_(ctx.me); if (confirm !== 'HAPUS PERMANEN') throw new Error('Ketik HAPUS PERMANEN untuk konfirmasi');
+  mustMaster_(ctx.me); confirm = kataKonfirmasi_(confirm);
+  if (confirm !== 'HAPUS PERMANEN') throw new Error('Ketik HAPUS PERMANEN untuk konfirmasi');
   if (!from && !to && !allTime) throw new Error('Pilih rentang tanggal atau konfirmasi semua waktu');
   if (from && to && from > to) throw new Error('Rentang tanggal salah');
   const types = archiveTypes_(scope);
