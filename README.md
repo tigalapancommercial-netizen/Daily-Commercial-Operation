@@ -1,5 +1,7 @@
-# Daily Operation Commercial — Assignment Checklist Store (v10.2, Supabase)
+# Daily Operation Commercial — Assignment Checklist Store (v10.3, Supabase)
 
+> **v10.3:** panel Storage & hapus data jauh lebih cepat (indeks foto `dco.photo_ref`). Jalankan ulang `20261208_010_v10_2_storage.sql`.
+>
 > **v10.2:** hapus data = foto ikut terhapus di Storage + panel Pembersih Storage, filter **Week** di semua halaman, sidebar tidak tertutup.
 > Jalankan `supabase/migrations/20261208_010_v10_2_storage.sql`.
 >

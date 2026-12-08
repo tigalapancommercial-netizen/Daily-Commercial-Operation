@@ -18,6 +18,23 @@ su postgres -c "psql -tA -d $DB -c \"select 'toko='||(select count(*) from dco.t
 su postgres -c "psql -qtA -d $DB -c \"set role anon; select case when (public.dco_login('master','1234')->>'ok')::boolean then 'OK   login master via role anon' else 'FAIL login' end\""
 OUT=$(su postgres -c "psql -tA -d $DB -c \"set role anon; select 1 from dco.users\"" 2>&1 || true)
 echo "$OUT" | grep -q "permission denied" && echo "OK   tabel dco tertutup untuk anon" || { echo "FAIL tabel dco terbuka"; exit 1; }
-su postgres -c "psql -qtA -d $DB -c \"select case when public.dco_ping()->>'version' = 'v10.2' then 'OK   dco_ping versi v10.2' else 'FAIL versi' end\""
+su postgres -c "psql -qtA -d $DB -c \"select case when public.dco_ping()->>'version' = 'v10.2' and (public.dco_ping()->>'photo_index')::boolean then 'OK   dco_ping versi v10.2 + indeks foto (v10.3)' else 'FAIL versi' end\""
 TO=$(su postgres -c "psql -qtA -d $DB -c \"select count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and 'statement_timeout=60s' = any(p.proconfig)\"")
 [ "$TO" -ge 18 ] && echo "OK   statement_timeout 60s pada $TO fungsi berat" || { echo "FAIL statement_timeout ($TO)"; exit 1; }
+# Regresi v10.3: data besar (8000 foto, 3000 DSO, 6000 checklist) — fungsi storage harus selesai < 3 detik sebagai anon
+su postgres -c "psql -q -v ON_ERROR_STOP=1 -d $DB -f tests/sql/90_data_besar.sql" >/dev/null 2>&1 || true
+cat > /tmp/dco_perf.sql <<'SQL'
+select (public.dco_login('master','1234')->'data'->>'token') as tok \gset
+set role anon; set statement_timeout = '3s';
+select 'OK   storage_usage < 3 dtk (' || (public.dco_storage_usage(:'tok')->'foto'->>'files') || ' foto)';
+select 'OK   storage_orphans < 3 dtk (' || (public.dco_storage_orphans(:'tok')->>'remaining') || ' sisa)';
+reset role;
+select case when count(*) = 0 then 'OK   indeks foto (photo_ref) sama dengan data' else 'FAIL indeks foto beda ' || count(*) end from (
+  select p, count(*) c from (select distinct x.ctid, m[1] p from dco.dso x, regexp_matches(to_jsonb(x)::text, '(\d{4}-\d{2}/[0-9a-f]{32}_[A-Za-z0-9]{4,16}\.(?:jpg|jpeg|png|webp))','g') m
+   union all select distinct x.ctid, m[1] from dco.ceklis x, regexp_matches(to_jsonb(x)::text, '(\d{4}-\d{2}/[0-9a-f]{32}_[A-Za-z0-9]{4,16}\.(?:jpg|jpeg|png|webp))','g') m
+   union all select distinct x.ctid, m[1] from dco.masalah x, regexp_matches(to_jsonb(x)::text, '(\d{4}-\d{2}/[0-9a-f]{32}_[A-Za-z0-9]{4,16}\.(?:jpg|jpeg|png|webp))','g') m
+   union all select distinct x.ctid, m[1] from dco.tugas x, regexp_matches(to_jsonb(x)::text, '(\d{4}-\d{2}/[0-9a-f]{32}_[A-Za-z0-9]{4,16}\.(?:jpg|jpeg|png|webp))','g') m) z group by p) a
+  full join dco.photo_ref r on r.name = a.p where a.c is distinct from r.cnt;
+SQL
+chmod 644 /tmp/dco_perf.sql
+su postgres -c "psql -qtA -v ON_ERROR_STOP=1 -d $DB -f /tmp/dco_perf.sql" | grep -E "OK|FAIL" || { echo "FAIL fungsi storage melewati 3 detik"; exit 1; }

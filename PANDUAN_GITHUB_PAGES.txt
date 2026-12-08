@@ -1,4 +1,4 @@
-PANDUAN SINGKAT v10.2 — GITHUB PAGES + SUPABASE (detail: docs/INSTALL_SUPABASE_GITHUB.md)
+PANDUAN SINGKAT v10.3 — GITHUB PAGES + SUPABASE (detail: docs/INSTALL_SUPABASE_GITHUB.md)
 
 1. Supabase > SQL Editor > jalankan berurutan:
      supabase/migrations/20261112_006_dco_parity.sql
@@ -6,7 +6,7 @@ PANDUAN SINGKAT v10.2 — GITHUB PAGES + SUPABASE (detail: docs/INSTALL_SUPABASE
      supabase/migrations/20261208_009_v10_1_backup.sql
      supabase/migrations/20261208_010_v10_2_storage.sql
    lalu (data lama, sekali saja) jalankan  JANGAN_UPLOAD_KE_GITHUB/20261112_007_import_data.sql  dari paket ZIP.
-   Cek: select public.dco_ping();   -> version v10.2, stores 12, users 14
+   Cek: select public.dco_ping();   -> version v10.2, photo_index true, stores 12, users 14
 2. GitHub > Settings > Secrets and variables > Actions:
      VITE_SUPABASE_URL              = Project URL Supabase
      VITE_SUPABASE_PUBLISHABLE_KEY  = Publishable key / anon key   (JANGAN service_role / secret key)

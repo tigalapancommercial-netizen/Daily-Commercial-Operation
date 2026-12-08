@@ -1,6 +1,9 @@
 -- =====================================================================
--- v10.2 — Hapus di aplikasi = file foto ikut terhapus di Supabase Storage + Pembersih Storage
+-- v10.3 — Hapus di aplikasi = file foto ikut terhapus di Supabase Storage + Pembersih Storage (versi cepat)
 -- Jalankan SETELAH 006, 008, 009. Aman dijalankan ulang (tidak menghapus data).
+-- v10.3: daftar foto terpakai disimpan di tabel dco.photo_ref (diperbarui otomatis oleh trigger), sehingga cek
+--        "foto masih dipakai?", hitung pemakaian storage, dan pembersihan selesai dalam milidetik — tidak lagi
+--        memindai semua tabel (di v10.2 bisa melewati batas waktu Supabase: "Proses terlalu lama").
 --
 -- 1. Trigger "photo_gc" di tabel data: setiap baris dihapus / fotonya diganti / fotonya di-✕,
 --    path foto lama masuk antrean dco.photo_gc. Aplikasi lalu menghapus filenya lewat Storage API.
@@ -34,30 +37,25 @@ select dco.photo_paths_text(r::text) $$;
 create or replace function dco.photo_ref_tables() returns setof text language sql stable set search_path = pg_catalog, pg_temp as $$
 select c.relname::text from pg_class c join pg_namespace n on n.oid = c.relnamespace
  where n.nspname = 'dco' and c.relkind in ('r', 'p')
-   and c.relname not in ('photo_trash', 'photo_gc', 'photo_keep', 'photo_receipts', 'upload_tickets', 'sessions', 'backups',
+   and c.relname not in ('photo_trash', 'photo_gc', 'photo_keep', 'photo_ref', 'photo_receipts', 'upload_tickets', 'sessions', 'backups',
                          'campaign_photo_cleanup', 'campaign_purge_log')
  order by 1 $$;
 
--- SQL "select name from ..." berisi semua foto yang masih dipakai (dibangun dinamis dari daftar tabel).
--- p_keep = true: foto milik file backup arsip ikut dihitung "dipakai".
+-- Indeks foto terpakai: nama path + jumlah baris yang memakainya (dipelihara trigger di semua tabel data)
+create table if not exists dco.photo_ref (name text primary key, cnt int not null default 0);
+alter table dco.photo_ref enable row level security;
+revoke all on dco.photo_ref from public, anon, authenticated;
+drop function if exists dco.photo_refs_sql(boolean);
 drop function if exists dco.photo_refs_sql();
-create or replace function dco.photo_refs_sql(p_keep boolean default true) returns text language sql stable set search_path = pg_catalog, pg_temp as $$
-select coalesce(string_agg(format('select m[1] as name from dco.%I x, regexp_matches(to_jsonb(x)::text, %L, ''g'') m', t,
-         '(\d{4}-\d{2}/[0-9a-f]{32}_[A-Za-z0-9]{4,16}\.(?:jpg|jpeg|png|webp))'), ' union '), 'select null::text as name where false')
-       || case when p_keep then ' union select k.name from dco.photo_keep k' else '' end
-  from dco.photo_ref_tables() t $$;
 
--- Dari daftar kandidat, mana yang masih dipakai?
-create or replace function dco.photo_refs(cands text[]) returns text[] language plpgsql stable set search_path = pg_catalog, pg_temp as $$
-declare outp text[];
-begin
-  if coalesce(cardinality(cands), 0) = 0 then return '{}'; end if;
-  execute 'select coalesce(array_agg(distinct r.name), ''{}'') from (' || dco.photo_refs_sql() || ') r where r.name = any($1)' into outp using cands;
-  return outp;
-end $$;
+-- Dari daftar kandidat, mana yang masih dipakai (data aktif atau file backup arsip)?
+create or replace function dco.photo_refs(cands text[]) returns text[] language sql stable set search_path = pg_catalog, pg_temp as $$
+select coalesce(array_agg(distinct z.name), '{}') from (
+  select r.name from dco.photo_ref r where r.name = any(coalesce(cands, '{}')) and r.cnt > 0
+  union all select k.name from dco.photo_keep k where k.name = any(coalesce(cands, '{}'))) z $$;
 
 create or replace function dco.photo_referenced(p text) returns boolean language sql stable set search_path = pg_catalog, pg_temp as $$
-select p = any(dco.photo_refs(array[p])) $$;
+select exists(select 1 from dco.photo_ref r where r.name = p and r.cnt > 0) or exists(select 1 from dco.photo_keep k where k.name = p) $$;
 
 -- Izinkan aplikasi menghapus file yang sudah tidak dipakai (izin berlaku 15 menit)
 create or replace function dco.grant_trash(paths text[]) returns text[] language plpgsql set search_path = pg_catalog, pg_temp as $$
@@ -74,23 +72,51 @@ begin
   return outp;
 end $$;
 
--- Trigger: foto lama (baris dihapus / foto diganti / foto di-✕) masuk antrean pembersihan
+-- Trigger: perbarui indeks foto; foto yang tidak lagi dipakai baris itu masuk antrean pembersihan
 create or replace function dco.trg_photo_gc() returns trigger language plpgsql security definer set search_path = pg_catalog, pg_temp as $$
-declare o text[]; n text[] := '{}';
+declare o text[] := '{}'; n text[] := '{}'; gone text[]; added text[];
 begin
-  o := dco.photo_paths_text(to_jsonb(old)::text);
-  if cardinality(o) = 0 then return null; end if;
-  if tg_op = 'UPDATE' then n := dco.photo_paths_text(to_jsonb(new)::text); end if;
-  insert into dco.photo_gc(name) select x from unnest(o) x where not (x = any(n)) on conflict (name) do nothing;
+  if tg_op in ('UPDATE', 'DELETE') then o := dco.photo_paths_text(to_jsonb(old)::text); end if;
+  if tg_op in ('INSERT', 'UPDATE') then n := dco.photo_paths_text(to_jsonb(new)::text); end if;
+  if cardinality(o) = 0 and cardinality(n) = 0 then return null; end if;
+  select coalesce(array_agg(x), '{}') into added from unnest(n) x where not (x = any(o));
+  select coalesce(array_agg(x), '{}') into gone from unnest(o) x where not (x = any(n));
+  if cardinality(added) > 0 then
+    insert into dco.photo_ref(name, cnt) select x, 1 from unnest(added) x on conflict (name) do update set cnt = dco.photo_ref.cnt + 1;
+  end if;
+  if cardinality(gone) > 0 then
+    update dco.photo_ref set cnt = cnt - 1 where name = any(gone);
+    delete from dco.photo_ref where name = any(gone) and cnt <= 0;
+    insert into dco.photo_gc(name) select x from unnest(gone) x on conflict (name) do nothing;
+  end if;
   return null;
 end $$;
+
+-- Pasang trigger di semua tabel data (termasuk tabel versi lama) lalu isi ulang indeks dari data yang ada.
+-- CREATE TRIGGER mengunci tabel dari perubahan sampai migrasi selesai, jadi indeks pasti sama dengan data.
 do $$ declare t text; begin
   foreach t in array array['masalah', 'tugas', 'ceklis', 'dso', 'visit', 'visit_issue', 'rutin', 'jadwal'] loop
-    if to_regclass('dco.' || t) is not null then
-      execute format('drop trigger if exists photo_gc on dco.%I', t);
-      execute format('create trigger photo_gc after update or delete on dco.%I for each row execute function dco.trg_photo_gc()', t);
-    end if;
-  end loop; end $$;
+    if to_regclass('dco.' || t) is not null then execute format('drop trigger if exists photo_gc on dco.%I', t); end if;
+  end loop;
+  for t in select dco.photo_ref_tables() loop
+    execute format('drop trigger if exists photo_ref on dco.%I', t);
+    execute format('create trigger photo_ref after insert or update or delete on dco.%I for each row execute function dco.trg_photo_gc()', t);
+  end loop;
+end $$;
+
+create or replace function dco.photo_ref_rebuild() returns int language plpgsql security definer set search_path = pg_catalog, pg_temp as $$
+declare t text; n int;
+begin
+  delete from dco.photo_ref;
+  for t in select dco.photo_ref_tables() loop
+    execute format('insert into dco.photo_ref(name, cnt) select p, count(*) from (select distinct x.ctid, m[1] as p from dco.%I x, '
+      || 'regexp_matches(to_jsonb(x)::text, %L, ''g'') m) z group by p on conflict (name) do update set cnt = dco.photo_ref.cnt + excluded.cnt',
+      t, '(\d{4}-\d{2}/[0-9a-f]{32}_[A-Za-z0-9]{4,16}\.(?:jpg|jpeg|png|webp))');
+  end loop;
+  select count(*) into n from dco.photo_ref;
+  return n;
+end $$;
+select dco.photo_ref_rebuild();
 
 -- Proses antrean: kembalikan path yang boleh dihapus aplikasi (semua pengguna login boleh memicu)
 create or replace function public.dco_photo_gc(p_token text, p_limit int default 300) returns jsonb
@@ -113,21 +139,21 @@ begin
   delete from dco.sessions where expires_at < now();
   delete from dco.upload_tickets where expires_at < now() - interval '1 day';
   delete from dco.photo_trash where expires_at < now();
-  execute 'with live as (select distinct name from (' || dco.photo_refs_sql(false) || ') r where name is not null),
-    o as (select name, coalesce((metadata->>''size'')::bigint, 0) as sz, created_at,
-                 name ~ ''^\d{4}-\d{2}/[0-9a-f]{32}_[A-Za-z0-9]{4,16}\.(jpg|jpeg|png|webp)$'' as ours,
-                 exists(select 1 from live where live.name = objects.name) as used,
-                 exists(select 1 from dco.photo_keep k where k.name = objects.name) as kept
-            from storage.objects where bucket_id = ''dco-foto'')
-    select jsonb_build_object(
-      ''files'', count(*), ''bytes'', coalesce(sum(sz), 0),
-      ''used_files'', count(*) filter (where used), ''used_bytes'', coalesce(sum(sz) filter (where used), 0),
-      ''kept_files'', count(*) filter (where kept and not used), ''kept_bytes'', coalesce(sum(sz) filter (where kept and not used), 0),
-      ''orphan_files'', count(*) filter (where ours and not used and not kept and created_at < now() - interval ''1 hour''),
-      ''orphan_bytes'', coalesce(sum(sz) filter (where ours and not used and not kept and created_at < now() - interval ''1 hour''), 0),
-      ''recent_files'', count(*) filter (where ours and not used and not kept and created_at >= now() - interval ''1 hour''),
-      ''other_files'', count(*) filter (where not ours)) from o' into foto;
-  select jsonb_build_object('count', count(*), 'bytes', coalesce(sum(length(isi)), 0),
+  with o as (select s.name, coalesce((s.metadata->>'size')::bigint, 0) as sz, s.created_at,
+                    s.name ~ '^\d{4}-\d{2}/[0-9a-f]{32}_[A-Za-z0-9]{4,16}\.(jpg|jpeg|png|webp)$' as ours
+               from storage.objects s where s.bucket_id = 'dco-foto'),
+       x as (select o.*, r.name is not null as used, k.name is not null as kept from o
+               left join dco.photo_ref r on r.name = o.name and r.cnt > 0
+               left join (select distinct pk.name from dco.photo_keep pk) k on k.name = o.name)
+  select jsonb_build_object(
+      'files', count(*), 'bytes', coalesce(sum(sz), 0),
+      'used_files', count(*) filter (where used), 'used_bytes', coalesce(sum(sz) filter (where used), 0),
+      'kept_files', count(*) filter (where kept and not used), 'kept_bytes', coalesce(sum(sz) filter (where kept and not used), 0),
+      'orphan_files', count(*) filter (where ours and not used and not kept and created_at < now() - interval '1 hour'),
+      'orphan_bytes', coalesce(sum(sz) filter (where ours and not used and not kept and created_at < now() - interval '1 hour'), 0),
+      'recent_files', count(*) filter (where ours and not used and not kept and created_at >= now() - interval '1 hour'),
+      'other_files', count(*) filter (where not ours)) into foto from x;
+  select jsonb_build_object('count', count(*), 'bytes', coalesce(sum(octet_length(isi)), 0),
            'perlu_daftar', coalesce(jsonb_agg(id order by id) filter (where not foto_terdaftar), '[]'::jsonb)) into bk from dco.backups;
   select jsonb_build_object(
     'buckets', coalesce((select jsonb_agg(jsonb_build_object('bucket', bucket_id, 'files', n, 'bytes', b) order by b desc)
@@ -151,14 +177,14 @@ begin
   perform dco.must_master(me);
   delete from dco.photo_trash where expires_at < now();
   if coalesce(p_bucket, 'dco-foto') = 'dco-foto' then
-    execute 'with refs as (' || dco.photo_refs_sql() || '),
-      c as (select o.name, coalesce((o.metadata->>''size'')::bigint, 0) sz from storage.objects o
-             where o.bucket_id = ''dco-foto'' and o.created_at < now() - make_interval(mins => $1)
-               and o.name ~ ''^\d{4}-\d{2}/[0-9a-f]{32}_[A-Za-z0-9]{4,16}\.(jpg|jpeg|png|webp)$''
-               and not exists (select 1 from refs r where r.name = o.name)),
-      pick as (select * from c order by name limit $2)
-      select coalesce(array_agg(name), ''{}''), coalesce(sum(sz), 0), (select count(*) from c) - count(*) from pick'
-      into names, sz, rest using greatest(0, coalesce(p_min_age, 60)), lim;
+    with c as (select o.name as oname, coalesce((o.metadata->>'size')::bigint, 0) as osz from storage.objects o
+                where o.bucket_id = 'dco-foto' and o.created_at < now() - make_interval(mins => greatest(0, coalesce(p_min_age, 60)))
+                  and o.name ~ '^\d{4}-\d{2}/[0-9a-f]{32}_[A-Za-z0-9]{4,16}\.(jpg|jpeg|png|webp)$'
+                  and not exists (select 1 from dco.photo_ref r where r.name = o.name and r.cnt > 0)
+                  and not exists (select 1 from dco.photo_keep k where k.name = o.name)),
+         pick as (select c.oname, c.osz from c order by c.oname limit lim)
+    select coalesce((select array_agg(pick.oname) from pick), '{}'), coalesce((select sum(pick.osz) from pick), 0), (select count(*) from c) - (select count(*) from pick)
+      into names, sz, rest;
     insert into dco.photo_trash(name, expires_at) select n, now() + interval '15 minutes' from unnest(names) n
       on conflict (name) do update set expires_at = excluded.expires_at;
   elsif p_bucket = 'store-evidence' then
@@ -210,7 +236,7 @@ create policy dco_legacy_delete on storage.objects for delete to anon, authentic
   using (bucket_id = 'store-evidence' and public.dco_trash_ok('store-evidence::' || name));
 
 create or replace function public.dco_ping() returns jsonb language sql stable security definer set search_path = pg_catalog, pg_temp as $$
-select jsonb_build_object('version', 'v10.2', 'now_ms', floor(extract(epoch from now()) * 1000)::bigint, 'today', dco.today(), 'now', dco.now_s(),
+select jsonb_build_object('version', 'v10.2', 'photo_index', true, 'now_ms', floor(extract(epoch from now()) * 1000)::bigint, 'today', dco.today(), 'now', dco.now_s(),
   'stores', (select count(*) from dco.toko), 'users', (select count(*) from dco.users)) $$;
 
 do $$ declare f record; begin

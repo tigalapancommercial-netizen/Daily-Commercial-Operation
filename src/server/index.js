@@ -69,7 +69,7 @@ export async function api(action, p, sesi) {
       dataCheck: () => A.dataCheck_(ctx, p.from, p.to),
       fixDates: () => A.fixDates_(ctx, p.type, p.ids),
       photoList: () => A.photoList_(ctx, p.from, p.to, p.toko),
-      version: () => rpc('dco_ping', {}).then((r) => ({ version: r.version, today: r.today, now: r.now })),
+      version: () => rpc('dco_ping', {}).then((r) => ({ version: r.version, photoIndex: !!r.photo_index, today: r.today, now: r.now })),
       // ---- v10.2: kebersihan storage ----
       storageUsage: () => A.storageUsage_(ctx),
       storageClean: () => A.storageClean_(ctx),

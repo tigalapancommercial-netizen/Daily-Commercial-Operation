@@ -1,3 +1,18 @@
+# v10.3 — 8 Desember 2026 (perbaikan "Proses terlalu lama" di panel Storage)
+
+- **Penyebab:** di v10.2 setiap cek "foto masih dipakai?" memindai SEMUA baris SEMUA tabel. Dengan ±8000 foto perhitungan
+  pemakaian storage butuh ±6 detik, padahal Supabase menghentikan permintaan aplikasi setelah ±3 detik → "Proses terlalu lama".
+  Hapus data berfoto juga ikut melambat (setiap hapus memindai ulang semua tabel).
+- **Perbaikan (file SQL 010 diperbarui, jalankan ulang):** daftar foto terpakai kini disimpan di tabel `dco.photo_ref`
+  (jumlah pemakai per foto) yang diperbarui otomatis oleh trigger di setiap tabel data. Cek foto, hitung pemakaian, dan
+  pembersihan menjadi pencarian berindeks.
+  Hasil uji 8000 foto / 3000 DSO / 6000 checklist: hitung pemakaian 0,37 dtk (sebelumnya gagal > 3 dtk), cari foto yatim 0,1 dtk,
+  hapus 300 masalah berfoto 0,15 dtk.
+- `dco_ping` tetap `version: v10.2` (fungsi untuk aplikasi tidak berubah) + `photo_index: true`; aplikasi v10.3 menampilkan banner bila indeks belum ada.
+- Indeks dibangun ulang otomatis saat SQL 010 dijalankan; selama migrasi berjalan, perubahan data ditahan sebentar agar indeks pasti cocok.
+- Pesan di panel Storage lebih jelas + tombol Hitung ulang. Uji database baru: data besar harus selesai < 3 dtk sebagai anon,
+  dan isi indeks harus sama dengan hasil pindai penuh.
+
 # v10.2 — 8 Desember 2026 (storage bersih, filter Week, sidebar, deploy)
 
 ## Hapus di aplikasi = file foto ikut terhapus

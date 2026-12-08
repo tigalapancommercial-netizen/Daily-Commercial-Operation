@@ -1,4 +1,4 @@
-# Panduan Pemasangan v10.2 (Supabase + GitHub Pages)
+# Panduan Pemasangan v10.3 (Supabase + GitHub Pages)
 
 Target: `https://tigalapancommercial-netizen.github.io/Daily-Commercial-Operation/`
 
@@ -11,7 +11,8 @@ Target: `https://tigalapancommercial-netizen.github.io/Daily-Commercial-Operatio
    (Wajib untuk multi-foto, Galeri Bukti, dan Kualitas Data. Aman dijalankan ulang.)
    **Update v10.1:** salin isi `supabase/migrations/20261208_009_v10_1_backup.sql` → **Run**. Cek: `select public.dco_ping();` → `"version": "v10.1"`.
    (Batas waktu proses Backup/Arsip/Hapus dinaikkan ke 60 detik + index tanggal. Aman dijalankan ulang.)
-   **Update v10.2:** salin isi `supabase/migrations/20261208_010_v10_2_storage.sql` → **Run**. Cek: `select public.dco_ping();` → `"version": "v10.2"`.
+   **Update v10.2 / v10.3:** salin isi `supabase/migrations/20261208_010_v10_2_storage.sql` (versi terbaru) → **Run**. Cek: `select public.dco_ping();` → `"version": "v10.2", "photo_index": true`.
+   Sudah pernah menjalankan 010 versi v10.2? Jalankan ulang file 010 yang baru (memperbaiki "Proses terlalu lama" di panel Storage).
    (Hapus data = foto ikut terhapus di Storage + panel Pembersih Storage. Aman dijalankan ulang.)
    ⚠️ Di repo lama mungkin ada file migrasi versi lain (mis. `20261112_008_multiphoto.sql`, `20261113_010_…` s/d `018`). **Jangan dijalankan**;
    yang dipakai hanya 006, 008 (`20261208_008_v10`), 009 (`20261208_009_v10_1_backup`), 010 (`20261208_010_v10_2_storage`).
@@ -70,6 +71,7 @@ Data di spreadsheet terus bertambah selama Apps Script masih dipakai. Saat hari 
 | Actions gagal: `No artifacts named "github-pages"` | Pakai `deploy.yml` v10.1 (job build & deploy terpisah) lalu **Re-run all jobs** |
 | Situs sudah diperbarui tetapi HP masih tampilan lama | Tutup tab lalu buka lagi (2x). Pastikan `public/dco-sw.js` v10.1 ikut terunggah |
 | Banner "Database Supabase belum versi terbaru" | Jalankan file SQL yang disebut di banner (008 / 009 / 010) |
+| Panel Storage: "Proses terlalu lama dan dihentikan server" | Jalankan ulang SQL 010 versi v10.3 (indeks foto), lalu Hitung ulang |
 | Storage Supabase tidak berkurang setelah menghapus | Jalankan SQL 010, lalu Pengaturan › Backup & Arsip › **Bersihkan storage sekarang**. Angka di dashboard Supabase diperbarui berkala (bisa beberapa jam) |
 | Database size tidak turun setelah menghapus | Normal: PostgreSQL memakai ulang ruang itu. Hapus file backup lama (Daftar backup ✕) untuk mengurangi |
 | Build Actions: `WARN workflow …` | `.github/workflows/deploy.yml` di repo masih versi lama → ganti lewat editor GitHub (lihat bagian I) |
