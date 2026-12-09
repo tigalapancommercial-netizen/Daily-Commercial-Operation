@@ -1,6 +1,6 @@
 // Port Code.gs v6: Tracking, Scorecard, Notifikasi, Ringkasan 12 toko, Export
 import { today_, addDays_, daysBetween_, hm_, mustMaster_ } from './util.js';
-import { getCfg_, tokoAktif_, rutinBerlaku_, list_, issueList_ } from './core.js';
+import { getCfg_, tokoAktif_, rutinBerlaku_, list_, issueList_, isuList_ } from './core.js';
 
 // dataSemua_ Code.gs — dibaca per kebutuhan rentang tanggal agar ringan
 async function data_(ctx, opt) {
@@ -96,7 +96,7 @@ export async function notif_(ctx) {
 // Export selalu dari data server terbaru dan mengikuti batas role (tidak pernah memuat PIN)
 export async function exportData_(ctx, module, f) {
   const me = ctx.me; f = f || {};
-  const types = ['MASALAH', 'TUGAS', 'CEKLIS', 'DSO', 'VISIT', 'VISIT_ISSUE', 'JADWAL', 'RUTIN'];
+  const types = ['MASALAH', 'TUGAS', 'CEKLIS', 'DSO', 'VISIT', 'VISIT_ISSUE', 'JADWAL', 'RUTIN', 'ISSUE'];
   if (module === 'TOKO') { mustMaster_(me); return { module, rows: (await ctx.read('TOKO')).map((x) => ({ toko: x.nama, area: x.area, aktif: x.aktif })) }; }
   if (module === 'PENGATURAN') {
     mustMaster_(me); const rows = [];
@@ -107,7 +107,7 @@ export async function exportData_(ctx, module, f) {
   }
   if (types.indexOf(module) < 0) throw new Error('Modul export tidak dikenal');
   if (module === 'RUTIN' && !me.isMgr) throw new Error('Hanya SPV dan Master');
-  const rows = module === 'VISIT_ISSUE' ? await issueList_(ctx, f) : await list_(ctx, module, f);
+  const rows = module === 'VISIT_ISSUE' ? await issueList_(ctx, f) : module === 'ISSUE' ? await isuList_(ctx, f) : await list_(ctx, module, f);
   return { module, rows, max: rows.length };
 }
 

@@ -1,3 +1,15 @@
+# v10.4 — 9 Desember 2026 (Issue SPV, lampiran PDF/Excel/Word, Export di semua menu)
+
+- **Menu baru "Issue SPV"** (SPV & Master; toko tidak melihat): issue di luar visit — tanggal, toko, kategori, prioritas, PIC/departemen,
+  due date, status, tindak lanjut, lampiran issue + bukti penyelesaian. Filter toko/status/prioritas/kategori/week/tanggal/cari,
+  ringkasan (belum selesai, terlambat, kritis/tinggi, selesai). Ikut Backup/Arsip/Hapus, Galeri, dan Export.
+- **Lampiran foto, PDF, Excel, CSV, Word, PowerPoint, TXT** di Issue SPV, Rekap Masalah/Tugas, Checklist, Issue Visit (tombol 📎 File).
+  Semua dikompres otomatis: foto → ±200 KB (1280 px); PDF hasil scan → dirender ulang ±150 dpi (contoh 1,7 MB → 359 KB);
+  CSV → Excel; Word/Excel/PowerPoint → dikompres ulang + gambar di dalamnya diperkecil (contoh 4 MB → 639 KB). Maks 10 MB setelah kompres.
+- **Export di semua menu**: tombol ⬇ Export → Excel (.xlsx), CSV, atau Salin tabel (tempel ke Excel/Sheets/WA). Foto & lampiran ditulis sebagai link.
+- **Kompres ulang foto lama** (Pengaturan › Backup & Arsip › Storage): foto > 230 KB diperkecil, link di data otomatis diganti, file lama dihapus.
+- SQL baru: `20261209_011_v10_4_issue_lampiran.sql` (dibangkitkan `scripts/gen_011.py`). Uji baru `tests/ui_v104_probe.py` (32 uji).
+
 # v10.3 — 8 Desember 2026 (perbaikan "Proses terlalu lama" di panel Storage)
 
 - **Penyebab:** di v10.2 setiap cek "foto masih dipakai?" memindai SEMUA baris SEMUA tabel. Dengan ±8000 foto perhitungan

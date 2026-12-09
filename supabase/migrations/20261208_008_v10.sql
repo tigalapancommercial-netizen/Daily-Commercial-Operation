@@ -12,7 +12,7 @@ begin;
 create or replace function dco.clean_photo_list(t text) returns text language sql immutable set search_path = pg_catalog, pg_temp as $$
 select coalesce(string_agg(x, ',' order by n), '') from (
   select x, min(n) as n from (select btrim(x) as x, n from unnest(string_to_array(coalesce(t, ''), ',')) with ordinality as u(x, n)) a
-   where dco.valid_photo(x) group by x order by min(n) limit 8) b $$;
+   where dco.valid_photo(x) group by x order by min(n) limit 12) b $$;
 
 -- Foto masih dipakai? (foto_id kini bisa berisi beberapa ID)
 create or replace function dco.photo_referenced(p text) returns boolean language sql stable set search_path = pg_catalog, pg_temp as $$

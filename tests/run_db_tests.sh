@@ -11,6 +11,7 @@ run supabase/migrations/20261112_006_dco_parity.sql && echo "OK   migrasi 006 (u
 run supabase/migrations/20261208_008_v10.sql && run supabase/migrations/20261208_008_v10.sql && echo "OK   migrasi 008 v10 (2x, idempotent)"
 run supabase/migrations/20261208_009_v10_1_backup.sql && run supabase/migrations/20261208_009_v10_1_backup.sql && echo "OK   migrasi 009 v10.1 (2x, idempotent)"
 run supabase/migrations/20261208_010_v10_2_storage.sql && run supabase/migrations/20261208_010_v10_2_storage.sql && echo "OK   migrasi 010 v10.2 (2x, idempotent)"
+run supabase/migrations/20261209_011_v10_4_issue_lampiran.sql && run supabase/migrations/20261209_011_v10_4_issue_lampiran.sql && echo "OK   migrasi 011 v10.4 (2x, idempotent)"
 if [ -f supabase/data_import/20261112_007_import_data.sql ]; then
   run supabase/data_import/20261112_007_import_data.sql && run supabase/data_import/20261112_007_import_data.sql && echo "OK   impor data 007 (2x, tanpa duplikat)"
 fi
@@ -18,9 +19,9 @@ su postgres -c "psql -tA -d $DB -c \"select 'toko='||(select count(*) from dco.t
 su postgres -c "psql -qtA -d $DB -c \"set role anon; select case when (public.dco_login('master','1234')->>'ok')::boolean then 'OK   login master via role anon' else 'FAIL login' end\""
 OUT=$(su postgres -c "psql -tA -d $DB -c \"set role anon; select 1 from dco.users\"" 2>&1 || true)
 echo "$OUT" | grep -q "permission denied" && echo "OK   tabel dco tertutup untuk anon" || { echo "FAIL tabel dco terbuka"; exit 1; }
-su postgres -c "psql -qtA -d $DB -c \"select case when public.dco_ping()->>'version' = 'v10.2' and (public.dco_ping()->>'photo_index')::boolean then 'OK   dco_ping versi v10.2 + indeks foto (v10.3)' else 'FAIL versi' end\""
+su postgres -c "psql -qtA -d $DB -c \"select case when public.dco_ping()->>'version' = 'v10.2' and (public.dco_ping()->>'photo_index')::boolean and (public.dco_ping()->>'lampiran')::boolean then 'OK   dco_ping v10.2 + indeks foto + lampiran (v10.4)' else 'FAIL versi' end\""
 TO=$(su postgres -c "psql -qtA -d $DB -c \"select count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and 'statement_timeout=60s' = any(p.proconfig)\"")
-[ "$TO" -ge 18 ] && echo "OK   statement_timeout 60s pada $TO fungsi berat" || { echo "FAIL statement_timeout ($TO)"; exit 1; }
+[ "$TO" -ge 20 ] && echo "OK   statement_timeout 60s pada $TO fungsi berat" || { echo "FAIL statement_timeout ($TO)"; exit 1; }
 # Regresi v10.3: data besar (8000 foto, 3000 DSO, 6000 checklist) — fungsi storage harus selesai < 3 detik sebagai anon
 su postgres -c "psql -q -v ON_ERROR_STOP=1 -d $DB -f tests/sql/90_data_besar.sql" >/dev/null 2>&1 || true
 cat > /tmp/dco_perf.sql <<'SQL'

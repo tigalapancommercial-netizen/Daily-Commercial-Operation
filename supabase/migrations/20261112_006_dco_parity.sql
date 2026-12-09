@@ -156,7 +156,7 @@ create or replace function dco.jtext(v jsonb) returns text language sql immutabl
 $$ select case when v is null or jsonb_typeof(v) = 'null' then '' when jsonb_typeof(v) = 'string' then v #>> '{}' else v::text end $$;
 -- ID foto valid: path Supabase Storage (yyyy-mm/<tiket32hex>_<acak>.jpg) atau ID Google Drive lama
 create or replace function dco.valid_photo(t text) returns boolean language sql immutable set search_path = pg_catalog, pg_temp as
-$$ select coalesce(t ~ '^\d{4}-\d{2}/[0-9a-f]{32}_[A-Za-z0-9]{4,16}\.(jpg|jpeg|png|webp)$' or t ~ '^[A-Za-z0-9_-]{10,}$', false) $$;
+$$ select coalesce(t ~ '^\d{4}-\d{2}/[0-9a-f]{32}_[A-Za-z0-9]{4,16}\.(jpg|jpeg|png|webp|pdf|xlsx|xls|csv|docx|doc|pptx|txt)$' or t ~ '^[A-Za-z0-9_-]{10,}$', false) $$;
 
 -- Pengaturan bawaan (identik DEFAULT_CFG Code.gs); nilai tab CONFIG menimpa per key
 create or replace function dco.default_cfg() returns jsonb language sql immutable set search_path = pg_catalog, pg_temp as $$ select $j${
@@ -257,7 +257,7 @@ select regexp_replace(regexp_replace(regexp_replace(lower(n), 'tigalapankaos ', 
 create or replace function dco.photo_paths(r jsonb) returns text[] language sql immutable set search_path = pg_catalog, pg_temp as $$
 select coalesce(array_agg(distinct m[1]), '{}') from regexp_matches(
   coalesce(r->>'foto_id','') || ' ' || coalesce(r->>'foto','') || ' ' || coalesce(r->>'jawaban',''),
-  '(\d{4}-\d{2}/[0-9a-f]{32}_[A-Za-z0-9]{4,16}\.(?:jpg|jpeg|png|webp))', 'g') m $$;
+  '(\d{4}-\d{2}/[0-9a-f]{32}_[A-Za-z0-9]{4,16}\.(?:jpg|jpeg|png|webp|pdf|xlsx|xls|csv|docx|doc|pptx|txt))(?![A-Za-z0-9])', 'g') m $$;
 create or replace function dco.photo_referenced(p text) returns boolean language sql stable set search_path = pg_catalog, pg_temp as $$
 select exists(select 1 from dco.masalah where foto_id = p) or exists(select 1 from dco.tugas where foto_id = p)
     or exists(select 1 from dco.ceklis where foto_id = p) or exists(select 1 from dco.visit_issue where foto_id = p)
@@ -693,7 +693,7 @@ end $$;
 -- Dipakai policy storage.objects (hanya mengembalikan true/false)
 create or replace function public.dco_ticket_ok(p_name text) returns boolean
 language sql stable security definer set search_path = pg_catalog, pg_temp as $$
-select coalesce(p_name ~ '^\d{4}-\d{2}/[0-9a-f]{32}_[A-Za-z0-9]{4,16}\.(jpg|jpeg|png|webp)$', false)
+select coalesce(p_name ~ '^\d{4}-\d{2}/[0-9a-f]{32}_[A-Za-z0-9]{4,16}\.(jpg|jpeg|png|webp|pdf|xlsx|xls|csv|docx|doc|pptx|txt)$', false)
    and exists(select 1 from dco.upload_tickets t where t.ticket = substr(p_name, 9, 32) and t.expires_at > now()) $$;
 create or replace function public.dco_trash_ok(p_name text) returns boolean
 language sql stable security definer set search_path = pg_catalog, pg_temp as $$
@@ -927,7 +927,10 @@ on conflict (id) do nothing;
 -- Bucket publik "dco-foto" (setara file Drive "siapa saja yang punya link"): nama file acak 128-bit, tidak bisa ditebak/didaftar.
 -- Upload hanya dengan tiket dari dco_upload_ticket; hapus hanya untuk file yang diizinkan server (photo_trash).
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('dco-foto', 'dco-foto', true, 3145728, array['image/jpeg','image/png','image/webp'])
+values ('dco-foto', 'dco-foto', true, 10485760, array['image/jpeg','image/png','image/webp','application/pdf',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','application/vnd.ms-excel','text/csv',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/msword',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation','text/plain'])
 on conflict (id) do update set public = excluded.public, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists dco_foto_insert on storage.objects;

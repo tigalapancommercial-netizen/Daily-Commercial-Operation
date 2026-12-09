@@ -47,6 +47,9 @@ export const SCHEMA = {
     ['issue', 'Temuan / Issue'], ['akar', 'Akar Penyebab'], ['action', 'Action Plan'], ['pic', 'PIC'], ['dueDate', 'Due Date'],
     ['prioritas', 'Prioritas'], ['status', 'Status'], ['progress', 'Progress (%)'], ['fotoId', 'Foto Bukti'], ['validasi', 'Validasi SPV'],
     ['validasiOleh', 'Divalidasi Oleh'], ['validasiTgl', 'Tanggal Validasi'], ['updateTgl', 'Update Terakhir'], ['updateOleh', 'Update Oleh']],
+  ISSUE: [['id', 'Issue ID'], ['tanggal', 'Tanggal'], ['toko', 'Toko'], ['kategori', 'Kategori'], ['issue', 'Issue'], ['detail', 'Detail / Kronologi'],
+    ['prioritas', 'Prioritas'], ['pic', 'PIC / Departemen'], ['dueDate', 'Due Date'], ['status', 'Status'], ['tindakLanjut', 'Tindak Lanjut / Solusi'],
+    ['tglSelesai', 'Tanggal Selesai'], ['fotoId', 'Lampiran'], ['buktiSelesai', 'Bukti Selesai'], ['dibuatOleh', 'Dibuat Oleh'], ['updateTgl', 'Update Terakhir'], ['updateOleh', 'Update Oleh']],
 };
 
 export const STORE_EDIT = {

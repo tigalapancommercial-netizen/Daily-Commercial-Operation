@@ -1,5 +1,5 @@
 // Port Code.gs v6: Foto, Pengaturan, Toko & User, Backup/Arsip/Hapus, Sinkron Rekap Masalah
-import { rpc, toCamel, uploadPhoto, removePhotos, photoUrl, STORAGE_PATH_RE, storageError } from '../db.js';
+import { rpc, toCamel, uploadPhoto, removePhotos, photoUrl, STORAGE_PATH_RE, IMAGE_PATH_RE, storageError } from '../db.js';
 import { DEFAULT_CFG, SCHEMA, TOKO_AWAL, SRC_MASALAH_ID, keys_, now_, stamp_, parseTglId_, mustMgr_, mustMaster_ } from './util.js';
 import { getCfg_ } from './core.js';
 import { buildXlsx, inspectXlsx, xlsxText, u8ToB64, b64ToU8, sha256Hex, downloadBytes } from '../xlsx.js';
@@ -8,7 +8,7 @@ import { buildXlsx, inspectXlsx, xlsxText, u8ToB64, b64ToU8, sha256Hex, download
 export async function uploadFoto_(ctx, dataUrl) { return { id: await uploadPhoto(ctx.token, dataUrl) }; }
 export async function fotoB64_(id) {
   id = String(id || '');
-  if (!STORAGE_PATH_RE.test(id)) return '';   // ID Drive lama: tampil via thumbnail Drive; tidak bisa diambil dari browser
+  if (!IMAGE_PATH_RE.test(id)) return '';   // hanya foto (PDF/Excel tidak bisa disisipkan sebagai gambar); ID Drive lama: tampil via thumbnail Drive; tidak bisa diambil dari browser
   try {
     const res = await fetch(photoUrl(id)); if (!res.ok) return '';
     const blob = await res.blob();
@@ -51,7 +51,7 @@ export async function hapusUser_(ctx, username) { mustMaster_(ctx.me); return ct
 export async function gantiPin_(ctx, pinLama, pinBaru) { return ctx.call('dco_change_pin', { p_old: String(pinLama || ''), p_new: String(pinBaru || '') }); }
 
 // ================= BACKUP (file Excel tersimpan di Supabase) & HAPUS =================
-const BACKUP_TYPES = ['MASALAH', 'TUGAS', 'CEKLIS', 'DSO', 'VISIT', 'VISIT_ISSUE', 'JADWAL'];
+const BACKUP_TYPES = ['MASALAH', 'TUGAS', 'CEKLIS', 'DSO', 'VISIT', 'VISIT_ISSUE', 'JADWAL', 'ISSUE'];
 function archiveTypes_(scope) { if (scope === 'SEMUA') return BACKUP_TYPES.slice(); if (BACKUP_TYPES.indexOf(scope) < 0) throw new Error('Jenis data tidak valid'); return scope === 'VISIT' ? ['VISIT', 'VISIT_ISSUE'] : [scope]; }
 export async function archivePreview_(ctx, scope, from, to) {
   mustMaster_(ctx.me); if (from && to && from > to) throw new Error('Tanggal Dari tidak boleh melebihi Sampai');
@@ -70,7 +70,7 @@ export async function backup_(ctx, scope, from, to, hapus, opt) {
   // Baris yang tidak boleh diarsipkan karena masih open/pending
   const keep = {}, kept = {};
   if (hapus) {
-    ['MASALAH', 'TUGAS', 'VISIT_ISSUE'].forEach((t) => { if (plans[t]) keep[t] = new Set(plans[t].filter(isOpen_).map((r) => String(r.id))); });
+    ['MASALAH', 'TUGAS', 'VISIT_ISSUE', 'ISSUE'].forEach((t) => { if (plans[t]) keep[t] = new Set(plans[t].filter(isOpen_).map((r) => String(r.id))); });
     if (plans.VISIT && plans.VISIT.length) {
       const openVisit = new Set((await ctx.read('VISIT_ISSUE')).filter(isOpen_).map((i) => String(i.visitId)));
       keep.VISIT = new Set(plans.VISIT.filter((v) => openVisit.has(String(v.id))).map((v) => String(v.id)));
@@ -223,7 +223,7 @@ export async function photoList_(ctx, from, to, toko) {
 }
 
 // ===================== v10.2: kebersihan Storage =====================
-const PATH_G = /\d{4}-\d{2}\/[0-9a-f]{32}_[A-Za-z0-9]{4,16}\.(?:jpg|jpeg|png|webp)/g;
+const PATH_G = /\d{4}-\d{2}\/[0-9a-f]{32}_[A-Za-z0-9]{4,16}\.(?:jpg|jpeg|png|webp|pdf|xlsx|xls|csv|docx|doc|pptx|txt)(?![A-Za-z0-9])/g;
 export function photoPathsIn_(text) { return Array.from(new Set(String(text || '').match(PATH_G) || [])); }
 
 // Antrean foto lama (baris dihapus / foto diganti) -> hapus filenya. Boleh dipanggil semua pengguna.
@@ -296,3 +296,16 @@ export async function storageLegacy_(ctx, confirm) {
   }
   return { deleted, bytes, error: err };
 }
+
+// ===================== v10.4: kompres ulang lampiran lama =====================
+export async function recompressList_(ctx, minKb, limit) { mustMaster_(ctx.me); return ctx.call('dco_recompress_list', { p_min_kb: Number(minKb) || 230, p_limit: Number(limit) || 20 }); }
+// Foto baru (sudah dikompres & diunggah) menggantikan foto lama di semua data, lalu file lama dihapus
+export async function replacePath_(ctx, oldId, dataUrl, before) {
+  mustMaster_(ctx.me);
+  const newId = await uploadPhoto(ctx.token, dataUrl);
+  const after = Math.round(String(dataUrl).length * 0.75);
+  const r = await ctx.call('dco_replace_path', { p_old: oldId, p_new: newId, p_hemat: Math.max(0, (Number(before) || 0) - after) });
+  const removed = await removePhotos(r.trash || []);
+  return { id: newId, rows: r.rows, removed };
+}
+export async function recompressSkip_(ctx, name) { mustMaster_(ctx.me); return ctx.call('dco_recompress_skip', { p_name: name }); }

@@ -70,12 +70,22 @@ async function getTicket(token, force) {
   ticketCache = Object.assign({ token }, t);
   return ticketCache;
 }
+// Lampiran yang diizinkan: foto + PDF + Excel/CSV + Word + PowerPoint + TXT (ekstensi file = jenisnya)
+export const ATT_MIME = {
+  'image/jpeg': 'jpg', 'image/jpg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'application/pdf': 'pdf',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx', 'application/vnd.ms-excel': 'xls', 'text/csv': 'csv',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx', 'application/msword': 'doc',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'pptx', 'text/plain': 'txt',
+};
+export const EXT_MIME = Object.fromEntries(Object.entries(ATT_MIME).filter(([m]) => m !== 'image/jpg').map(([m, e]) => [e, m]));
 function dataUrlToBlob(dataUrl) {
-  const m = String(dataUrl || '').match(/^data:(image\/(jpeg|jpg|png|webp));base64,(.+)$/);
-  if (!m) throw new Error('Format foto tidak valid');
-  const bin = atob(m[3]); const u8 = new Uint8Array(bin.length);
+  const m = String(dataUrl || '').match(/^data:([\w.+/-]+?)(?:;[^,]*)?;base64,(.+)$/);
+  const ext = m && ATT_MIME[m[1].toLowerCase()];
+  if (!ext) throw new Error('Jenis lampiran tidak didukung (foto, PDF, Excel, CSV, Word, PowerPoint, TXT)');
+  const bin = atob(m[2]); const u8 = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-  return { blob: new Blob([u8], { type: m[1] === 'image/jpg' ? 'image/jpeg' : m[1] }), ext: m[2] === 'jpeg' || m[2] === 'jpg' ? 'jpg' : m[2] };
+  if (u8.length > 10 * 1024 * 1024) throw new Error('Lampiran terlalu besar (maks 10 MB setelah dikompres)');
+  return { blob: new Blob([u8], { type: EXT_MIME[ext] }), ext };
 }
 function rand(n) {
   const a = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', u = new Uint8Array(n); crypto.getRandomValues(u);
@@ -89,7 +99,7 @@ export async function uploadPhoto(token, dataUrl) {
     const { error } = await sb.storage.from(BUCKET).upload(path, blob, { contentType: blob.type, upsert: false, cacheControl: '31536000' });
     if (!error) return path;
     if (attempt === 1 || !/row-level security|Unauthorized|403|policy/i.test(String(error.message || error))) {
-      throw new Error('Gagal mengunggah foto: ' + friendly(error));
+      throw new Error('Gagal mengunggah lampiran: ' + friendly(error));
     }
   }
   throw new Error('Gagal mengunggah foto');
@@ -110,7 +120,14 @@ export async function removePhotos(paths, bucket) {
   }
   return n;
 }
-export const STORAGE_PATH_RE = /^\d{4}-\d{2}\/[0-9a-f]{32}_[A-Za-z0-9]{4,16}\.(jpg|jpeg|png|webp)$/;
+export const STORAGE_PATH_RE = /^\d{4}-\d{2}\/[0-9a-f]{32}_[A-Za-z0-9]{4,16}\.(jpg|jpeg|png|webp|pdf|xlsx|xls|csv|docx|doc|pptx|txt)$/;
+export const IMAGE_PATH_RE = /^\d{4}-\d{2}\/[0-9a-f]{32}_[A-Za-z0-9]{4,16}\.(jpg|jpeg|png|webp)$/;
+// URL lampiran; download = nama file unduhan (untuk Excel/Word dll.)
+export function fileUrl(id, download) {
+  id = String(id || '');
+  if (!STORAGE_PATH_RE.test(id)) return photoUrl(id);
+  return SUPABASE_URL + '/storage/v1/object/public/' + BUCKET + '/' + id + (download ? '?download=' + encodeURIComponent(download) : '');
+}
 export function photoUrl(id, w) {
   id = String(id || '');
   if (STORAGE_PATH_RE.test(id)) return SUPABASE_URL + '/storage/v1/object/public/' + BUCKET + '/' + id;

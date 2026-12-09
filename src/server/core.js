@@ -25,9 +25,9 @@ export async function meta_(ctx) {
 // ================= CRUD GENERIK =================
 export async function list_(ctx, type, f) {
   const me = ctx.me; f = f || {};
-  if (['MASALAH', 'TUGAS', 'CEKLIS', 'DSO', 'VISIT', 'JADWAL', 'RUTIN'].indexOf(type) < 0) throw new Error('Menu tidak diizinkan');
+  if (['MASALAH', 'TUGAS', 'CEKLIS', 'DSO', 'VISIT', 'JADWAL', 'RUTIN', 'ISSUE'].indexOf(type) < 0) throw new Error('Menu tidak diizinkan');
   if (type === 'RUTIN') { mustMgr_(me); return ctx.read('RUTIN'); }
-  if (type === 'VISIT') mustMgr_(me);
+  if (type === 'VISIT' || type === 'ISSUE') mustMgr_(me);
   const sf = {}; if (f.from) sf.from = f.from; if (f.to) sf.to = f.to; if (me.isMgr && f.toko && f.toko !== 'SEMUA') sf.toko = f.toko;
   let rows = await ctx.read(type, sf);
   if (type === 'VISIT') rows.forEach((r) => { ['jawaban', 'catatan', 'foto', 'skor', 'updateTemuan'].forEach((k) => { r[k] = parseJ_(r[k]); }); });
@@ -289,3 +289,41 @@ export async function jadwalSave_(ctx, d) {
   const saved = (await ctx.save('JADWAL', [r], 'upsert'))[0]; r.id = saved.id; r.updateTgl = saved.updateTgl; return r;
 }
 export async function jadwalHapus_(ctx, id) { mustMgr_(ctx.me); await ctx.del('JADWAL', [id]); return { ok: true }; }
+
+// ================= ISSUE SPV (issue di luar visit, diinput SPV / Master) =================
+export async function isuList_(ctx, f) {
+  mustMgr_(ctx.me); f = f || {}; const td = today_();
+  const sf = {}; if (f.from) sf.from = f.from; if (f.to) sf.to = f.to; if (f.toko && f.toko !== 'SEMUA') sf.toko = f.toko;
+  let rows = await ctx.read('ISSUE', sf);
+  const open = (r) => r.status !== 'Selesai' && r.status !== 'Dibatalkan';
+  if (f.status === 'OPEN') rows = rows.filter(open);
+  else if (f.status === 'OVERDUE') rows = rows.filter((r) => open(r) && r.dueDate && r.dueDate < td);
+  else if (f.status && f.status !== 'SEMUA') rows = rows.filter((r) => r.status === f.status);
+  if (f.prioritas && f.prioritas !== 'SEMUA') rows = rows.filter((r) => r.prioritas === f.prioritas);
+  if (f.kategori && f.kategori !== 'SEMUA') rows = rows.filter((r) => r.kategori === f.kategori);
+  if (f.q) { const q = String(f.q).toLowerCase(); rows = rows.filter((r) => [r.id, r.toko, r.issue, r.detail, r.pic, r.tindakLanjut, r.dibuatOleh].join(' ').toLowerCase().indexOf(q) >= 0); }
+  rows.sort((a, b) => (a.tanggal === b.tanggal ? (a.id < b.id ? 1 : -1) : a.tanggal < b.tanggal ? 1 : -1));
+  return rows;
+}
+export async function isuSave_(ctx, d) {
+  const me = ctx.me; mustMgr_(me); d = d || {};
+  const cfg = await getCfg_(ctx), td = today_();
+  const row = {}; ['tanggal', 'toko', 'kategori', 'issue', 'detail', 'prioritas', 'pic', 'dueDate', 'status', 'tindakLanjut', 'tglSelesai', 'fotoId', 'buktiSelesai']
+    .forEach((k) => { if (d[k] !== undefined) row[k] = String(d[k] == null ? '' : d[k]).trim(); });
+  if (d.id) row.id = d.id;
+  if (!d.id) { row.tanggal = row.tanggal || td; row.status = row.status || 'Open'; }
+  if (row.tanggal !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(row.tanggal)) throw new Error('Tanggal wajib diisi');
+  if (row.tanggal && row.tanggal > td) throw new Error('Tanggal issue tidak boleh melebihi hari ini');
+  if (!d.id && !row.toko) throw new Error('Toko wajib dipilih');
+  if (!d.id && !row.issue) throw new Error('Issue wajib diisi');
+  if (row.dueDate && !/^\d{4}-\d{2}-\d{2}$/.test(row.dueDate)) throw new Error('Format due date salah');
+  if (row.status && cfg.status.indexOf(row.status) < 0) throw new Error('Status tidak dikenal');
+  if (row.prioritas && cfg.prioritas.indexOf(row.prioritas) < 0) throw new Error('Prioritas tidak dikenal');
+  if (row.status === 'Selesai' && !row.tglSelesai) row.tglSelesai = td;
+  if (row.status && row.status !== 'Selesai') row.tglSelesai = '';
+  return (await ctx.save('ISSUE', [row], d.id ? 'update' : 'insert'))[0];
+}
+export async function isuHapus_(ctx, ids) {
+  mustMgr_(ctx.me); ids = [].concat(ids || []).filter(Boolean); if (!ids.length) throw new Error('Tidak ada issue terpilih');
+  const r = await ctx.del('ISSUE', ids); await removePhotos(r.photos); return { jumlah: r.jumlah };
+}

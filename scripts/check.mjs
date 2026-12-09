@@ -18,7 +18,7 @@ const used = new Set([...src.matchAll(/'(dco_[a-z_]+)'/g)].map((m) => m[1]));
 for (const fn of used) ok(new RegExp('function public\\.' + fn + '\\(').test(sql), 'RPC ' + fn + ' ada di migrasi SQL');
 const html = fs.readFileSync('index.html', 'utf8');
 const actions = [...html.matchAll(/call\('([a-zA-Z]+)'/g)].map((m) => m[1]);
-for (const f of ['ui/v10_core.js', 'ui/v10_pages.js', 'ui/v10_backup.js', 'ui/v10_week.js']) ok(!/\bconsole\.log\(/.test(fs.readFileSync(f, 'utf8')), 'tanpa console.log di ' + f);
+for (const f of ['ui/v10_core.js', 'ui/v10_pages.js', 'ui/v10_backup.js', 'ui/v10_week.js', 'ui/v10_lampiran.js', 'ui/v10_issue.js']) ok(!/\bconsole\.log\(/.test(fs.readFileSync(f, 'utf8')), 'tanpa console.log di ' + f);
 const disp = fs.readFileSync('src/server/index.js', 'utf8');
 for (const a of new Set(actions)) ok(a === 'login' || new RegExp('\\b' + a + ':').test(disp), 'aksi UI "' + a + '" ditangani server');
 ok(!/service_role|SERVICE_ROLE|sb_secret_/.test(src + html), 'tidak ada kunci rahasia di frontend');
@@ -32,7 +32,7 @@ const warn = (c, m) => console.log((c ? 'OK   ' : 'WARN ') + m);
 warn(/needs:\s*build/.test(wf) && /deploy-pages@v4/.test(wf),
   'workflow .github/workflows/deploy.yml versi v10.1+ (job build & deploy terpisah). Bila WARN: buka file itu di GitHub > ikon pensil > ganti isinya dengan deploy.yml dari paket ZIP > Commit');
 // File migrasi dari aplikasi versi lama (bukan bagian v9/v10) — jangan dijalankan
-const known = ['20261112_006_dco_parity.sql', '20261208_008_v10.sql', '20261208_009_v10_1_backup.sql', '20261208_010_v10_2_storage.sql'];
+const known = ['20261112_006_dco_parity.sql', '20261208_008_v10.sql', '20261208_009_v10_1_backup.sql', '20261208_010_v10_2_storage.sql', '20261209_011_v10_4_issue_lampiran.sql'];
 const stray = fs.readdirSync('supabase/migrations').filter((f) => f.endsWith('.sql') && known.indexOf(f) < 0);
 warn(!stray.length, 'supabase/migrations hanya berisi file v9/v10' + (stray.length ? ' — file versi lama (JANGAN dijalankan, sebaiknya dihapus dari repo): ' + stray.join(', ') : ''));
 console.log(fail ? '\n' + fail + ' pemeriksaan GAGAL' : '\nSemua pemeriksaan lulus');

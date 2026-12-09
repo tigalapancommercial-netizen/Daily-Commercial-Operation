@@ -13,7 +13,7 @@ async function login_(username, pin) {
 }
 
 // Setelah aksi yang bisa menghapus / mengganti foto, file lama di Storage ikut dibersihkan (latar belakang)
-const GC_AFTER = new Set(['update', 'add', 'bulk', 'ceklisSet', 'dsoSubmit', 'dsoPatch', 'dsoHapus', 'visitSave', 'visitHapus', 'issueUpdate',
+const GC_AFTER = new Set(['isuSave', 'isuHapus', 'update', 'add', 'bulk', 'ceklisSet', 'dsoSubmit', 'dsoPatch', 'dsoHapus', 'visitSave', 'visitHapus', 'issueUpdate',
   'rutinSave', 'rutinHapus', 'jadwalHapus', 'defHapus', 'backup', 'backupDelete', 'wipe', 'fixDates', 'meta']);
 let gcTimer = null;
 function scheduleGc_(ctx) { clearTimeout(gcTimer); gcTimer = setTimeout(() => { A.photoGc_(ctx).catch(() => {}); }, 2500); }
@@ -69,12 +69,19 @@ export async function api(action, p, sesi) {
       dataCheck: () => A.dataCheck_(ctx, p.from, p.to),
       fixDates: () => A.fixDates_(ctx, p.type, p.ids),
       photoList: () => A.photoList_(ctx, p.from, p.to, p.toko),
-      version: () => rpc('dco_ping', {}).then((r) => ({ version: r.version, photoIndex: !!r.photo_index, today: r.today, now: r.now })),
+      version: () => rpc('dco_ping', {}).then((r) => ({ version: r.version, photoIndex: !!r.photo_index, lampiran: !!r.lampiran, today: r.today, now: r.now })),
       // ---- v10.2: kebersihan storage ----
       storageUsage: () => A.storageUsage_(ctx),
       storageClean: () => A.storageClean_(ctx),
       storageLegacy: () => A.storageLegacy_(ctx, p.confirm),
       photoGc: () => A.photoGc_(ctx),
+      // ---- v10.4: Issue SPV + kompres ulang lampiran ----
+      isuList: () => C.isuList_(ctx, p.filter),
+      isuSave: () => C.isuSave_(ctx, p.data),
+      isuHapus: () => C.isuHapus_(ctx, p.ids || p.id),
+      recompressList: () => A.recompressList_(ctx, p.minKb, p.limit),
+      replacePath: () => A.replacePath_(ctx, p.old, p.dataUrl, p.before),
+      recompressSkip: () => A.recompressSkip_(ctx, p.name),
     }[action];
     if (!fn) throw new Error('Aksi tidak dikenal: ' + action);
     const data = await fn();

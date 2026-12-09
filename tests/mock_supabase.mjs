@@ -29,7 +29,7 @@ function send(res, status, body, headers) {
   res.end(isBuf ? body : JSON.stringify(body));
 }
 const readBody = (req) => new Promise((ok) => { const ch = []; req.on('data', (c) => ch.push(c)); req.on('end', () => ok(Buffer.concat(ch))); });
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.mjs': 'text/javascript', '.pdf': 'application/pdf', '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', '.xls': 'application/vnd.ms-excel', '.csv': 'text/csv', '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', '.doc': 'application/msword', '.pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation', '.txt': 'text/plain' };
 
 http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x');
@@ -58,9 +58,16 @@ http.createServer(async (req, res) => {
       if (/multipart\/form-data/.test(ct) && bm) {   // storage-js mengirim Blob sebagai multipart
         const sep = Buffer.from('--' + bm[1]); let pos = 0; const parts = [];
         while ((pos = data.indexOf(sep, pos)) >= 0) { const next = data.indexOf(sep, pos + sep.length); if (next < 0) break; parts.push(data.subarray(pos + sep.length + 2, next - 2)); pos = next; }
-        const filePart = parts.find((p) => /content-type:\s*image\//i.test(p.subarray(0, Math.max(0, p.indexOf('\r\n\r\n'))).toString()));
+        const filePart = parts.find((p) => /content-type:/i.test(p.subarray(0, Math.max(0, p.indexOf('\r\n\r\n'))).toString()) && /filename=/i.test(p.subarray(0, Math.max(0, p.indexOf('\r\n\r\n'))).toString()))
+          || parts.find((p) => /content-type:/i.test(p.subarray(0, Math.max(0, p.indexOf('\r\n\r\n'))).toString()));
         if (!filePart) return send(res, 400, { statusCode: '415', error: 'invalid_mime_type', message: 'mime type not supported' });
+        const hdr = filePart.subarray(0, filePart.indexOf('\r\n\r\n')).toString(), mt = (hdr.match(/content-type:\s*([^\r\n;]+)/i) || [])[1] || '';
         data = filePart.subarray(filePart.indexOf('\r\n\r\n') + 4);
+        // seperti Supabase: jenis file & ukuran dibatasi pengaturan bucket
+        const b = (await pool.query('select allowed_mime_types, file_size_limit from storage.buckets where id = $1', [bucket])).rows[0] || {};
+        if (b.allowed_mime_types && b.allowed_mime_types.length && b.allowed_mime_types.indexOf(mt.trim().toLowerCase()) < 0)
+          return send(res, 400, { statusCode: '415', error: 'invalid_mime_type', message: 'mime type ' + mt + ' is not supported' });
+        if (b.file_size_limit && data.length > Number(b.file_size_limit)) return send(res, 400, { statusCode: '413', error: 'Payload too large', message: 'The object exceeded the maximum allowed size' });
       }
       try { await asAnon('insert into storage.objects(bucket_id, name, metadata) values ($1, $2, $3)', [bucket, name, JSON.stringify({ size: data.length, mimetype: req.headers['content-type'] })]); }
       catch (e) { return send(res, 400, { statusCode: '403', error: 'Unauthorized', message: 'new row violates row-level security policy (' + e.message + ')' }); }

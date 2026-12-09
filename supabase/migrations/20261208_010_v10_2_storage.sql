@@ -28,7 +28,7 @@ revoke all on dco.photo_gc, dco.photo_keep from public, anon, authenticated;
 
 -- Ambil semua path foto Storage dari teks apa pun (kolom, JSON, daftar dipisah koma)
 create or replace function dco.photo_paths_text(t text) returns text[] language sql immutable set search_path = pg_catalog, pg_temp as $$
-select coalesce(array_agg(distinct m[1]), '{}') from regexp_matches(coalesce(t, ''), '(\d{4}-\d{2}/[0-9a-f]{32}_[A-Za-z0-9]{4,16}\.(?:jpg|jpeg|png|webp))', 'g') m $$;
+select coalesce(array_agg(distinct m[1]), '{}') from regexp_matches(coalesce(t, ''), '(\d{4}-\d{2}/[0-9a-f]{32}_[A-Za-z0-9]{4,16}\.(?:jpg|jpeg|png|webp|pdf|xlsx|xls|csv|docx|doc|pptx|txt))(?![A-Za-z0-9])', 'g') m $$;
 -- Seluruh kolom baris (termasuk foto_after dll. dari versi lama)
 create or replace function dco.photo_paths(r jsonb) returns text[] language sql immutable set search_path = pg_catalog, pg_temp as $$
 select dco.photo_paths_text(r::text) $$;
@@ -63,7 +63,7 @@ declare c text[]; r text[]; outp text[];
 begin
   delete from dco.photo_trash where expires_at < now();
   select coalesce(array_agg(distinct p), '{}') into c from unnest(coalesce(paths, '{}')) p
-   where p ~ '^\d{4}-\d{2}/[0-9a-f]{32}_[A-Za-z0-9]{4,16}\.(jpg|jpeg|png|webp)$';
+   where p ~ '^\d{4}-\d{2}/[0-9a-f]{32}_[A-Za-z0-9]{4,16}\.(jpg|jpeg|png|webp|pdf|xlsx|xls|csv|docx|doc|pptx|txt)$';
   if cardinality(c) = 0 then return '{}'; end if;
   r := dco.photo_refs(c);
   select coalesce(array_agg(p), '{}') into outp from unnest(c) p where not (p = any(r));
@@ -111,7 +111,7 @@ begin
   for t in select dco.photo_ref_tables() loop
     execute format('insert into dco.photo_ref(name, cnt) select p, count(*) from (select distinct x.ctid, m[1] as p from dco.%I x, '
       || 'regexp_matches(to_jsonb(x)::text, %L, ''g'') m) z group by p on conflict (name) do update set cnt = dco.photo_ref.cnt + excluded.cnt',
-      t, '(\d{4}-\d{2}/[0-9a-f]{32}_[A-Za-z0-9]{4,16}\.(?:jpg|jpeg|png|webp))');
+      t, '(\d{4}-\d{2}/[0-9a-f]{32}_[A-Za-z0-9]{4,16}\.(?:jpg|jpeg|png|webp|pdf|xlsx|xls|csv|docx|doc|pptx|txt))(?![A-Za-z0-9])');
   end loop;
   select count(*) into n from dco.photo_ref;
   return n;
@@ -140,7 +140,7 @@ begin
   delete from dco.upload_tickets where expires_at < now() - interval '1 day';
   delete from dco.photo_trash where expires_at < now();
   with o as (select s.name, coalesce((s.metadata->>'size')::bigint, 0) as sz, s.created_at,
-                    s.name ~ '^\d{4}-\d{2}/[0-9a-f]{32}_[A-Za-z0-9]{4,16}\.(jpg|jpeg|png|webp)$' as ours
+                    s.name ~ '^\d{4}-\d{2}/[0-9a-f]{32}_[A-Za-z0-9]{4,16}\.(jpg|jpeg|png|webp|pdf|xlsx|xls|csv|docx|doc|pptx|txt)$' as ours
                from storage.objects s where s.bucket_id = 'dco-foto'),
        x as (select o.*, r.name is not null as used, k.name is not null as kept from o
                left join dco.photo_ref r on r.name = o.name and r.cnt > 0
@@ -179,7 +179,7 @@ begin
   if coalesce(p_bucket, 'dco-foto') = 'dco-foto' then
     with c as (select o.name as oname, coalesce((o.metadata->>'size')::bigint, 0) as osz from storage.objects o
                 where o.bucket_id = 'dco-foto' and o.created_at < now() - make_interval(mins => greatest(0, coalesce(p_min_age, 60)))
-                  and o.name ~ '^\d{4}-\d{2}/[0-9a-f]{32}_[A-Za-z0-9]{4,16}\.(jpg|jpeg|png|webp)$'
+                  and o.name ~ '^\d{4}-\d{2}/[0-9a-f]{32}_[A-Za-z0-9]{4,16}\.(jpg|jpeg|png|webp|pdf|xlsx|xls|csv|docx|doc|pptx|txt)$'
                   and not exists (select 1 from dco.photo_ref r where r.name = o.name and r.cnt > 0)
                   and not exists (select 1 from dco.photo_keep k where k.name = o.name)),
          pick as (select c.oname, c.osz from c order by c.oname limit lim)
@@ -208,7 +208,7 @@ begin
   perform dco.must_master(me);
   if not exists (select 1 from dco.backups where id = p_id) then raise exception 'Backup tidak ditemukan'; end if;
   insert into dco.photo_keep(name, backup_id) select distinct p, p_id from unnest(coalesce(p_photos, '{}')) p
-   where p ~ '^\d{4}-\d{2}/[0-9a-f]{32}_[A-Za-z0-9]{4,16}\.(jpg|jpeg|png|webp)$' on conflict do nothing;
+   where p ~ '^\d{4}-\d{2}/[0-9a-f]{32}_[A-Za-z0-9]{4,16}\.(jpg|jpeg|png|webp|pdf|xlsx|xls|csv|docx|doc|pptx|txt)$' on conflict do nothing;
   get diagnostics n = row_count;
   update dco.backups set foto_terdaftar = true where id = p_id;
   return jsonb_build_object('id', p_id, 'kept', n);

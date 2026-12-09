@@ -242,3 +242,33 @@ input[type=date]+.v10-wkchip{margin-top:4px}
 .v10-sbar-t i.bad{background:linear-gradient(90deg,#ef4444,#dc2626)}
 .v10-mdl-opt{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:12.5px;cursor:pointer;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:9px 11px}
 .v10-mdl-opt input{width:18px;height:18px;margin-top:1px;flex:none}
+
+/* v10.4 lampiran file (PDF / Excel / Word …) */
+.v10-file{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:9px;background:#f1f5f9;border:1px solid #e2e8f0;color:#0f172a;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap;vertical-align:middle}
+.v10-file:hover{background:#e0e7ff;border-color:#c7d2fe}
+.v10-pbtn.file{background:#fff7ed;border-color:#fed7aa;color:#9a3412}
+.v10-galfile{height:100%;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:linear-gradient(135deg,#f8fafc,#eef2ff);font-size:34px}
+.v10-galfile b{font-size:13px;color:#334155}
+/* export */
+.v10-exp-prev{max-height:170px;overflow:auto;border:1px solid #eef0f6;border-radius:12px;margin:6px 0}
+.v10-exp-prev .v10-bkt{margin:0;font-size:11.5px}
+.v10-exp-prev td{white-space:nowrap}
+.v10-exp-btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.v10-exp-btns .btn{justify-content:center;padding:11px 8px}
+@media(max-width:600px){.v10-exp-btns{grid-template-columns:1fr}}
+/* kompres ulang */
+.v10-rcbox{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px;padding:10px 12px;border:1px dashed #c7d2fe;border-radius:14px;background:#f8faff}
+.v10-rcbox>div:first-child{flex:1 1 280px}
+.v10-rcbox #v10Rc{flex:1 1 100%}
+/* Issue SPV */
+.v10-isu-bar .row{align-items:flex-end}
+.v10-isu-bar .row>div{flex:1 1 140px;min-width:0}
+.v10-isu-act{margin-top:10px;align-items:center!important}
+.v10-isu-tl{margin-top:4px;font-size:12.5px;color:#065f46;background:#ecfdf5;border-radius:8px;padding:4px 8px}
+.v10-mdl-box.v10-isu-form{width:min(760px,100%)}
+.v10-isu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.v10-isu-grid .full{grid-column:1/-1}
+.v10-isu-grid label{display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:4px}
+.v10-isu-grid input,.v10-isu-grid select,.v10-isu-grid textarea{width:100%}
+.v10-isu-att{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px;min-height:24px}
+@media(max-width:600px){.v10-isu-grid{grid-template-columns:1fr}}

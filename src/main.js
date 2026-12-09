@@ -1,5 +1,6 @@
 // Titik masuk: memasang "server" (port Code.gs) di browser untuk UI referensi Apps Script.
-import { CONFIGURED, photoUrl, serverNow } from './db.js';
+import { CONFIGURED, photoUrl, fileUrl, serverNow } from './db.js';
+import { buildXlsx, downloadBytes } from './xlsx.js';
 import { api, logoutToken, ping, A } from './server/index.js';
 
 const token = () => (window.S && window.S.me && window.S.me.token) || '';
@@ -8,6 +9,10 @@ const toastSafe = (m, err) => { try { window.toast(m, err); } catch (e) { alert(
 // Sama seperti google.script.run: argumen diserialisasi (salinan), hasil berupa string JSON
 window.__dcoApi = (action, p, sesi) => api(action, JSON.parse(JSON.stringify(p == null ? {} : p)), sesi);
 window.__dcoFotoUrl = (id, w) => photoUrl(id, w);
+// v10.4: URL lampiran (PDF/Excel/Word…), export Excel, kompres lampiran non-foto (modul dimuat saat dibutuhkan)
+window.__dcoFileUrl = (id, dl) => fileUrl(id, dl);
+window.__dcoXlsx = (sheets, name) => downloadBytes(buildXlsx(sheets), name);
+window.__dcoShrink = (file) => import('./shrink.js').then((m) => m.shrinkFile(file));
 // Tanggal hari ini WITA dari jam server (dipakai pergantian tanggal otomatis)
 window.__dcoToday = () => new Date(serverNow() + 8 * 3600000).toISOString().slice(0, 10);
 window.__dcoBackup = (id) => {

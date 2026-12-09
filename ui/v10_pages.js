@@ -13,9 +13,9 @@ function v10NavGroups(){var nav=$('sideNav');if(!nav)return;nav.querySelectorAll
 var v10BootBase=boot;boot=function(){var r=v10BootBase.apply(this,arguments);v10NavGroups();setTimeout(v10VersionCheck,1500);return r;};
 // Versi database yang dibutuhkan aplikasi ini (dco_ping.version dari migrasi terakhir)
 var V10_DB='v10.2';
-function v10VersionCheck(){if(!S.me||!isMaster())return;call('version',{},true).then(function(v){if(v&&v.version===V10_DB&&v.photoIndex)return;if($('v10Ban'))return;
-  var all=['20261208_008_v10.sql','20261208_009_v10_1_backup.sql','20261208_010_v10_2_storage.sql'],files=v&&(v.version==='v10.1'||v.version==='v10.2')?['20261208_010_v10_2_storage.sql (versi terbaru, aman dijalankan ulang)']:v&&v.version==='v10'?all.slice(1):all;
-  document.querySelector('main').insertAdjacentHTML('afterbegin','<div id="v10Ban" class="v10-ban">⚠️ Database Supabase belum versi terbaru ('+V10_DB+'). Jalankan di Supabase SQL Editor (berurutan): '+files.map(function(f){return '<b>supabase/migrations/'+f+'</b>';}).join(' lalu ')+'. Tanpa ini fitur baru (multi-foto, Galeri, Kualitas Data, Backup, pembersihan foto di storage) bisa gagal. <button class="btn s" onclick="this.parentNode.remove()">Tutup</button></div>');},function(){});}
+function v10VersionCheck(){if(!S.me||!isMaster())return;call('version',{},true).then(function(v){if(v&&v.version===V10_DB&&v.photoIndex&&v.lampiran)return;if($('v10Ban'))return;
+  var all=['20261208_008_v10.sql','20261208_009_v10_1_backup.sql','20261208_010_v10_2_storage.sql','20261209_011_v10_4_issue_lampiran.sql'],files=v&&v.version==='v10.2'&&v.photoIndex?all.slice(3):v&&(v.version==='v10.1'||v.version==='v10.2')?all.slice(2):v&&v.version==='v10'?all.slice(1):all;
+  document.querySelector('main').insertAdjacentHTML('afterbegin','<div id="v10Ban" class="v10-ban">⚠️ Database Supabase belum versi terbaru ('+V10_DB+'). Jalankan di Supabase SQL Editor (berurutan): '+files.map(function(f){return '<b>supabase/migrations/'+f+'</b>';}).join(' lalu ')+'. Tanpa ini fitur baru (Issue SPV, lampiran PDF/Excel, Galeri, Backup, pembersihan storage) bisa gagal. <button class="btn s" onclick="this.parentNode.remove()">Tutup</button></div>');},function(){});}
 
 var v10GoBase=go;go=function(t){if(S.me&&!isMgr()&&STORE_TABS.indexOf(t)<0)t='ceklis';['pAnalitik','pGaleri'].forEach(function(id){$(id).classList.add('hid');});
   if(t!=='analitik'&&t!=='galeri'){if(!isMgr())v10StoreDates(t);return v10GoBase(t);}
