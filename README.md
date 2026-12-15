@@ -1,4 +1,8 @@
-# Daily Operation Commercial — Assignment Checklist Store (v10.3, Supabase)
+# Daily Operation Commercial — Assignment Checklist Store (v10.5, Supabase)
+
+> **v10.5:** menu baru **Laporan Periodik** — Weekly Sales & Monthly Sales (+ **Reason Pencapaian**), **Weekly Genset**, **Monthly APAR**,
+> matriks kepatuhan 12 toko, rekap reason, riwayat & validasi. Jalankan `supabase/migrations/20261215_012_v10_5_laporan_periodik.sql`.
+> Lihat [docs/UPDATE_V10_5_LAPORAN_PERIODIK.md](docs/UPDATE_V10_5_LAPORAN_PERIODIK.md).
 
 > **v10.3:** panel Storage & hapus data jauh lebih cepat (indeks foto `dco.photo_ref`). Jalankan ulang `20261208_010_v10_2_storage.sql`.
 >
@@ -32,14 +36,17 @@ fungsi-per-fungsi ke JavaScript + fungsi database Supabase.
 - `supabase/migrations/20261208_008_v10.sql` — update v10 (multi-foto, batch baca, Kualitas Data, Galeri). Jalankan setelah 006.
 - `supabase/migrations/20261208_009_v10_1_backup.sql` — v10.1: batas waktu 60 dtk untuk backup/arsip/hapus + index tanggal. Jalankan setelah 008.
 - `supabase/migrations/20261208_010_v10_2_storage.sql` — v10.2: hapus data = foto ikut terhapus, pembersih storage. Jalankan setelah 009.
-- `ui/` — lapisan v10 (`v10_core.js`, `v10_pages.js`, `v10_backup.js`, `v10_week.js`, `v10.css`) yang digabung ke `index.html` oleh `scripts/build_index.py`.
+- `supabase/migrations/20261209_011_v10_4_issue_lampiran.sql` — v10.4: Issue SPV + lampiran. Jalankan setelah 010.
+- `supabase/migrations/20261215_012_v10_5_laporan_periodik.sql` — v10.5: Laporan Periodik (Sales + Reason Pencapaian, Genset, APAR). Jalankan setelah 011.
+- `supabase/arsip_v13_v28_JANGAN_DIJALANKAN/` — SQL cabang versi lain, **jangan dijalankan**.
+- `ui/` — lapisan v10 (`v10_core.js`, `v10_pages.js`, `v10_backup.js`, `v10_week.js`, `v10_lampiran.js`, `v10_issue.js`, `v10_periodik.js`, `v10.css`, `v10_periodik.css`) yang digabung ke `index.html` oleh `scripts/build_index.py`.
 - `supabase/legacy_v8/` — migrasi v8 lama (arsip; tidak dipakai aplikasi v9).
 - `scripts/import_sheets.py` — membuat SQL impor data dari spreadsheet lama (CSV/JSON).
 - `tests/` — uji database, uji end-to-end (172 skenario) dan penjelajah klik semua menu (`click_crawler.py`).
 - `docs/` — panduan pemasangan, peta paritas, catatan reminder email.
 
 ## Mulai cepat
-1. Supabase → SQL Editor → jalankan `supabase/migrations/20261112_006_dco_parity.sql`, lalu `20261208_008_v10.sql`, lalu `20261208_009_v10_1_backup.sql`, lalu `20261208_010_v10_2_storage.sql`.
+1. Supabase → SQL Editor → jalankan `supabase/migrations/20261112_006_dco_parity.sql`, lalu `20261208_008_v10.sql`, lalu `20261208_009_v10_1_backup.sql`, lalu `20261208_010_v10_2_storage.sql`, lalu `20261209_011_v10_4_issue_lampiran.sql`, lalu `20261215_012_v10_5_laporan_periodik.sql`.
 2. (Data lama) jalankan file `20261112_007_import_data.sql` yang dikirim terpisah (**jangan diunggah ke GitHub**).
 3. GitHub → Settings → Secrets → Actions: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`.
 4. Push ke `main` → workflow GitHub Pages membangun & menerbitkan.

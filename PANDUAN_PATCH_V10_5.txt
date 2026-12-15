@@ -1,0 +1,11 @@
+PANDUAN SINGKAT v10.5 — MENU LAPORAN PERIODIK (Sales + Reason Pencapaian, Genset, APAR)
+
+1. Backup database Supabase lebih dulu.
+2. Supabase > SQL Editor > tempel & Run: supabase/migrations/20261215_012_v10_5_laporan_periodik.sql
+3. Ganti isi repository GitHub dengan isi ZIP ini (tanpa node_modules). Pastikan file lama berikut
+   TIDAK tersisa di repo: src/index.js, src/v18_frontend.js, src/drafts.js, src/v18_styles.css,
+   dan supabase/migrations/2026111*_*.sql (sudah dipindah ke folder arsip).
+4. GitHub > Actions: tunggu deploy hijau. Buka aplikasi, refresh.
+5. Menu baru: "Laporan Periodik" (di HP: tombol "Laporan").
+JANGAN jalankan file SQL di folder supabase/arsip_v13_v28_JANGAN_DIJALANKAN.
+Detail lengkap: docs/UPDATE_V10_5_LAPORAN_PERIODIK.md
