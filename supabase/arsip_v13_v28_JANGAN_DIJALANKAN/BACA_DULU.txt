@@ -1,0 +1,11 @@
+FOLDER ARSIP — JANGAN DIJALANKAN DI SUPABASE
+
+File SQL di folder ini berasal dari cabang aplikasi lain (v13–v28, November 2026) yang tercampur
+ke repository v10.x. Menjalankannya di database v10.4/v10.5 dapat MENIMPA fungsi yang sedang dipakai
+(mis. dco_dso_submit, valid_photo) dan menimbulkan error.
+
+Laporan periodik (Weekly Sales, Monthly Sales + Reason Pencapaian, Weekly Genset, Monthly APAR)
+sudah dipindahkan ke file resmi:
+  supabase/migrations/20261215_012_v10_5_laporan_periodik.sql
+
+File di sini hanya disimpan sebagai referensi (Campaign Management, Tugas Global, dll.).

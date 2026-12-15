@@ -5,6 +5,7 @@ import { Ctx, auth_, forgetToken } from './ctx.js';
 import * as C from './core.js';
 import * as R from './report.js';
 import * as A from './admin.js';
+import * as P from './period.js';
 
 async function login_(username, pin) {
   const r = await rpc('dco_login', { p_username: String(username || ''), p_pin: String(pin == null ? '' : pin) });
@@ -14,7 +15,7 @@ async function login_(username, pin) {
 
 // Setelah aksi yang bisa menghapus / mengganti foto, file lama di Storage ikut dibersihkan (latar belakang)
 const GC_AFTER = new Set(['isuSave', 'isuHapus', 'update', 'add', 'bulk', 'ceklisSet', 'dsoSubmit', 'dsoPatch', 'dsoHapus', 'visitSave', 'visitHapus', 'issueUpdate',
-  'rutinSave', 'rutinHapus', 'jadwalHapus', 'defHapus', 'backup', 'backupDelete', 'wipe', 'fixDates', 'meta']);
+  'rutinSave', 'rutinHapus', 'jadwalHapus', 'periodSubmit', 'defHapus', 'backup', 'backupDelete', 'wipe', 'fixDates', 'meta']);
 let gcTimer = null;
 function scheduleGc_(ctx) { clearTimeout(gcTimer); gcTimer = setTimeout(() => { A.photoGc_(ctx).catch(() => {}); }, 2500); }
 
@@ -82,6 +83,11 @@ export async function api(action, p, sesi) {
       recompressList: () => A.recompressList_(ctx, p.minKb, p.limit),
       replacePath: () => A.replacePath_(ctx, p.old, p.dataUrl, p.before),
       recompressSkip: () => A.recompressSkip_(ctx, p.name),
+      // ---- v10.5: Laporan Periodik (Weekly/Monthly Sales + Reason Pencapaian, Weekly Genset, Monthly APAR) ----
+      periodList: () => P.list_(ctx, p),
+      periodSubmit: () => P.submit_(ctx, p),
+      periodValidate: () => P.validate_(ctx, p),
+      periodSummary: () => P.summary_(ctx, p),
     }[action];
     if (!fn) throw new Error('Aksi tidak dikenal: ' + action);
     const data = await fn();

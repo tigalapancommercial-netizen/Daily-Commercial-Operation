@@ -1,8 +1,9 @@
-// Weekly and monthly reports live in dco.period_reports; no Apps Script dependency.
+// v10.5 Laporan Periodik: Weekly/Monthly Sales (+ Reason Pencapaian), Weekly Genset, Monthly APAR.
+// Data di dco.period_reports (migrasi 20261215_012_v10_5_laporan_periodik.sql).
 // Authorization and store isolation enforced by SQL SECURITY DEFINER RPC.
 export async function list_(ctx, p = {}) {
   const query={
-    p_type:p.type||null,
+    p_type:p.type&&p.type!=='SEMUA'?p.type:null,
     p_store:p.toko&&p.toko!=='SEMUA'?p.toko:null,
     p_from:p.from||null,p_to:p.to||null,
     p_limit:Math.min(200,Math.max(1,Number(p.limit)||100)),
@@ -23,7 +24,8 @@ export async function list_(ctx, p = {}) {
   }
   if(hasMore)throw new Error('Riwayat terlalu besar untuk pencarian lengkap. Sempitkan filter tanggal atau toko.');
   const filtered=records.filter(r=>(!status||r.validation_status===status)&&(!q||
-    [r.toko,r.report_type,r.period_key,r.submitted_by,r.validation_note]
+    [r.toko,r.report_type,r.period_key,r.submitted_by,r.validation_note,
+     r.payload&&r.payload.reason,r.payload&&r.payload.issues,r.payload&&r.payload.notes]
       .some(v=>String(v||'').toLowerCase().includes(q))));
   return {rows:filtered.slice(query.p_offset,query.p_offset+query.p_limit),total:filtered.length,
     hasMore:query.p_offset+query.p_limit<filtered.length};
