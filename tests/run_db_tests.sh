@@ -12,6 +12,7 @@ run supabase/migrations/20261208_008_v10.sql && run supabase/migrations/20261208
 run supabase/migrations/20261208_009_v10_1_backup.sql && run supabase/migrations/20261208_009_v10_1_backup.sql && echo "OK   migrasi 009 v10.1 (2x, idempotent)"
 run supabase/migrations/20261208_010_v10_2_storage.sql && run supabase/migrations/20261208_010_v10_2_storage.sql && echo "OK   migrasi 010 v10.2 (2x, idempotent)"
 run supabase/migrations/20261209_011_v10_4_issue_lampiran.sql && run supabase/migrations/20261209_011_v10_4_issue_lampiran.sql && echo "OK   migrasi 011 v10.4 (2x, idempotent)"
+run supabase/migrations/20261215_012_v10_5_laporan_periodik.sql && run supabase/migrations/20261215_012_v10_5_laporan_periodik.sql && echo "OK   migrasi 012 v10.5 laporan periodik (2x, idempotent)"
 if [ -f supabase/data_import/20261112_007_import_data.sql ]; then
   run supabase/data_import/20261112_007_import_data.sql && run supabase/data_import/20261112_007_import_data.sql && echo "OK   impor data 007 (2x, tanpa duplikat)"
 fi
@@ -39,3 +40,5 @@ select case when count(*) = 0 then 'OK   indeks foto (photo_ref) sama dengan dat
 SQL
 chmod 644 /tmp/dco_perf.sql
 su postgres -c "psql -qtA -v ON_ERROR_STOP=1 -d $DB -f /tmp/dco_perf.sql" | grep -E "OK|FAIL" || { echo "FAIL fungsi storage melewati 3 detik"; exit 1; }
+# v10.5: Laporan Periodik (Weekly/Monthly Sales + Reason Pencapaian, Weekly Genset, Monthly APAR)
+su postgres -c "PGOPTIONS='-c client_min_messages=notice' psql -q -v ON_ERROR_STOP=1 -d $DB -f tests/sql/95_periodik.sql" 2>&1 | sed -n 's/^.*NOTICE:  //p'

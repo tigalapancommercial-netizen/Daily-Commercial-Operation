@@ -1,5 +1,7 @@
 # Pembaruan v17 — Weekly/Monthly Reports + Tugas Global & Routine
 
+> ⚠️ **Diganti oleh v10.5.** Untuk Weekly/Monthly Sales, Genset & APAR jalankan `supabase/migrations/20261215_012_v10_5_laporan_periodik.sql` (lihat `docs/UPDATE_V10_5_LAPORAN_PERIODIK.md`). File SQL lama di dokumen ini sudah diarsipkan dan **jangan dijalankan**.
+
 **Target:** Daily-Commercial-Operation (GitHub Pages + Supabase), tanpa Google Apps Script.
 
 ## Apa yang ditambahkan
