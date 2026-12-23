@@ -19,7 +19,7 @@ async def main():
         c = await br.new_context(viewport={'width': 390, 'height': 860}); p = await c.new_page()
         p.on('pageerror', lambda e: errs.append(str(e))); p.on('dialog', lambda d: asyncio.ensure_future(d.dismiss()))
         await login(p, 'tk-btp')
-        await p.click('#bnav button[data-t="period"]')
+        await p.click('#v6MnB'); await p.click('#v6Sheet [data-t="pr_WEEKLY_SALES"]')
         await p.wait_for_selector('#prContent .pr-form-head')
         await p.fill('#prContent [data-pr-field=target]', '100000000'); await p.fill('#prContent [data-pr-field=actual]', '104500000')
         assert await p.input_value('#prContent [data-pr-field=achievement]') == '104.5'
@@ -30,18 +30,21 @@ async def main():
         await p.evaluate('()=>submitPeriodReport()')
         await p.wait_for_function('()=>S.pr.row&&S.pr.row.validation_status==="Pending"', timeout=15000)
         ok.append('store: Weekly Sales + Reason + foto tersimpan di database')
-        await p.select_option('#prType', 'WEEKLY_GENSET'); await p.wait_for_selector('#prContent select[data-pr-field=has_genset]')
+        await p.click('#v6MnB'); await p.click('#v6Sheet [data-t="pr_WEEKLY_GENSET"]'); await p.wait_for_selector('#prContent select[data-pr-field=has_genset]')
         await p.select_option('#prContent select[data-pr-field=has_genset]', 'Tidak ada Genset')
         await p.evaluate('()=>submitPeriodReport()'); await p.wait_for_function('()=>S.pr.row&&S.pr.row.report_type==="WEEKLY_GENSET"', timeout=15000)
         ok.append('store: Weekly Genset (tanpa genset) tersimpan')
-        await p.select_option('#prType', 'MONTHLY_APAR'); await p.wait_for_selector('#prContent select[data-pr-field=pressure]')
+        await p.click('#v6MnB'); await p.click('#v6Sheet [data-t="pr_MONTHLY_APAR"]'); await p.wait_for_selector('#prContent select[data-pr-field=pressure]')
         for k in ['pressure', 'seal', 'pin', 'rust', 'placement', 'access']: await p.select_option(f'#prContent select[data-pr-field={k}]', '1')
         await p.fill('#prContent [data-pr-field=expired_date]', '2027-06-30'); await p.dispatch_event('#prContent [data-pr-field=expired_date]', 'change')
         await p.locator('#prContent [data-ev=attachment] input[accept="image/*"][multiple]').set_input_files(files=[{'name': 'y.jpg', 'mimeType': 'image/jpeg', 'buffer': JPG}])
         await p.wait_for_function('()=>v10Ids(S.pr.form.evidence.attachment).length===1', timeout=20000)
         await p.evaluate('()=>submitPeriodReport()'); await p.wait_for_function('()=>S.pr.row&&S.pr.row.report_type==="MONTHLY_APAR"', timeout=15000)
         ok.append('store: Monthly APAR + foto tersimpan')
-        await p.evaluate("()=>prTab('kepatuhan')"); await p.wait_for_selector('#prSumBody table.pr-mtx')
+        await p.evaluate("()=>prTab('status')"); await p.wait_for_selector('#prStBody table.pr-st')
+        assert await p.locator('#prStBody tbody tr').count() == 1 and 'Menunggu Validasi' in await p.inner_text('#prStBody')
+        ok.append('store: Status Toko per laporan hanya tokonya')
+        await p.click('#bnav button[data-t="period"]'); await p.wait_for_selector('#prSumBody table.pr-mtx')
         assert await p.locator('#prSumBody table.pr-mtx tbody tr').count() == 1
         ok.append('store: matriks kepatuhan hanya tokonya')
         await p.screenshot(path='/tmp/pr_store_kepatuhan.png', full_page=True)
@@ -52,7 +55,14 @@ async def main():
         await login(p, 'master')
         await p.wait_for_selector('#prDash .pr-dash-i', timeout=15000)
         ok.append('master: kartu Laporan Periodik di dashboard')
-        await p.click('#sideNav button[data-t="period"]'); await p.wait_for_selector('#prContent .pr-form-head')
+        await p.click('#sideNav button[data-t="period"]'); await p.wait_for_selector('#prSumBody table.pr-mtx')
+        assert await p.locator('#prSumBody tbody tr').count() == 12
+        for k in ['WEEKLY_SALES', 'MONTHLY_SALES', 'WEEKLY_GENSET', 'MONTHLY_APAR']:
+            await p.click(f'#sideNav button[data-t="pr_{k}"]'); await p.wait_for_selector('#prContent .pr-form-head')
+            assert await p.evaluate('()=>S.pr.type') == k and await p.locator('#sideNav button.on').count() == 1
+            await p.evaluate("()=>prTab('status')"); await p.wait_for_selector('#prStBody table.pr-st'); assert await p.locator('#prStBody tbody tr').count() == 12
+        ok.append('master: 4 menu laporan, masing-masing dengan Isi dan Status Toko')
+        await p.click('#sideNav button[data-t="period"]')
         await p.evaluate("()=>prTab('reason')"); await p.wait_for_selector('#prRsBody table.pr-rs')
         assert 'Promo payday' in await p.inner_text('#prRsBody')
         await p.screenshot(path='/tmp/pr_master_reason.png', full_page=True)
@@ -69,7 +79,7 @@ async def main():
         # 3. Store tidak bisa mengubah laporan yang sudah approve
         c = await br.new_context(viewport={'width': 390, 'height': 860}); p = await c.new_page()
         p.on('pageerror', lambda e: errs.append(str(e)))
-        await login(p, 'tk-btp'); await p.evaluate("()=>go('period')"); await p.wait_for_selector('#prContent .pr-form-head')
+        await login(p, 'tk-btp'); await p.evaluate("()=>go('pr_WEEKLY_SALES')"); await p.wait_for_selector('#prContent .pr-form-head')
         assert await p.locator('#prSubmit').count() == 0 and await p.locator('#prContent [data-pr-field=reason]').is_disabled()
         await p.screenshot(path='/tmp/pr_store_locked.png', full_page=True)
         ok.append('store: laporan approve terkunci')

@@ -132,8 +132,8 @@ var lgLoginBase=login;login=function(){var b=$('lgBtn'),u=$('lUser').value;if(b)
 """
 
 UI = root / 'ui'
-V10_CSS = (UI / 'v10.css').read_text(encoding='utf-8') + '\n' + (UI / 'v10_periodik.css').read_text(encoding='utf-8')
-V10_JS = ''.join((UI / f).read_text(encoding='utf-8') + '\n' for f in ('v10_core.js', 'v10_pages.js', 'v10_backup.js', 'v10_week.js', 'v10_lampiran.js', 'v10_issue.js', 'v10_periodik.js'))
+V10_CSS = (UI / 'v10.css').read_text(encoding='utf-8') + '\n' + (UI / 'v10_periodik.css').read_text(encoding='utf-8') + '\n' + (UI / 'v10_6.css').read_text(encoding='utf-8')
+V10_JS = ''.join((UI / f).read_text(encoding='utf-8') + '\n' for f in ('v10_core.js', 'v10_pages.js', 'v10_backup.js', 'v10_week.js', 'v10_lampiran.js', 'v10_issue.js', 'v10_periodik.js', 'v10_6.js', 'v10_6_laporan.js'))
 assert '</script' not in V10_JS.lower()
 
 PATCHES = [
@@ -167,6 +167,8 @@ PATCHES = [
   # 6. Visiting: hapus foto per seksi (kolase maks 4), kolom catatan seksi dibuat lebar penuh
   ("""h+='<div class="row" style="margin-top:8px"><div style="flex:2"><span class="lbl">Catatan '+esc(x.nama)+'</span><input value="'+esc(v.catatan[x.kode]||'')+'" '+(ro?'disabled':'')+' onchange="S.vis.catatan[\\''+x.kode+'\\']=this.value"></div><div style="flex:1"><span class="lbl">Foto (kolase maks 4)</span><div style="display:flex;gap:6px;align-items:center">'+thumbs([v.foto[x.kode]],36)+(ro?'':(v.foto[x.kode]?'<button class="btn s" onclick="delete S.vis.foto[\\''+x.kode+'\\'];renderVisit()">✕</button>':'')+'<label class="btn s">📷<input type="file" accept="image/*" multiple style="display:none" onchange="visitFoto(\\''+x.kode+'\\',this)"></label>')+'</div></div></div>';""",
    """h+='<div class="v9-note"><span class="lbl">Catatan '+esc(x.nama)+'</span><textarea '+(ro?'disabled':'')+' placeholder="Tulis catatan / temuan '+esc(x.nama)+'…" onchange="S.vis.catatan[\\''+x.kode+'\\']=this.value">'+esc(v.catatan[x.kode]||'')+'</textarea></div>';"""),
+  # v10.6: buka satu visit cukup mengambil issue visit itu
+  ("call('issueList',{filter:{toko:'SEMUA'}},true).then(function(rows){if(!S.vis", "call('issueList',{filter:{toko:'SEMUA',visitId:visitId}},true).then(function(rows){if(!S.vis"),
   # 7. Login baru
   ("function login(){call('login'", "function login(){return call('login'"),
   ('BETWEEN', '<div id="vLogin" class="login">', '<div id="vApp"', LOGIN_HTML),

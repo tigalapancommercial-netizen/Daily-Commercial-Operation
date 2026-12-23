@@ -1,4 +1,8 @@
-# Daily Operation Commercial — Assignment Checklist Store (v10.5, Supabase)
+# Daily Operation Commercial — Assignment Checklist Store (v10.6, Supabase)
+
+> **v10.6:** pembersihan data & foto otomatis, backup tiap jam ke Google Drive, kompres foto adaptif, menu sendiri untuk Weekly Sales, Monthly Sales,
+> Weekly Genset, Monthly APAR, dan tampilan yang lebih ringan. Jalankan `supabase/migrations/20261223_013_v10_6_ringan.sql`.
+> Lihat [docs/UPDATE_V10_6_RINGAN_BACKUP.md](docs/UPDATE_V10_6_RINGAN_BACKUP.md).
 
 > **v10.5:** menu baru **Laporan Periodik** — Weekly Sales & Monthly Sales (+ **Reason Pencapaian**), **Weekly Genset**, **Monthly APAR**,
 > matriks kepatuhan 12 toko, rekap reason, riwayat & validasi. Jalankan `supabase/migrations/20261215_012_v10_5_laporan_periodik.sql`.
@@ -38,8 +42,10 @@ fungsi-per-fungsi ke JavaScript + fungsi database Supabase.
 - `supabase/migrations/20261208_010_v10_2_storage.sql` — v10.2: hapus data = foto ikut terhapus, pembersih storage. Jalankan setelah 009.
 - `supabase/migrations/20261209_011_v10_4_issue_lampiran.sql` — v10.4: Issue SPV + lampiran. Jalankan setelah 010.
 - `supabase/migrations/20261215_012_v10_5_laporan_periodik.sql` — v10.5: Laporan Periodik (Sales + Reason Pencapaian, Genset, APAR). Jalankan setelah 011.
+- `supabase/migrations/20261223_013_v10_6_ringan.sql` — v10.6: arsip ringkas, pembersihan otomatis, backup Drive. Jalankan setelah 012.
+- `apps-script/Code.gs` — skrip backup Google Drive. Salin dari aplikasi (Pengaturan → Backup & Arsip), karena kunci rahasianya diisi di sana.
 - `supabase/arsip_v13_v28_JANGAN_DIJALANKAN/` — SQL cabang versi lain, **jangan dijalankan**.
-- `ui/` — lapisan v10 (`v10_core.js`, `v10_pages.js`, `v10_backup.js`, `v10_week.js`, `v10_lampiran.js`, `v10_issue.js`, `v10_periodik.js`, `v10.css`, `v10_periodik.css`) yang digabung ke `index.html` oleh `scripts/build_index.py`.
+- `ui/` — lapisan v10 (`v10_core.js`, `v10_pages.js`, `v10_backup.js`, `v10_week.js`, `v10_lampiran.js`, `v10_issue.js`, `v10_periodik.js`, `v10.css`, `v10_periodik.css`, `v10_6.js`, `v10_6_laporan.js`, `v10_6.css`) yang digabung ke `index.html` oleh `scripts/build_index.py`.
 - `supabase/legacy_v8/` — migrasi v8 lama (arsip; tidak dipakai aplikasi v9).
 - `scripts/import_sheets.py` — membuat SQL impor data dari spreadsheet lama (CSV/JSON).
 - `tests/` — uji database, uji end-to-end (172 skenario) dan penjelajah klik semua menu (`click_crawler.py`).

@@ -15,7 +15,8 @@ setup_db() {
   psql_ $1 supabase/migrations/20261208_010_v10_2_storage.sql
   psql_ $1 supabase/migrations/20261209_011_v10_4_issue_lampiran.sql
   psql_ $1 supabase/migrations/20261215_012_v10_5_laporan_periodik.sql
-  if [ -f supabase/data_import/20261112_007_import_data.sql ]; then psql_ $1 supabase/data_import/20261112_007_import_data.sql; fi
+  psql_ $1 supabase/migrations/20261223_013_v10_6_ringan.sql
+  if [ -f supabase/data_import/20261112_007_import_data.sql ]; then psql_ $1 supabase/data_import/20261112_007_import_data.sql; else psql_ $1 tests/sql/05_fixture_impor.sql; fi
 }
 setup_db $DB
 rm -rf tests/.storage tests/screenshots
@@ -24,7 +25,12 @@ node tests/mock_supabase.mjs $PORT $DB dist > /tmp/dco_mock.log 2>&1 &
 MOCK=$!; trap 'kill $MOCK 2>/dev/null || true' EXIT
 sleep 1.5
 E2E_URL=http://localhost:$PORT python3 tests/e2e_test.py
-E2E_URL=http://localhost:$PORT python3 tests/e2e_periodik.py   # v10.5 Laporan Periodik
+kill $MOCK 2>/dev/null || true; sleep 0.5
+setup_db ${DB}_period
+node tests/mock_supabase.mjs $PORT ${DB}_period dist > /tmp/dco_mock_period.log 2>&1 &
+MOCK=$!
+sleep 1.5
+E2E_URL=http://localhost:$PORT python3 tests/e2e_periodik.py   # v10.5/v10.6 Laporan Periodik
 # Uji klik UI Backup & Hapus di database baru (jumlah data dapat diprediksi)
 kill $MOCK 2>/dev/null || true; sleep 0.5
 setup_db ${DB}_ui

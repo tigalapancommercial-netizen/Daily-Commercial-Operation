@@ -1,3 +1,10 @@
+# v10.6 — 23 Desember 2026 (ringan, backup otomatis, menu laporan sendiri)
+
+- Pembersihan data otomatis ke arsip ringkas, backup tiap jam ke Google Drive, dan pelepasan foto mengikuti batas ukuran. SQL baru: `20261223_013_v10_6_ringan.sql`.
+- Menu sendiri untuk Weekly Sales, Monthly Sales, Weekly Genset, Monthly APAR, lengkap dengan Status Toko 6 periode.
+- Kompres foto adaptif, validasi DSO beruntun dan sekaligus, tabel bertahap, tampilan HP dirapikan.
+- Perbaikan: pindah menu cepat tidak lagi menampilkan isi layar sebelumnya. Detail: `UPDATE_V10_6_RINGAN_BACKUP.md`.
+
 # v10.4 — 9 Desember 2026 (Issue SPV, lampiran PDF/Excel/Word, Export di semua menu)
 
 - **Menu baru "Issue SPV"** (SPV & Master; toko tidak melihat): issue di luar visit — tanggal, toko, kategori, prioritas, PIC/departemen,

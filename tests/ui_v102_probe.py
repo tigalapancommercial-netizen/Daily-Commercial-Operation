@@ -45,8 +45,8 @@ async def main():
         # ---------------- A. Sidebar ----------------
         print('A. Sidebar')
         M = await page('master', 1366, 620)
-        geo = await M.evaluate("""() => { const a=document.querySelector('aside'); a.scrollTop=a.scrollHeight; const bs=[...a.querySelectorAll('button[data-t]')], last=bs[bs.length-1].getBoundingClientRect(), me=a.querySelector('.me').getBoundingClientRect();
-          return {last:[last.top,last.bottom,last.height], me:[me.top,me.bottom,me.height], vh:innerHeight, scroll:a.scrollHeight>a.clientHeight, lbl:bs[bs.length-1].textContent.trim()}; }""")
+        geo = await M.evaluate("""() => { const a=document.querySelector('aside'); const nv=document.getElementById('sideNav'); nv.scrollTop=nv.scrollHeight; const bs=[...a.querySelectorAll('button[data-t]')], last=bs[bs.length-1].getBoundingClientRect(), me=a.querySelector('.me').getBoundingClientRect();
+          return {last:[last.top,last.bottom,last.height], me:[me.top,me.bottom,me.height], vh:innerHeight, scroll:nv.scrollHeight>nv.clientHeight, lbl:bs[bs.length-1].textContent.trim()}; }""")
         await M.screenshot(path=SHOTS + '/v102_sidebar_pendek.png')
         check('menu terakhir (' + geo['lbl'] + ') tidak tertutup kartu pengguna', geo['last'][1] <= geo['me'][0] + 0.5 and geo['last'][2] >= 28, geo)
         check('kartu pengguna utuh & terlihat (tinggi > 50px, di dalam layar)', geo['me'][2] > 50 and geo['me'][1] <= geo['vh'] + 0.5, geo)

@@ -16,7 +16,7 @@ SKIP = r"hapus|wipe|logout|keluar|backup|arsip|delete|del\(|remove|simpan|kirim|
 INSTALL = """() => { if (window.__crawlWrapped) return; window.__crawlWrapped = true; window.__pend = 0; const orig = window.__dcoApi;
   window.__dcoApi = function () { window.__pend++; return orig.apply(this, arguments).finally(() => { window.__pend--; }); }; }"""
 SIG = """() => { const vis = (e) => e && !e.classList.contains('hid') && e.offsetParent !== null;
-  const modals = Array.from(document.querySelectorAll('.modal')).filter(m => m.classList.contains('on')).map(m => m.id);
+  const modals = Array.from(document.querySelectorAll('.modal')).filter(m => m.classList.contains('on')).map(m => m.id).concat(Array.from(document.querySelectorAll('.v10-mdl,.v10-lb,.v6-sheet')).map(m => m.className)); if (document.getElementById('vApp').classList.contains('col')) modals.push('sidebar-ringkas');
   const panels = Array.from(document.querySelectorAll('main section, main > div[id]')).filter(vis).map(p => p.id);
   const txt = Array.from(document.querySelectorAll('main section, .modal.on, #notifBox.on')).filter(vis).map(p => p.innerText).join('|');
   let h = 0; for (let i = 0; i < txt.length; i++) h = (h * 31 + txt.charCodeAt(i)) | 0;
@@ -31,7 +31,7 @@ LIST = """(skip) => { const re = new RegExp(skip, 'i'); const vis = (e) => e.off
     if (!vis(e) || e.disabled || e.dataset.crawl) return; e.dataset.crawl = String(k++);
     const oc = e.getAttribute('onclick') || e.getAttribute('href') || '';
     const t = (e.innerText || e.title || e.getAttribute('aria-label') || '').trim().replace(/\\s+/g, ' ').slice(0, 50);
-    els.push({ id: e.dataset.crawl, oc, t, skip: !oc || re.test(oc) || /^(Hapus|Simpan|Kirim|Validasi|Approve|Tolak)/i.test(t) }); }));
+    els.push({ id: e.dataset.crawl, oc, t, aktif: e.classList.contains('on'), skip: !oc || re.test(oc) || /^(Hapus|Simpan|Kirim|Validasi|Approve|Tolak)/i.test(t) }); }));
   return els; }"""
 
 def pattern(oc):
@@ -41,7 +41,8 @@ def expected(oc, role):
     m = re.search(r"(?:^|[;\s(])(?:go|goWith|execOpenModule)\(\s*['\"]([A-Za-z_]+)['\"]", oc)
     if m:
         t = m.group(1)
-        if role == 'STORE' and t not in ('ceklis', 'dso', 'MASALAH'): t = 'ceklis'
+        if role == 'STORE' and t not in ('ceklis', 'dso', 'MASALAH', 'period') and not t.startswith('pr_'): t = 'ceklis'
+        if t.startswith('pr_'): t = 'period'
         return ('tab', t)
     m = re.search(r"switchDashTab\('([^']+)'\)", oc)
     if m: return ('dashTab', m.group(1))
@@ -71,12 +72,12 @@ async def crawl(browser, user):
     report = []
     for m in menus:   # navigasi utama
         n0 = len(errs)
-        await pg.click('%s[data-t="%s"]' % (navsel, m)); await idle(pg)
+        await pg.evaluate("([s, m]) => document.querySelector(s + '[data-t=\"' + m + '\"]').click()", [navsel, m]); await idle(pg)
         sig = await pg.evaluate(SIG)
-        report.append({'role': role, 'menu': m, 'el': 'NAV ' + m, 'ok': sig['tab'] == m and not errs[n0:], 'errors': errs[n0:], 'got': sig['tab']})
+        report.append({'role': role, 'menu': m, 'el': 'NAV ' + m, 'ok': (sig['tab'] == m or (m.startswith('pr_') and sig['tab'] == 'period')) and not errs[n0:], 'errors': errs[n0:], 'got': sig['tab']})
     seen = {}
     for m in menus:
-        reset = "(m) => { document.querySelectorAll('.modal.on').forEach(x => x.classList.remove('on')); try { $('notifBox').classList.remove('on'); } catch (e) {} document.querySelectorAll('[data-crawl]').forEach(e => delete e.dataset.crawl); go(m); }"
+        reset = "(m) => { document.querySelectorAll('.modal.on').forEach(x => x.classList.remove('on')); document.querySelectorAll('.v10-mdl,.v6-sheet').forEach(x => x.remove()); S.dashTab = 'ringkasan'; S.pr && (S.pr.sum.date = '', S.pr.tab = 'kepatuhan'); S.ckMode = S.dsMode = 'isi'; if (isMgr()) { $('ckToko').value = 'SEMUA'; $('dsToko').value = 'SEMUA'; } S.jdView = 'week'; try { $('notifBox').classList.remove('on'); } catch (e) {} document.querySelectorAll('[data-crawl]').forEach(e => delete e.dataset.crawl); go(m); }"
         await pg.evaluate(reset, m); await idle(pg, 500)
         base_items = await pg.evaluate(LIST, SKIP)
         for it in base_items:
@@ -98,6 +99,7 @@ async def crawl(browser, user):
             if kind == 'tab': ok = after['tab'] == target
             elif kind == 'dashTab': ok = after['dashTab'] == target
             elif kind == 'modal': ok = bool(after['modals']) or after['lb'] or any(before[k] != after[k] for k in ('h', 'st', 'on'))
+            elif re.match(r'^(refresh|loadIssues|resetFilter)\(', it['oc']) or cand[0].get('aktif'): ok = True   # memuat ulang / tombol yang sudah aktif: cukup tanpa error
             else: ok = any(before[k] != after[k] for k in ('tab', 'panels', 'modals', 'on', 'h', 'st', 'title', 'dashTab', 'lb'))
             ok = ok and not errs[n0:] and not toast
             report.append({'role': role, 'menu': m, 'el': it['t'], 'oc': it['oc'][:160], 'expect': kind + ':' + str(target), 'ok': ok,
