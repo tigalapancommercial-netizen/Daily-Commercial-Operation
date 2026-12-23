@@ -2,18 +2,23 @@
 import { today_, addDays_, daysBetween_, hm_, mustMaster_ } from './util.js';
 import { getCfg_, tokoAktif_, rutinBerlaku_, list_, issueList_, isuList_ } from './core.js';
 
+// Kolom yang benar-benar dipakai hitungan skor/notifikasi (v10.6). Database lama mengabaikan "cols" dan mengirim semua kolom.
+const K_MASALAH = ['tanggal', 'toko', 'masalah', 'status', 'due_date'], K_CEKLIS = ['tanggal', 'toko', 'status', 'validasi'],
+  K_DSO = ['tanggal', 'toko', 'form', 'validasi', 'sla_submit'], K_VISIT = ['tanggal', 'toko', 'final_score', 'rating', 'validasi'];
+
 // dataSemua_ Code.gs — dibaca per kebutuhan rentang tanggal agar ringan
 async function data_(ctx, opt) {
-  const o = opt || {};
-  await ctx.prefetch([['MASALAH', o.masalah || {}], ['RUTIN'], ['CEKLIS', o.ceklis || {}], ['DSO', o.dso || {}], ['JADWAL', o.jadwal || {}], ['CONFIG'], ['TOKO']]
-    .concat(o.noVisit ? [] : [['VISIT', o.visit || {}]]).concat(o.dsoPending ? [['DSO', { pending: true }]] : []));
+  const o = Object.assign({}, opt), pending = { pending: true, cols: K_DSO };
+  [['masalah', K_MASALAH], ['ceklis', K_CEKLIS], ['dso', K_DSO], ['visit', K_VISIT]].forEach(([k, cols]) => { o[k] = Object.assign({ cols }, o[k]); });
+  await ctx.prefetch([['MASALAH', o.masalah], ['RUTIN'], ['CEKLIS', o.ceklis], ['DSO', o.dso], ['JADWAL', o.jadwal || {}], ['CONFIG'], ['TOKO']]
+    .concat(o.noVisit ? [] : [['VISIT', o.visit]]).concat(o.dsoPending ? [['DSO', pending]] : []));
   const [masalah, rutin, ceklis, dso, visit, jadwal] = await Promise.all([
-    ctx.read('MASALAH', o.masalah || {}), ctx.read('RUTIN'), ctx.read('CEKLIS', o.ceklis || {}), ctx.read('DSO', o.dso || {}),
-    o.noVisit ? Promise.resolve([]) : ctx.read('VISIT', o.visit || {}), ctx.read('JADWAL', o.jadwal || {}),
+    ctx.read('MASALAH', o.masalah), ctx.read('RUTIN'), ctx.read('CEKLIS', o.ceklis), ctx.read('DSO', o.dso),
+    o.noVisit ? Promise.resolve([]) : ctx.read('VISIT', o.visit), ctx.read('JADWAL', o.jadwal || {}),
   ]);
   let dsoAll = dso;
   if (o.dsoPending) {   // laporan DSO menunggu validasi (semua tanggal)
-    const pend = await ctx.read('DSO', { pending: true }), seen = {};
+    const pend = await ctx.read('DSO', pending), seen = {};
     dsoAll = dso.concat(pend).filter((x) => (seen[x.id] ? false : (seen[x.id] = true)));
   }
   return { masalah, rutin, ceklis, dso: dsoAll, visit, jadwal };
@@ -23,7 +28,7 @@ export async function tracking_(ctx, from, to, tokoF) {
   const me = ctx.me, cfg = await getCfg_(ctx), td = today_(); to = to || td; from = from || addDays_(to, -6); if (daysBetween_(from, to) > 31) from = addDays_(to, -30);
   let tokoList = me.isMgr ? await tokoAktif_(ctx) : [me.toko]; if (me.isMgr && tokoF && tokoF !== 'SEMUA') tokoList = [tokoF];
   const dates = []; for (let d = from; d <= to; d = addDays_(d, 1)) dates.push(d);
-  const D = await data_(ctx, { ceklis: { from, to }, dso: { from, to }, jadwal: { from: td, to: addDays_(td, 6) } });
+  const D = await data_(ctx, { masalah: { openFrom: from }, ceklis: { from, to }, dso: { from, to }, jadwal: { from: td, to: addDays_(td, 6) } });
   const grid = {}, score = {}, forms = cfg.dsoForms.map((f) => f.id), nDays = dates.filter((x) => x <= td).length || 1;
   tokoList.forEach((t) => {
     grid[t] = {}; const agg = { ckD: 0, ckT: 0, lapor: 0, dsoS: 0, dsoOT: 0, dsoA: 0, dsoExp: 0 };
@@ -39,7 +44,7 @@ export async function tracking_(ctx, from, to, tokoF) {
     const visAvg = visR.length ? visR.reduce((a, v) => a + (+v.finalScore || 0), 0) / visR.length : (vis[0] ? +vis[0].finalScore : null);
     const pct = (a, b) => (b ? Math.round(a * 100 / b) : null);
     const sc = { ceklis: pct(agg.ckD, agg.ckT), lapor: pct(agg.lapor, nDays), dso: pct(agg.dsoS, agg.dsoExp), dsoOnTime: pct(agg.dsoOT, agg.dsoS), dsoApproved: pct(agg.dsoA, agg.dsoS),
-      visit: visAvg != null ? Math.round(visAvg) : null, visitN: visR.length, visitTgl: vis[0] ? vis[0].tanggal : '', visitRating: vis[0] ? vis[0].rating : '', msOpen: op.length, msOverdue: ov.length, msTotal: msT.length,
+      visit: visAvg != null ? Math.round(visAvg) : null, visitN: visR.length, visitTgl: vis[0] ? vis[0].tanggal : '', visitRating: vis[0] ? vis[0].rating : '', msOpen: op.length, msOverdue: ov.length,
       masalah: op.length ? Math.max(0, Math.round(100 - ov.length * 100 / op.length)) : 100 };
     const w = cfg.bobot; let tw = 0, ts = 0; ['ceklis', 'lapor', 'dso', 'visit', 'masalah'].forEach((k) => { if (sc[k] != null && w[k]) { tw += w[k]; ts += sc[k] * w[k]; } });
     sc.total = tw ? Math.round(ts / tw) : null; score[t] = sc;
@@ -65,7 +70,7 @@ function pendingToko_(t, td, D, cfg) {
 
 export async function notif_(ctx) {
   const me = ctx.me, td = today_(), cfg = await getCfg_(ctx), items = [];
-  const D = await data_(ctx, { ceklis: { tanggal: td }, dso: { tanggal: td }, dsoPending: true, jadwal: { tanggal: td }, noVisit: !me.isMaster, visit: { pending: true } });
+  const D = await data_(ctx, { masalah: { openFrom: td }, ceklis: { tanggal: td }, dso: { tanggal: td }, dsoPending: true, jadwal: { tanggal: td }, noVisit: !me.isMaster, visit: { pending: true } });
   const add = (n, teks, tab, f, lvl) => { if (n > 0) items.push({ n, teks, tab, f: f || {}, lvl: lvl || 'warn' }); };
   if (!me.isMgr) {
     const p = pendingToko_(me.toko, td, D, cfg);
@@ -108,6 +113,7 @@ export async function exportData_(ctx, module, f) {
   if (types.indexOf(module) < 0) throw new Error('Modul export tidak dikenal');
   if (module === 'RUTIN' && !me.isMgr) throw new Error('Hanya SPV dan Master');
   const rows = module === 'VISIT_ISSUE' ? await issueList_(ctx, f) : module === 'ISSUE' ? await isuList_(ctx, f) : await list_(ctx, module, f);
+  rows.forEach((r) => { delete r.arsip; });
   return { module, rows, max: rows.length };
 }
 
@@ -115,7 +121,7 @@ export async function exportData_(ctx, module, f) {
 export async function storeSummary_(ctx, date) {
   const me = ctx.me, day = /^\d{4}-\d{2}-\d{2}$/.test(String(date || '')) ? date : today_(), stores = me.isMgr ? await tokoAktif_(ctx) : [me.toko];
   const f = { tanggal: day };
-  const D = await data_(ctx, { masalah: f, ceklis: f, dso: f, visit: f, jadwal: f }), cfg = await getCfg_(ctx), issues = me.isMgr ? await ctx.read('VISIT_ISSUE') : [];
+  const D = await data_(ctx, { masalah: f, ceklis: f, dso: f, visit: f, jadwal: f }), cfg = await getCfg_(ctx), issues = me.isMgr ? await ctx.read('VISIT_ISSUE', { belumTuntas: true, cols: ['toko', 'status', 'validasi'] }) : [];
   return stores.map((t) => {
     const c = D.ceklis.filter((x) => x.tanggal === day && x.toko === t), r = D.rutin.filter((x) => rutinBerlaku_(x, day, t));
     const done = c.filter((x) => x.status === 'Selesai').length, dso = D.dso.filter((x) => x.tanggal === day && x.toko === t), ms = D.masalah.filter((x) => x.tanggal === day && x.toko === t && String(x.masalah || '').trim());

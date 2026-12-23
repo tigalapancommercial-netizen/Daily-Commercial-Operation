@@ -19,7 +19,7 @@ function v10WeekLabel(key,noYear){var r=v10WeekRange(key);if(!r)return '';var a=
   return v10WeekNo(key)+' · '+rng+(noYear||b[0]===cy?'':' '+b[0]);}
 function v10WeekList(n){var t=v10Today(),cur=v10WeekRange(v10WeekKey(t)).from,out=[];for(var i=0;i<(n||53);i++)out.push(v10WeekKey(addDays(cur,-7*i)));return out;}
 function v10WeekOpts(sel,blank){var cur=v10WeekKey(v10Today()),last=v10WeekKey(addDays(v10Today(),-7));
-  return '<option value="">'+(blank||'— Pilih week —')+'</option>'+v10WeekList(53).map(function(k){return '<option value="'+k+'"'+(k===sel?' selected':'')+'>'+v10WeekLabel(k)+(k===cur?' (minggu ini)':k===last?' (minggu lalu)':'')+'</option>';}).join('');}
+  return '<option value="">'+(blank||'Pilih week')+'</option>'+v10WeekList(53).map(function(k){return '<option value="'+k+'"'+(k===sel?' selected':'')+'>'+v10WeekLabel(k)+(k===cur?' (minggu ini)':k===last?' (minggu lalu)':'')+'</option>';}).join('');}
 function v10WeekSel(id,sel,onch,blank){return '<select '+(id?'id="'+id+'" ':'')+'class="v10-wksel" onchange="'+onch+'">'+v10WeekOpts(sel,blank)+'</select>';}
 
 // ---------- Filter utama (Dashboard / Rekap Masalah / Visit) ----------
@@ -40,7 +40,7 @@ setPeriode=function(v){if(v==='w0'||v==='w1'){v10ApplyWeek(v10WeekKey(addDays(v1
 S.ckWeek='';S.dsWeek='';S.isWeek='';
 function v10PageWeekInit(){
   [['ckTgl','ckWeek','v10PageWeek(\'ck\',this.value)'],['dsTgl','dsWeek','v10PageWeek(\'ds\',this.value)']].forEach(function(x){var el=$(x[0]);if(!el||$(x[1]+'Sel'))return;
-    el.parentNode.insertAdjacentHTML('afterend','<div style="flex:0 1 210px"><label>Week (riwayat)</label>'+v10WeekSel(x[1]+'Sel','',x[2],'— 30 hari s/d tanggal —')+'</div>');});
+    el.parentNode.insertAdjacentHTML('afterend','<div style="flex:0 1 210px"><label>Week (riwayat)</label>'+v10WeekSel(x[1]+'Sel','',x[2],'30 hari terakhir')+'</div>');});
   var q=$('isQ');if(q&&!$('isWeekSel'))q.parentNode.insertAdjacentHTML('beforebegin','<div><label>Week (tgl visit)</label>'+v10WeekSel('isWeekSel','','S.isWeek=this.value;loadIssues()','Semua minggu')+'</div>');}
 function v10PageWeek(p,key){if(p==='ck'){S.ckWeek=key;if(key){S.ckMode='riwayat';}loadCeklis();}else{S.dsWeek=key;if(key){S.dsMode='riwayat';}loadDso();}}
 var v10IssuesRenderBase=renderIssues;

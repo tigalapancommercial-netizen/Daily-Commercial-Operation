@@ -1,5 +1,5 @@
 // Port Code.gs v6: Foto, Pengaturan, Toko & User, Backup/Arsip/Hapus, Sinkron Rekap Masalah
-import { rpc, toCamel, uploadPhoto, removePhotos, photoUrl, STORAGE_PATH_RE, IMAGE_PATH_RE, storageError } from '../db.js';
+import { rpc, toCamel, SUPABASE_URL, SUPABASE_KEY, uploadPhoto, removePhotos, photoUrl, STORAGE_PATH_RE, IMAGE_PATH_RE, storageError } from '../db.js';
 import { DEFAULT_CFG, SCHEMA, TOKO_AWAL, SRC_MASALAH_ID, keys_, now_, stamp_, parseTglId_, mustMgr_, mustMaster_ } from './util.js';
 import { getCfg_ } from './core.js';
 import { buildXlsx, inspectXlsx, xlsxText, u8ToB64, b64ToU8, sha256Hex, downloadBytes } from '../xlsx.js';
@@ -51,6 +51,7 @@ export async function hapusUser_(ctx, username) { mustMaster_(ctx.me); return ct
 export async function gantiPin_(ctx, pinLama, pinBaru) { return ctx.call('dco_change_pin', { p_old: String(pinLama || ''), p_new: String(pinBaru || '') }); }
 
 // ================= BACKUP (file Excel tersimpan di Supabase) & HAPUS =================
+const ARSIP_TYPES = ['CEKLIS', 'DSO', 'MASALAH', 'TUGAS'];
 const BACKUP_TYPES = ['MASALAH', 'TUGAS', 'CEKLIS', 'DSO', 'VISIT', 'VISIT_ISSUE', 'JADWAL', 'ISSUE'];
 function archiveTypes_(scope) { if (scope === 'SEMUA') return BACKUP_TYPES.slice(); if (BACKUP_TYPES.indexOf(scope) < 0) throw new Error('Jenis data tidak valid'); return scope === 'VISIT' ? ['VISIT', 'VISIT_ISSUE'] : [scope]; }
 export async function archivePreview_(ctx, scope, from, to) {
@@ -64,6 +65,11 @@ export async function backup_(ctx, scope, from, to, hapus, opt) {
   const me = ctx.me; mustMaster_(me); if (from && to && from > to) throw new Error('Rentang tanggal salah: "Dari" melewati "Sampai"');
   const skipOpen = !!(opt && opt.skipOpen);
   const types = archiveTypes_(scope), raw = await ctx.call('dco_archive_rows', { p_types: types, p_from: from || '', p_to: to || '' });
+  // Mode salin: data bulan lama yang sudah pindah ke arsip otomatis ikut disalin (tanpa rentang = seluruh arsip)
+  if (!hapus) for (const t of types.filter((x) => ARSIP_TYPES.indexOf(x) >= 0)) {
+    const old = (await ctx.read(t, { from: from || '', to: to || '', arsip: true })).filter((r) => r.arsip);
+    raw[t] = old.map((r) => { delete r.arsip; return r; }).concat(raw[t] || []);
+  }
   const plans = {}, counts = {}; let total = 0;
   types.forEach((t) => { plans[t] = (raw[t] || []).map(toCamel); counts[t] = plans[t].length; total += counts[t]; });
   if (!total) throw new Error('Tidak ada data untuk periode yang dipilih');
@@ -72,7 +78,7 @@ export async function backup_(ctx, scope, from, to, hapus, opt) {
   if (hapus) {
     ['MASALAH', 'TUGAS', 'VISIT_ISSUE', 'ISSUE'].forEach((t) => { if (plans[t]) keep[t] = new Set(plans[t].filter(isOpen_).map((r) => String(r.id))); });
     if (plans.VISIT && plans.VISIT.length) {
-      const openVisit = new Set((await ctx.read('VISIT_ISSUE')).filter(isOpen_).map((i) => String(i.visitId)));
+      const openVisit = new Set((await ctx.read('VISIT_ISSUE', { belumTuntas: true })).filter(isOpen_).map((i) => String(i.visitId)));
       keep.VISIT = new Set(plans.VISIT.filter((v) => openVisit.has(String(v.id))).map((v) => String(v.id)));
     }
     Object.keys(keep).forEach((t) => { if (keep[t].size) kept[t] = keep[t].size; });
@@ -178,7 +184,7 @@ async function sourceValues_() {
 }
 export async function syncMasalah_(ctx) {
   mustMgr_(ctx.me);
-  const values = await sourceValues_(), keys = keys_('MASALAH'), current = await ctx.read('MASALAH'), byOld = {};
+  const values = await sourceValues_(), keys = keys_('MASALAH'), current = await ctx.read('MASALAH', { arsip: true }), byOld = {};
   current.forEach((r) => { if (r.idLama) byOld[r.idLama] = r; });
   const fresh = [], update = [], seen = {}, now = now_();
   values.slice(1).forEach((v) => {
@@ -194,6 +200,7 @@ export async function syncMasalah_(ctx) {
       const r = { id: '', validasi: '', validasiOleh: '', validasiTgl: '', fotoId: '', dibuatOleh: 'SYNC_SOURCE', updateTgl: now, updateOleh: 'SYNC_SOURCE', idLama: oldId };
       Object.keys(obj).forEach((k) => { r[k] = obj[k]; }); keys.forEach((k) => { if (r[k] == null) r[k] = ''; }); fresh.push(r); return;
     }
+    if (existing.arsip) return;   // sudah diarsipkan otomatis
     if (existing.updateOleh !== 'MIGRASI' && existing.updateOleh !== 'SYNC_SOURCE') return;   // data yang sudah diedit di aplikasi tidak disentuh
     let diff = false; const u = { id: existing.id };
     Object.keys(obj).forEach((k) => { if (String(obj[k] || '') !== String(existing[k] || '')) { if (obj[k] !== '' || ['status', 'progress'].indexOf(k) >= 0) { u[k] = obj[k]; diff = true; } } });
@@ -309,3 +316,30 @@ export async function replacePath_(ctx, oldId, dataUrl, before) {
   return { id: newId, rows: r.rows, removed };
 }
 export async function recompressSkip_(ctx, name) { mustMaster_(ctx.me); return ctx.call('dco_recompress_skip', { p_name: name }); }
+
+// ===================== v10.6: arsip ringkas, pembersihan otomatis & Google Drive =====================
+export async function autoRun_(ctx, paksa) { return ctx.call('dco_auto_run', { p_paksa: !!paksa }); }
+export async function arsipStatus_(ctx) { mustMaster_(ctx.me); return ctx.call('dco_arsip_status'); }
+export async function arsipKembalikan_(ctx, id) { mustMaster_(ctx.me); return ctx.call('dco_arsip_kembalikan', { p_id: Number(id) }); }
+export async function driveSetup_(ctx, p) { mustMaster_(ctx.me); return ctx.call('dco_drive_setup', { p_folder: p.folder || '', p_aktif: !!p.aktif, p_kunci_baru: !!p.kunciBaru }); }
+export async function driveScript_(ctx, kunci) {
+  mustMaster_(ctx.me); if (!/^[0-9a-f]{64}$/.test(String(kunci || ''))) throw new Error('Kunci tidak valid');
+  const kode = (await import('../../apps-script/Code.gs?raw')).default;
+  return kode.replace('__SUPABASE_URL__', SUPABASE_URL).replace('__SUPABASE_KEY__', SUPABASE_KEY).replace('__KUNCI__', kunci);
+}
+export async function fotoLokasi_(ctx, paths) {
+  const list = Array.from(new Set((paths || []).map(String))).filter((p) => STORAGE_PATH_RE.test(p)).slice(0, 200);
+  return list.length ? ctx.call('dco_foto_lokasi', { p_paths: list }) : {};
+}
+// Unduh satu bulan arsip sebagai Excel (semua jenis & toko)
+export async function arsipExcel_(ctx, bulan) {
+  mustMaster_(ctx.me); if (!/^\d{4}-\d{2}$/.test(String(bulan || ''))) throw new Error('Bulan tidak valid');
+  const f = { from: bulan + '-01', to: bulan + '-31' }, sheets = []; let n = 0;
+  for (const t of ARSIP_TYPES) {
+    const rows = (await ctx.read(t, f)).filter((r) => r.arsip), keys = keys_(t); n += rows.length;
+    if (rows.length) sheets.push({ name: t, rows: [SCHEMA[t].map((c) => c[1])].concat(rows.map((r) => keys.map((k) => (r[k] == null ? '' : r[k])))) });
+  }
+  if (!n) throw new Error('Arsip bulan ini kosong');
+  downloadBytes(buildXlsx(sheets), 'ARSIP_DCO_' + bulan + '.xlsx');
+  return { baris: n };
+}

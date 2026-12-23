@@ -43,6 +43,7 @@ export async function api(action, p, sesi) {
       dsoHari: () => C.dsoHari_(ctx, p.tanggal, p.toko),
       dsoSubmit: () => C.dsoSubmit_(ctx, p),
       dsoValidasi: () => C.dsoValidasi_(ctx, p),
+      dsoValidasiBulk: () => C.dsoValidasiBulk_(ctx, p.ids, p.ketSpv),
       visitSave: () => C.visitSave_(ctx, p.data),
       visitValidasi: () => C.visitValidasi_(ctx, p),
       visitHapus: () => C.visitHapus_(ctx, p.id),
@@ -70,7 +71,7 @@ export async function api(action, p, sesi) {
       dataCheck: () => A.dataCheck_(ctx, p.from, p.to),
       fixDates: () => A.fixDates_(ctx, p.type, p.ids),
       photoList: () => A.photoList_(ctx, p.from, p.to, p.toko),
-      version: () => rpc('dco_ping', {}).then((r) => ({ version: r.version, photoIndex: !!r.photo_index, lampiran: !!r.lampiran, today: r.today, now: r.now })),
+      version: () => rpc('dco_ping', {}).then((r) => ({ version: r.version, photoIndex: !!r.photo_index, lampiran: !!r.lampiran, ringan: !!r.ringan, today: r.today, now: r.now })),
       // ---- v10.2: kebersihan storage ----
       storageUsage: () => A.storageUsage_(ctx),
       storageClean: () => A.storageClean_(ctx),
@@ -84,6 +85,14 @@ export async function api(action, p, sesi) {
       replacePath: () => A.replacePath_(ctx, p.old, p.dataUrl, p.before),
       recompressSkip: () => A.recompressSkip_(ctx, p.name),
       // ---- v10.5: Laporan Periodik (Weekly/Monthly Sales + Reason Pencapaian, Weekly Genset, Monthly APAR) ----
+      // ---- v10.6: arsip ringkas, pembersihan otomatis, Google Drive ----
+      autoRun: () => A.autoRun_(ctx, p.paksa),
+      arsipStatus: () => A.arsipStatus_(ctx),
+      arsipKembalikan: () => A.arsipKembalikan_(ctx, p.id),
+      arsipExcel: () => A.arsipExcel_(ctx, p.bulan),
+      driveSetup: () => A.driveSetup_(ctx, p),
+      driveScript: () => A.driveScript_(ctx, p.kunci),
+      fotoLokasi: () => A.fotoLokasi_(ctx, p.paths),
       periodList: () => P.list_(ctx, p),
       periodSubmit: () => P.submit_(ctx, p),
       periodValidate: () => P.validate_(ctx, p),

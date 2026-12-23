@@ -7,7 +7,7 @@ var V10_ATT_RE=/^\d{4}-\d{2}\/[0-9a-f]{32}_[A-Za-z0-9]{4,16}\.(jpg|jpeg|png|webp
 var V10_ATT_G=/\d{4}-\d{2}\/[0-9a-f]{32}_[A-Za-z0-9]{4,16}\.(?:jpg|jpeg|png|webp|pdf|xlsx|xls|csv|docx|doc|pptx|txt)(?![A-Za-z0-9])/g;
 var V10_ACCEPT_FILE='application/pdf,.pdf,.xlsx,.xls,.csv,.docx,.doc,.pptx,.txt,text/csv,text/plain';
 var V10_FILE_IC={pdf:['📕','PDF'],xlsx:['📊','Excel'],xls:['📊','Excel'],csv:['📊','CSV'],docx:['📄','Word'],doc:['📄','Word'],pptx:['📽️','PPT'],txt:['📝','TXT']};
-V10_TARGET=200*1024;   // foto: ±200 KB (1280 px) — kecil tapi tetap jelas
+V10_TARGET=200*1024;   // dipakai encoder lama; v10_6.js memilih kualitas per foto
 validId=function(id){id=String(id||'');return !!id&&(/^[\w-]{10,}$/.test(id)||V10_ATT_RE.test(id));};
 function v10Ext(id){return ((String(id).match(/\.([a-z0-9]+)$/i)||[])[1]||'').toLowerCase();}
 function v10IsFile(id){return V10_ATT_RE.test(String(id))&&!/\.(jpg|jpeg|png|webp)$/i.test(String(id));}
@@ -99,7 +99,7 @@ function v10RcDraw(msg){var el=$('v10Rc'),R=S.v10Rc;if(!el||!R)return;var tot=R.
     +'<div class="mu">'+R.done+' foto diperkecil · '+R.skip+' sudah optimal'+(R.err?' · '+R.err+' gagal':'')+(msg?' · '+esc(msg):'')+'</div>'
     +(R.run&&!R.stop?'<button class="btn s" style="margin-top:6px" onclick="v10RcStop()">⏹ Hentikan</button>':'');}
 function v10RcStep(){var R=S.v10Rc;if(!R||R.stop){R.run=false;v10RcDraw();v10StorLoad();return;}
-  call('recompressList',{minKb:230,limit:10},true).then(function(r){if(R.total==null)R.total=r.sisa;var items=r.items||[];
+  call('recompressList',{minKb:150,limit:10},true).then(function(r){if(R.total==null)R.total=r.sisa;var items=r.items||[];
     if(!items.length){R.run=false;v10RcDraw();v10StorLoad();return;}
     return items.reduce(function(p,it){return p.then(function(){if(R.stop)return;
       return fetch(window.__dcoFileUrl(it.name)).then(function(res){if(!res.ok)throw new Error('unduh '+res.status);return res.blob();})
@@ -111,7 +111,7 @@ function v10RcStep(){var R=S.v10Rc;if(!R||R.stop){R.run=false;v10RcDraw();v10Sto
   }).catch(function(e){R.run=false;v10RcDraw(e&&e.message||String(e));});}
 var v10StorLoadLamp=v10StorLoad;v10StorLoad=function(){var r=v10StorLoadLamp.apply(this,arguments);var body=$('v10StorBody');
   if(body&&!$('v10RcBox')){var obs=new MutationObserver(function(){if(!$('v10StorBtn')||$('v10RcBox'))return;obs.disconnect();
-      $('v10StorBtn').closest('.row').insertAdjacentHTML('afterend','<div id="v10RcBox" class="v10-rcbox"><div><b>🗜️ Kompres ulang foto lama</b><div class="mu">Foto besar (&gt; 230 KB) yang masih dipakai diperkecil ke ±200 KB (1280 px) lalu file lamanya dihapus. Data & link otomatis diganti ke file baru. Bisa dihentikan kapan saja.</div></div><button class="btn" onclick="v10RcStart()">Mulai kompres</button><div id="v10Rc"></div></div>');if(S.v10Rc)v10RcDraw();});
+      $('v10StorBtn').closest('.row').insertAdjacentHTML('afterend','<div id="v10RcBox" class="v10-rcbox"><div><b>🗜️ Kompres ulang foto lama</b><div class="mu">Foto lama di atas 150 KB yang masih dipakai diperkecil (1280 px, kualitas dipilih agar detail tetap jelas) lalu file lamanya dihapus. Data & link otomatis diganti ke file baru. Bisa dihentikan kapan saja.</div></div><button class="btn" onclick="v10RcStart()">Mulai kompres</button><div id="v10Rc"></div></div>');if(S.v10Rc)v10RcDraw();});
     obs.observe(body,{childList:true,subtree:true});}return r;};
 
 // Tombol export di bilah atas

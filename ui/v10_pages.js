@@ -13,9 +13,9 @@ function v10NavGroups(){var nav=$('sideNav');if(!nav)return;nav.querySelectorAll
 var v10BootBase=boot;boot=function(){var r=v10BootBase.apply(this,arguments);v10NavGroups();setTimeout(v10VersionCheck,1500);return r;};
 // Versi database yang dibutuhkan aplikasi ini (dco_ping.version dari migrasi terakhir)
 var V10_DB='v10.2';
-function v10VersionCheck(){if(!S.me||!isMaster())return;call('version',{},true).then(function(v){if(v&&v.version===V10_DB&&v.photoIndex&&v.lampiran)return;if($('v10Ban'))return;
-  var all=['20261208_008_v10.sql','20261208_009_v10_1_backup.sql','20261208_010_v10_2_storage.sql','20261209_011_v10_4_issue_lampiran.sql'],files=v&&v.version==='v10.2'&&v.photoIndex?all.slice(3):v&&(v.version==='v10.1'||v.version==='v10.2')?all.slice(2):v&&v.version==='v10'?all.slice(1):all;
-  document.querySelector('main').insertAdjacentHTML('afterbegin','<div id="v10Ban" class="v10-ban">⚠️ Database Supabase belum versi terbaru ('+V10_DB+'). Jalankan di Supabase SQL Editor (berurutan): '+files.map(function(f){return '<b>supabase/migrations/'+f+'</b>';}).join(' lalu ')+'. Tanpa ini fitur baru (Issue SPV, lampiran PDF/Excel, Galeri, Backup, pembersihan storage) bisa gagal. <button class="btn s" onclick="this.parentNode.remove()">Tutup</button></div>');},function(){});}
+function v10VersionCheck(){if(!S.me||!isMaster())return;call('version',{},true).then(function(v){if(v&&v.version===V10_DB&&v.photoIndex&&v.lampiran&&v.ringan)return;if($('v10Ban'))return;
+  var all=['20261208_008_v10.sql','20261208_009_v10_1_backup.sql','20261208_010_v10_2_storage.sql','20261209_011_v10_4_issue_lampiran.sql','20261215_012_v10_5_laporan_periodik.sql','20261223_013_v10_6_ringan.sql'],files=v&&v.lampiran?all.slice(4):v&&v.version==='v10.2'&&v.photoIndex?all.slice(3):v&&(v.version==='v10.1'||v.version==='v10.2')?all.slice(2):v&&v.version==='v10'?all.slice(1):all;
+  document.querySelector('main').insertAdjacentHTML('afterbegin','<div id="v10Ban" class="v10-ban">⚠️ Database Supabase belum versi terbaru ('+V10_DB+'). Jalankan di Supabase SQL Editor (berurutan): '+files.map(function(f){return '<b>supabase/migrations/'+f+'</b>';}).join(' lalu ')+'. Tanpa ini fitur baru (Issue SPV, lampiran PDF/Excel, Galeri, Backup, laporan periodik, pembersihan & backup otomatis) bisa gagal. <button class="btn s" onclick="this.parentNode.remove()">Tutup</button></div>');},function(){});}
 
 var v10GoBase=go;go=function(t){if(S.me&&!isMgr()&&STORE_TABS.indexOf(t)<0)t='ceklis';['pAnalitik','pGaleri'].forEach(function(id){$(id).classList.add('hid');});
   if(t!=='analitik'&&t!=='galeri'){if(!isMgr())v10StoreDates(t);return v10GoBase(t);}
@@ -53,7 +53,7 @@ S.an={days:7,toko:'SEMUA',tab:'ringkasan'};S.anData=null;
 function v10AnSet(k,v){S.an[k]=v;if(k==='tab'&&S.anData&&(v!=='kualitas'||S.anData.dq)){v10RenderAnalitik();return;}v10LoadAnalitik();}
 function v10LoadAnalitik(){var a=S.an,rg=v10AnRange(a),to=rg.to,from=rg.from,el=$('pAnalitik'),key=(a.week||a.days)+'|'+a.toko;
   if(!S.anData||S.anData.key!==key)el.innerHTML=v10AnHead()+'<div class="v10-kpis">'+'<div class="skel"></div>'.repeat(4)+'</div><div class="skel" style="height:220px"></div>';
-  var reqs=[call('tracking',{from:from,to:to,toko:a.toko},true),call('list',{type:'MASALAH',filter:{toko:a.toko}},true),call('issueList',{filter:{toko:a.toko}},true)];
+  var reqs=[call('tracking',{from:from,to:to,toko:a.toko},true),call('list',{type:'MASALAH',filter:{toko:a.toko,openFrom:from,cols:['tanggal','toko','masalah','status','due_date','tgl_selesai','kategori','prioritas','pic']}},true),call('issueList',{filter:{toko:a.toko,status:'Pending'}},true)];
   if(a.tab==='kualitas')reqs.push(call('dataCheck',{from:addDays(to,-45),to:to},true).catch(function(e){return {err:String(e)};}));
   return Promise.all(reqs).then(function(r){S.anData={key:key,tr:r[0],ms:r[1]||[],iss:r[2]||[],dq:r[3]||null,from:from,to:to};S.anCalc=v10AnCalc(S.anData);v10RenderAnalitik();});}
 function v10AnHead(){var a=S.an,tabs=[['ringkasan','📊 Ringkasan'],['toko','🏬 Per Toko'],['masalah','⚠️ Masalah'],['dso','⏱ DSO & SLA'],['kualitas','🩺 Kualitas Data']];

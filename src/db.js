@@ -2,7 +2,7 @@
 import { createClient } from '@supabase/supabase-js';
 
 export const SUPABASE_URL = String(import.meta.env.VITE_SUPABASE_URL || '').replace(/\/+$/, '');
-const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+export const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY || '';
 export const CONFIGURED = !!(SUPABASE_URL && SUPABASE_KEY);
 export const BUCKET = 'dco-foto';
 
@@ -40,7 +40,7 @@ function friendly(err) {
   if (/Failed to fetch|NetworkError|Load failed|fetch failed/i.test(msg)) return 'Server tidak terhubung. Periksa koneksi internet lalu coba lagi.';
   if ((err && err.code === 'PGRST202') || /Could not find the function/i.test(msg)) {
     const fn = (msg.match(/function\s+public\.(\w+)/i) || [])[1];
-    return 'Fungsi database ' + (fn ? '"' + fn + '" ' : '') + 'belum terpasang. Jalankan file SQL di folder supabase/migrations (006, 008, 009 berurutan) di Supabase SQL Editor.';
+    return 'Fungsi database ' + (fn ? '"' + fn + '" ' : '') + 'belum terpasang. Jalankan file SQL di folder supabase/migrations (urutan ada di README, terbaru: 20261223_013_v10_6_ringan.sql) di Supabase SQL Editor.';
   }
   if ((err && err.code === '57014') || /statement timeout|canceling statement/i.test(msg))
     return 'Proses terlalu lama dan dihentikan server. Jalankan migrasi 009, atau perkecil rentang tanggal lalu coba lagi.';

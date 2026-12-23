@@ -29,9 +29,12 @@ export async function list_(ctx, type, f) {
   if (type === 'RUTIN') { mustMgr_(me); return ctx.read('RUTIN'); }
   if (type === 'VISIT' || type === 'ISSUE') mustMgr_(me);
   const sf = {}; if (f.from) sf.from = f.from; if (f.to) sf.to = f.to; if (me.isMgr && f.toko && f.toko !== 'SEMUA') sf.toko = f.toko;
+  if (f.ids) sf.ids = f.ids; if (f.openFrom) sf.openFrom = f.openFrom; if (f.arsip) sf.arsip = true; if (f.pending) sf.pending = true; if (f.cols) sf.cols = f.cols;
+  // Riwayat DSO: isi foto (jawaban) baru diambil saat laporan dibuka
+  if (type === 'DSO' && f.ringkas) sf.cols = keys_('DSO').filter((k) => k !== 'jawaban').map((k) => k.replace(/[A-Z]/g, (c) => '_' + c.toLowerCase()));
   let rows = await ctx.read(type, sf);
   if (type === 'VISIT') rows.forEach((r) => { ['jawaban', 'catatan', 'foto', 'skor', 'updateTemuan'].forEach((k) => { r[k] = parseJ_(r[k]); }); });
-  if (type === 'DSO') rows.forEach((r) => { r.jawaban = parseJ_(r.jawaban); });
+  if (type === 'DSO') rows.forEach((r) => { if (f.ringkas) delete r.jawaban; else r.jawaban = parseJ_(r.jawaban); });
   if (type === 'JADWAL' && f.pic && f.pic !== 'SEMUA') rows = rows.filter((r) => r.pic === f.pic);
   if (!me.isMgr) rows = rows.filter((r) => r.toko === me.toko);
   else if (f.toko && f.toko !== 'SEMUA') rows = rows.filter((r) => r.toko === f.toko);
@@ -39,6 +42,7 @@ export async function list_(ctx, type, f) {
   if (f.to) rows = rows.filter((r) => r.tanggal <= f.to);
   if (f.form) rows = rows.filter((r) => r.form === f.form);
   if (f.status && f.status !== 'SEMUA') rows = rows.filter((r) => r.status === f.status);
+  if (f.pending) rows = rows.filter((r) => !r.validasi);
   if (f.validasi === 'Y') rows = rows.filter((r) => r.validasi === 'Y' || r.validasi === 'Approved');
   if (f.validasi === 'N') rows = rows.filter((r) => !(r.validasi === 'Y' || r.validasi === 'Approved'));
   const td = today_(), open = (r) => r.status !== 'Selesai' && r.status !== 'Dibatalkan';
@@ -175,6 +179,16 @@ export async function dsoValidasi_(ctx, p) {
   const q = { id: p.id }; if ('validasi' in p) q.validasi = p.validasi == null ? 'Approved' : p.validasi; if (p.ketSpv != null) q.ketSpv = p.ketSpv;
   const row = await ctx.call('dco_dso_validate', { p: q }); ctx.invalidate('DSO'); return dsoOut(toCamel(row));
 }
+// Validasi banyak laporan sekaligus; tiap laporan tetap divalidasi server satu per satu (SLA & log sama)
+export async function dsoValidasiBulk_(ctx, ids, ketSpv) {
+  mustMgr_(ctx.me); ids = Array.from(new Set(ids || [])); if (!ids.length) throw new Error('Tidak ada laporan terpilih');
+  if (ids.length > 300) throw new Error('Maksimal 300 laporan sekali validasi');
+  let jumlah = 0; const gagal = [];
+  for (let i = 0; i < ids.length; i += 6) {
+    await Promise.all(ids.slice(i, i + 6).map((id) => ctx.call('dco_dso_validate', { p: { id, validasi: 'Approved', ...(ketSpv ? { ketSpv } : {}) } }).then(() => { jumlah++; }, (e) => { gagal.push(id + ': ' + (e.message || e)); })));
+  }
+  ctx.invalidate('DSO'); return { jumlah, gagal };
+}
 export async function dsoPatch_(ctx, p) {
   const q = { id: p.id }; if (p.itemId) { q.itemId = p.itemId; q.fotoId = p.fotoId || ''; } if (p.keterangan != null) q.keterangan = p.keterangan; if (p.oleh != null) q.oleh = p.oleh;
   const r = await ctx.call('dco_dso_patch', { p: q }); ctx.invalidate('DSO'); await removePhotos(r.photos);
@@ -227,7 +241,7 @@ export async function visitSave_(ctx, d) {
   return r;
 }
 async function syncVisitIssues_(ctx, visit, issues) {
-  const me = ctx.me, existing = (await ctx.read('VISIT_ISSUE')).filter((i) => i.visitId === visit.id);
+  const me = ctx.me, existing = (await ctx.read('VISIT_ISSUE', { visitId: visit.id })).filter((i) => i.visitId === visit.id);
   const byId = {}, used = {}; existing.forEach((i) => { byId[i.id] = i; });
   const upd = [], adds = [];
   issues.forEach((input) => {
@@ -247,7 +261,9 @@ async function syncVisitIssues_(ctx, visit, issues) {
 export async function issueList_(ctx, f) {
   mustMgr_(ctx.me); f = f || {}; const td = today_();
   const sf = {}; if (f.from) sf.from = f.from; if (f.to) sf.to = f.to; if (f.toko && f.toko !== 'SEMUA') sf.toko = f.toko;
+  if (f.visitId) sf.visitId = f.visitId; if (f.status === 'Pending') sf.belumTuntas = true;
   let rows = await ctx.read('VISIT_ISSUE', sf);
+  if (f.visitId) rows = rows.filter((r) => r.visitId === f.visitId);
   if (f.toko && f.toko !== 'SEMUA') rows = rows.filter((r) => r.toko === f.toko);
   if (f.from) rows = rows.filter((r) => r.tanggal >= f.from);
   if (f.to) rows = rows.filter((r) => r.tanggal <= f.to);
