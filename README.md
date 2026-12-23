@@ -1,5 +1,6 @@
 # Daily Operation Commercial — Assignment Checklist Store (v10.6, Supabase)
 
+> **v10.6.1:** foto langsung dilepas dari Supabase setelah salinannya di Drive cocok, penyalinan lebih cepat, data aktif 30 hari.
 > **v10.6:** pembersihan data & foto otomatis, backup tiap jam ke Google Drive, kompres foto adaptif, menu sendiri untuk Weekly Sales, Monthly Sales,
 > Weekly Genset, Monthly APAR, dan tampilan yang lebih ringan. Jalankan `supabase/migrations/20261223_013_v10_6_ringan.sql`.
 > Lihat [docs/UPDATE_V10_6_RINGAN_BACKUP.md](docs/UPDATE_V10_6_RINGAN_BACKUP.md).

@@ -328,7 +328,7 @@ export async function driveScript_(ctx, kunci) {
   return kode.replace('__SUPABASE_URL__', SUPABASE_URL).replace('__SUPABASE_KEY__', SUPABASE_KEY).replace('__KUNCI__', kunci);
 }
 export async function fotoLokasi_(ctx, paths) {
-  const list = Array.from(new Set((paths || []).map(String))).filter((p) => STORAGE_PATH_RE.test(p)).slice(0, 200);
+  const list = Array.from(new Set((paths || []).map(String))).filter((p) => STORAGE_PATH_RE.test(p)).slice(0, 1000);
   return list.length ? ctx.call('dco_foto_lokasi', { p_paths: list }) : {};
 }
 // Unduh satu bulan arsip sebagai Excel (semua jenis & toko)

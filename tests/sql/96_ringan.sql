@@ -46,4 +46,10 @@ begin
   create temp table pr0 as select * from dco.photo_ref; perform dco.photo_ref_rebuild();
   select count(*) into n from pr0 full join dco.photo_ref q using (name) where pr0.cnt is distinct from q.cnt; if n <> 0 then raise exception 'FAIL indeks foto beda %', n; end if;
   raise notice 'OK   indeks foto tetap sama dengan data';
+  delete from dco.config where key = 'otomatis'; r := dco.cfg_otomatis();
+  if (r->>'dataHari')::int <> 30 or not (r->>'fotoLangsung')::boolean then raise exception 'FAIL bawaan %', r; end if;
+  insert into dco.config values ('otomatis', '{"dataHari":10,"fotoLangsung":false}'); r := dco.cfg_otomatis();
+  if (r->>'dataHari')::int <> 30 or (r->>'fotoLangsung')::boolean then raise exception 'FAIL batas %', r; end if;
+  delete from dco.config where key = 'otomatis';
+  raise notice 'OK   bawaan: data aktif 30 hari (batas terendah), foto langsung dilepas';
 end $t$;

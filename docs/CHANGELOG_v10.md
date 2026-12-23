@@ -1,3 +1,12 @@
+# v10.6.1 — 23 Desember 2026 (foto langsung dilepas setelah tersalin)
+
+- Foto dilepas dari Supabase dalam putaran yang sama setelah ukuran dan MD5 salinannya di Drive cocok. Sebelumnya menunggu umur atau batas ukuran, dan tidak pernah kebagian waktu selama antrean salin masih ada.
+- Penyalinan 20 foto sekaligus lewat Drive API. Jadwal tiap 10 menit selama masih ada antrean, lalu kembali tiap jam. Waktu jadwal dibatasi agar tetap di bawah kuota harian Google.
+- Foto hanya dilepas bila folder Drive bisa dilihat lewat link. Bila tidak, halaman Backup & Arsip menampilkan peringatan.
+- Data aktif 30 hari (sebelumnya paling rendah 45).
+- Foto layar penuh, lampiran PDF/Excel/Word, dan link di file export mengikuti lokasi baru di Drive.
+- Jalankan ulang SQL `20261223_013_v10_6_ringan.sql` dan pasang ulang kode Apps Script.
+
 # v10.6 — 23 Desember 2026 (ringan, backup otomatis, menu laporan sendiri)
 
 - Pembersihan data otomatis ke arsip ringkas, backup tiap jam ke Google Drive, dan pelepasan foto mengikuti batas ukuran. SQL baru: `20261223_013_v10_6_ringan.sql`.

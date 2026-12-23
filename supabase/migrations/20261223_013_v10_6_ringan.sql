@@ -60,17 +60,21 @@ create trigger photo_ref_ubah after update of rows on dco.arsip for each row exe
 select dco.photo_ref_rebuild();
 
 -- ---------- 2. Pengaturan ----------
--- key CONFIG "otomatis": aktif, dataHari (min 45), fotoAktif, fotoHari (min 7), fotoMB (batas ukuran foto di Supabase, min 100)
+-- key CONFIG "otomatis": aktif, dataHari (min 30), fotoAktif, fotoLangsung (lepas begitu salinan Drive cocok);
+-- bila fotoLangsung = false dipakai fotoHari (min 7) dan fotoMB (batas ukuran foto di Supabase, min 100)
 create or replace function dco.cfg_otomatis() returns jsonb language plpgsql stable set search_path = pg_catalog, pg_temp as $$
-declare c jsonb := coalesce(dco.cfg()->'otomatis', '{}'::jsonb); dh int := 60; fh int := 45; fm int := 600;
+declare c jsonb := coalesce(dco.cfg()->'otomatis', '{}'::jsonb); dh int := 30; fh int := 45; fm int := 600;
 begin
   if jsonb_typeof(c) <> 'object' then c := '{}'::jsonb; end if;
   if c->>'dataHari' ~ '^\d{1,4}$' then dh := (c->>'dataHari')::int; end if;
   if c->>'fotoHari' ~ '^\d{1,4}$' then fh := (c->>'fotoHari')::int; end if;
   if c->>'fotoMB' ~ '^\d{1,6}$' then fm := (c->>'fotoMB')::int; end if;
-  return jsonb_build_object('aktif', coalesce(c->>'aktif', 'true') <> 'false', 'dataHari', least(greatest(dh, 45), 730),
-    'fotoAktif', coalesce(c->>'fotoAktif', 'true') <> 'false', 'fotoHari', least(greatest(fh, 7), 730), 'fotoMB', least(greatest(fm, 100), 100000));
+  return jsonb_build_object('aktif', coalesce(c->>'aktif', 'true') <> 'false', 'dataHari', least(greatest(dh, 30), 730),
+    'fotoAktif', coalesce(c->>'fotoAktif', 'true') <> 'false', 'fotoLangsung', coalesce(c->>'fotoLangsung', 'true') <> 'false', 'fotoHari', least(greatest(fh, 7), 730), 'fotoMB', least(greatest(fm, 100), 100000));
 end $$;
+
+-- Sekali saja: pengaturan dari v10.6 pertama (belum punya fotoLangsung) pindah ke data aktif 30 hari & foto langsung dilepas. Pilihan sesudahnya tidak ditimpa.
+update dco.config set value = (value::jsonb || '{"dataHari": 30, "fotoLangsung": true}')::text where key = 'otomatis' and value ~ '^\s*\{' and not (value::jsonb ? 'fotoLangsung');
 
 create or replace function dco.catat(p_kejadian text, p_pesan text) returns void language sql set search_path = pg_catalog, pg_temp as $$
 insert into dco.auto_log(kejadian, pesan) values (p_kejadian, left(coalesce(p_pesan, ''), 500)) $$;
@@ -296,7 +300,8 @@ begin
     'foto_bytes', (select coalesce(sum((o.metadata->>'size')::bigint), 0) from storage.objects o where o.bucket_id = 'dco-foto'),
     'foto_belum', (select count(*) from storage.objects o join dco.photo_ref r on r.name = o.name and r.cnt > 0 where o.bucket_id = 'dco-foto' and not exists (select 1 from dco.foto_drive f where f.path = o.name)),
     'foto', (select jsonb_build_object('tersalin', count(*), 'dilepas', count(*) filter (where dilepas_at is not null),
-                'hemat', coalesce(sum(bytes) filter (where dilepas_at is not null), 0)) from dco.foto_drive),
+                'hemat', coalesce(sum(bytes) filter (where dilepas_at is not null), 0), 'per_jam', count(*) filter (where at > now() - interval '1 hour'),
+                'ditahan', count(*) filter (where dilepas_at is null and exists (select 1 from dco.photo_keep k where k.name = foto_drive.path))) from dco.foto_drive),
     'log', coalesce((select jsonb_agg(jsonb_build_object('at', to_char(l.at at time zone 'Asia/Makassar', 'YYYY-MM-DD HH24:MI'), 'kejadian', l.kejadian, 'pesan', l.pesan) order by l.id desc)
                 from (select * from dco.auto_log order by id desc limit 30) l), '[]'::jsonb));
 end $$;
@@ -412,24 +417,28 @@ begin
   return jsonb_build_object('tercatat', k);
 end $$;
 
--- Foto yang boleh dilepas dari Supabase: salinannya di Drive sudah terverifikasi (minimal 1 jam lalu) DAN
---   (a) umur foto > fotoHari, atau (b) total foto melebihi fotoMB -> foto tertua (umur > 3 hari) dilepas sampai di bawah batas.
+-- Foto yang boleh dilepas dari Supabase: hanya yang salinannya di Drive sudah terverifikasi dan tidak ditahan file backup manual.
+--   fotoLangsung: semuanya, segera. Selain itu (salinan minimal 1 jam): (a) umur foto > fotoHari, atau
+--   (b) total foto melebihi fotoMB -> foto tertua (umur > 3 hari) dilepas sampai di bawah batas.
 -- Sekalian antrean foto yang datanya sudah dihapus.
 create or replace function public.dco_drive_lepas(p_kunci text) returns jsonb
 language plpgsql security definer set search_path = pg_catalog, pg_temp as $$
 declare d dco.drive := dco.drive_auth(p_kunci); c jsonb := dco.cfg_otomatis(); a text[] := '{}'; q text[]; b text[]; lebih bigint;
 begin
   delete from dco.photo_trash where expires_at < now();
-  if (c->>'fotoAktif')::boolean then
+  if (c->>'fotoAktif')::boolean and (c->>'fotoLangsung')::boolean then
+    select coalesce(array_agg(x.path), '{}') into a from (select f.path from dco.foto_drive f join storage.objects o on o.bucket_id = 'dco-foto' and o.name = f.path
+       where f.dilepas_at is null and not exists (select 1 from dco.photo_keep k where k.name = f.path) order by o.created_at, f.path limit 200) x;
+  elsif (c->>'fotoAktif')::boolean then
     select coalesce(sum((o.metadata->>'size')::bigint), 0) - (c->>'fotoMB')::bigint * 1048576 into lebih from storage.objects o where o.bucket_id = 'dco-foto';
     select coalesce(array_agg(x.path), '{}') into a from (select z.path from (
         select f.path, o.created_at, sum(f.bytes) over (order by o.created_at, f.path) - f.bytes as sebelum from dco.foto_drive f
           join storage.objects o on o.bucket_id = 'dco-foto' and o.name = f.path
          where f.dilepas_at is null and f.at < now() - interval '1 hour' and not exists (select 1 from dco.photo_keep k where k.name = f.path)) z
        where z.created_at < now() - make_interval(days => (c->>'fotoHari')::int) or (z.sebelum < lebih and z.created_at < now() - interval '3 days')
-       order by z.created_at, z.path limit 100) x;
-    insert into dco.photo_trash(name, expires_at) select p, now() + interval '15 minutes' from unnest(a) p on conflict (name) do update set expires_at = excluded.expires_at;
+       order by z.created_at, z.path limit 200) x;
   end if;
+  insert into dco.photo_trash(name, expires_at) select p, now() + interval '15 minutes' from unnest(a) p on conflict (name) do update set expires_at = excluded.expires_at;
   -- foto yang tidak dipakai data apa pun (aturan sama dengan tombol "Bersihkan storage", tetapi menunggu 7 hari agar draft di HP aman)
   insert into dco.photo_gc(name) select o.name from storage.objects o where o.bucket_id = 'dco-foto' and o.created_at < now() - interval '7 days'
       and o.name ~ '^\d{4}-\d{2}/[0-9a-f]{32}_[A-Za-z0-9]{4,16}\.(jpg|jpeg|png|webp|pdf|xlsx|xls|csv|docx|doc|pptx|txt)$'
@@ -463,7 +472,7 @@ create or replace function public.dco_foto_lokasi(p_token text, p_paths text[]) 
 language plpgsql security definer set search_path = pg_catalog, pg_temp as $$
 declare me jsonb := dco.auth(p_token);
 begin
-  return (select coalesce(jsonb_object_agg(f.path, f.file_id), '{}'::jsonb) from dco.foto_drive f where f.path = any((coalesce(p_paths, '{}'))[1:200]));
+  return (select coalesce(jsonb_object_agg(f.path, f.file_id), '{}'::jsonb) from dco.foto_drive f where f.path = any((coalesce(p_paths, '{}'))[1:1000]));
 end $$;
 
 -- ---------- 7. Galeri Bukti juga membaca arsip ----------

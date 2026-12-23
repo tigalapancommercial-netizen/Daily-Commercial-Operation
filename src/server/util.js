@@ -16,7 +16,7 @@ export const DEFAULT_CFG = {
   visitSeksi: [{ kode: 'A', nama: 'Finance' }, { kode: 'B', nama: 'Asset & GA' }, { kode: 'C', nama: 'Merchandise' }, { kode: 'D', nama: 'Human Resources' }, { kode: 'E', nama: 'Warehouse' }],
   bobot: { ceklis: 25, lapor: 15, dso: 30, visit: 20, masalah: 10 },
   minIssueVisit: 15,
-  otomatis: { aktif: true, dataHari: 60, fotoAktif: true, fotoHari: 45, fotoMB: 600 },
+  otomatis: { aktif: true, dataHari: 30, fotoAktif: true, fotoLangsung: true, fotoHari: 45, fotoMB: 600 },
 };
 
 export const SCHEMA = {
