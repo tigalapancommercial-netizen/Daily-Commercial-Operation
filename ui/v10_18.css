@@ -1,0 +1,5 @@
+/* ===== v10.18: angka penuh di ubin dan grafik, isian di menu Import ===== */
+.sk-lap input:disabled{background:#f1f5f9;color:#475569}.sk-plot,.sk-sb{margin-left:106px}.sk-plot .gr span{left:-106px;width:100px;text-align:right;white-space:nowrap}
+#pSkpi .v6-tile b{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.sk-lap .sk-h4{margin-top:14px}.sk-lap .sk-lapx{margin-bottom:12px}
+@media(max-width:700px){#pSkpi .v6-tile{padding:10px}#pSkpi .v6-tile b{font-size:15.5px}.sk-plot,.sk-sb{margin-left:96px}.sk-plot .gr span{left:-96px;width:91px;font-size:10px}}
+.sk-lipat>summary{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;cursor:pointer;font-size:14px;min-height:30px}.sk-lipat>summary b{margin-right:auto}.sk-lipat>summary::before{content:'▸';color:#64748b}.sk-lipat[open]>summary::before{content:'▾'}.sk-lipat[open]>summary{margin-bottom:12px}.sk-lipat .sk-lap-h .mu{overflow-wrap:anywhere}#skImpTbl .jml td{background:#f1f5f9}#skImpTbl td.tx input{text-align:left;min-width:220px}#skImpTbl input::placeholder{color:#64748b;opacity:.75}

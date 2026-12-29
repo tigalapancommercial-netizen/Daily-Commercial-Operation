@@ -38,7 +38,7 @@ async def main():
             berkas(f'Report Category Sales - {tg(d1)} - MAMU MAKASSAR.csv', ('\ufeff' + ';'.join(K) + '\nWANGKI MYNO;3;5;0;0;0;-150.000;0\nTotal;3;5;0;0;0;-150.000;0\n').encode()),
             berkas(f'Report {tg(d1)} sampai {tg(d0)} MAMU BTP.xlsx', lap([('REJECT', 1, 0, 1)])), berkas('ngawur.xlsx', b'bukan excel'), berkas('foto.pdf', b'x')])
         await m.wait_for_function('()=>document.querySelectorAll(".sk-lap").length===5'); t = await m.inner_text('#skIsi')
-        assert 'lebih dari satu tanggal' in t and 'Hanya file .xlsx atau .csv' in t and '3 file belum siap' in t and 'Rp 990.000' in t, t
+        assert 'gabungan beberapa hari' in t and 'Hanya file .xlsx atau .csv' in t and '3 file belum siap' in t and 'Rp 990.000' in t, t
         assert await m.evaluate("()=>S.sk.imp.f.slice(0,2).map(x=>x.toko).join()") == 'MAMU BTP,MAMU TAMALATE'; ok('file xlsx & csv terbaca, toko dan tanggal dari nama file, file salah ditolak dengan alasan')
         await m.locator('[data-trx]').first.fill('12'); await m.click('#skImpSimpan'); await kosong(m)
         await m.wait_for_function("()=>S.notif&&S.notif.items.some(i=>i.f&&i.f.skPeta)"); assert int(await m.inner_text('#nBadge')) >= 1
