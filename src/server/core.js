@@ -10,13 +10,15 @@ export async function getCfg_(ctx) {
 }
 export async function tokoAktif_(ctx) { return (await ctx.read('TOKO')).filter((r) => String(r.aktif).toUpperCase() !== 'N').map((r) => r.nama); }
 
+// v10.16: tanggal buka per toko; kosong = sudah buka. undefined = database belum dimigrasi (019)
+export async function buka_(ctx) { const L = await ctx.read('TOKO'); if (!L.length || L[0].buka === undefined) return undefined; const o = {}; L.forEach((r) => { if (r.buka) o[r.nama] = r.buka; }); return o; }
 export const META_BACA = [['CONFIG'], ['USERS'], ['FORM_DEF'], ['VISIT_DEF'], ['TOKO']];
 export async function meta_(ctx) {
   await ctx.prefetch(META_BACA);
   const me = ctx.me, cfg = await getCfg_(ctx), users = await ctx.read('USERS');
   const fd = (await ctx.read('FORM_DEF')).sort((a, b) => ((a.form + pad_(a.urutan, 3)) < (b.form + pad_(b.urutan, 3)) ? -1 : 1));
   return {
-    toko: me.isMgr ? await tokoAktif_(ctx) : [me.toko], tokoAll: me.isMaster ? await ctx.read('TOKO') : [], cfg, today: today_(), now: now_(), timezone: 'Asia/Makassar',
+    toko: me.isMgr ? await tokoAktif_(ctx) : [me.toko], buka: await buka_(ctx), tokoAll: me.isMaster ? await ctx.read('TOKO') : [], cfg, today: today_(), now: now_(), timezone: 'Asia/Makassar',
     formDef: fd, visitDef: await ctx.read('VISIT_DEF'),
     users: me.isMaster ? users.map((u) => ({ username: u.username, role: u.role, toko: u.toko, nama: u.nama, email: u.email })) : [],
     spvList: users.filter((u) => /SPV|MASTER/.test(String(u.role).toUpperCase())).map((u) => u.nama || u.username),

@@ -50,6 +50,7 @@ export async function defHapus_(ctx, type, id) { mustMaster_(ctx.me); if (['FORM
 
 // ================= TOKO & USER =================
 export async function addToko_(ctx, nama, area) { mustMaster_(ctx.me); const r = await ctx.call('dco_toko_add', { p_nama: nama || '', p_area: area || '' }); ctx.invalidate('TOKO'); ctx.invalidate('USERS'); return r; }
+export async function tokoBuka_(ctx, toko, buka) { mustMaster_(ctx.me); const r = await ctx.call('dco_toko_buka', { p_toko: toko || '', p_buka: buka || '' }); ctx.invalidate('TOKO'); return r; }
 export async function tokoSave_(ctx, p) {
   mustMaster_(ctx.me);
   if (!(await ctx.read('TOKO')).some((t) => t.nama === p.nama)) throw new Error('Toko tidak ditemukan');

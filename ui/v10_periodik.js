@@ -249,7 +249,7 @@ function prReasonBar(){var R=S.pr.reason;
    +'<div style="flex:1 1 240px"><label>Periode</label><select onchange="S.pr.reason.start=this.value;prLoadReason()">'+prPeriodOpts(R.freq,R.start)+'</select></div>'
    +'<div style="flex:0"><button class="btn" onclick="exportActive()">⬇ Export</button></div></div></div>';}
 function prReasonRows(){var R=S.pr.reason,per=prPeriod(R.freq,R.start),by={};R.rows.forEach(function(r){by[r.toko]=r;});
-  var stores=isMgr()?(S.meta.toko||[]).slice():[S.me.toko];R.rows.forEach(function(r){if(stores.indexOf(r.toko)<0)stores.push(r.toko);});
+  var stores=isMgr()?(S.meta.toko||[]).filter(function(t){return tkBuka(t,per.end);}):[S.me.toko];R.rows.forEach(function(r){if(stores.indexOf(r.toko)<0)stores.push(r.toko);});
   return stores.map(function(t){var r=by[t]||null,p=(r&&r.payload)||{};return {toko:t,r:r,p:p,per:per};});}
 function prRenderReason(){var el=$('prRsBody');if(!el)return;var list=prReasonRows(),sub=list.filter(function(x){return x.r;}),
     achs=sub.map(function(x){return Number(String(x.p.achievement||'').replace(',','.'));}).filter(function(n){return isFinite(n)&&String(n)!=='';}),

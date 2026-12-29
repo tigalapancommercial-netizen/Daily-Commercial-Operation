@@ -69,6 +69,7 @@ export async function api(action, p, sesi) {
       defSave: () => A.defSave_(ctx, p.type, p.data),
       defHapus: () => A.defHapus_(ctx, p.type, p.id),
       addToko: () => A.addToko_(ctx, p.nama, p.area),
+      tokoBuka: () => A.tokoBuka_(ctx, p.toko, p.buka),
       tokoSave: () => A.tokoSave_(ctx, p),
       userSave: () => A.userSave_(ctx, p),
       hapusUser: () => A.hapusUser_(ctx, p.username),

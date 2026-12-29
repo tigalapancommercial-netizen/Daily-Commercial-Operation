@@ -69,4 +69,4 @@ async def main():
         if os.environ.get('CONTOH'):
             await m.evaluate("()=>{S.sk.imp=null;skBuka('impor')}"); await m.set_input_files('#skFile', os.environ['CONTOH']); await m.wait_for_selector('.sk-lap .sk-lapf'); r = await m.evaluate("()=>{var x=S.sk.imp.f[0],o=skDariKat(skD(),x.kat);return [x.toko,x.tgl,o.sales,o.qty,o.b,x.selisih]}"); print('    contoh asli:', r); await m.wait_for_function("()=>!/Memuat/.test(document.querySelector('.sk-lap').innerText)"); await m.screenshot(path=OUT + '/sk_impor.png', full_page=True)
         assert not errs, errs; await br.close(); print('E2E import lulus')
-asyncio.run(main())
+if __name__ == '__main__': asyncio.run(main())

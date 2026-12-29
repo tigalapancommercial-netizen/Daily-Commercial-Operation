@@ -21,6 +21,7 @@ setup_db() {
   psql_ $1 supabase/migrations/20261229_016_v10_10_sales_store.sql
   psql_ $1 supabase/migrations/20261229_017_v10_11_import_sales.sql
   psql_ $1 supabase/migrations/20261229_018_v10_15_pengingat.sql
+  psql_ $1 supabase/migrations/20261229_019_v10_16_toko_buka.sql
   if [ -f supabase/data_import/20261112_007_import_data.sql ]; then psql_ $1 supabase/data_import/20261112_007_import_data.sql; else psql_ $1 tests/sql/05_fixture_impor.sql; fi
 }
 setup_db $DB

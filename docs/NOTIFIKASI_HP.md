@@ -18,3 +18,6 @@ Pengingat dikirim sekitar jam **10.00** dan **20.00 WITA**, hanya ke akun yang m
 - Jadwal GitHub bisa terlambat, jadi tiap jadwal dicoba tiga kali. Satu orang tetap menerima paling banyak satu notifikasi per jadwal.
 - GitHub mematikan jadwal di repo publik yang tidak berubah selama 60 hari. Nyalakan lagi di tab **Actions** > **Pengingat isian** > **Enable workflow**. Master melihat waktu pengiriman terakhir di menu lonceng.
 - `public/opr-notif.js` hanya menampilkan notifikasi dan tidak boleh menyimpan halaman.
+
+## Toko yang belum buka (v10.16)
+Master mengisi **Tanggal buka** di Sales Store > Pengaturan. Sebelum tanggal itu, toko tidak masuk peringatan, lonceng, notifikasi HP, dan kepatuhan. Kosong berarti toko sudah buka.

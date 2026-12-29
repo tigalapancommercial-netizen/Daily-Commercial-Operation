@@ -18,7 +18,7 @@ const used = new Set([...src.matchAll(/'(dco_[a-z_]+)'/g)].map((m) => m[1]));
 for (const fn of used) ok(new RegExp('function public\\.' + fn + '\\(').test(sql), 'RPC ' + fn + ' ada di migrasi SQL');
 const html = fs.readFileSync('index.html', 'utf8');
 const actions = [...html.matchAll(/call\('([a-zA-Z]+)'/g)].map((m) => m[1]);
-for (const f of ['ui/v10_core.js', 'ui/v10_pages.js', 'ui/v10_backup.js', 'ui/v10_week.js', 'ui/v10_lampiran.js', 'ui/v10_issue.js', 'ui/v10_periodik.js', 'ui/v10_6.js', 'ui/v10_6_laporan.js', 'ui/v10_7.js', 'ui/v10_8.js', 'ui/v10_9.js', 'ui/v10_11.js', 'ui/v10_15.js']) ok(!/\bconsole\.log\(/.test(fs.readFileSync(f, 'utf8')), 'tanpa console.log di ' + f);
+for (const f of ['ui/v10_core.js', 'ui/v10_pages.js', 'ui/v10_backup.js', 'ui/v10_week.js', 'ui/v10_lampiran.js', 'ui/v10_issue.js', 'ui/v10_periodik.js', 'ui/v10_6.js', 'ui/v10_6_laporan.js', 'ui/v10_7.js', 'ui/v10_8.js', 'ui/v10_9.js', 'ui/v10_11.js', 'ui/v10_15.js', 'ui/v10_16.js']) ok(!/\bconsole\.log\(/.test(fs.readFileSync(f, 'utf8')), 'tanpa console.log di ' + f);
 const disp = fs.readFileSync('src/server/index.js', 'utf8');
 for (const a of new Set(actions)) ok(a === 'login' || new RegExp('\\b' + a + ':').test(disp), 'aksi UI "' + a + '" ditangani server');
 ok(!/service_role|SERVICE_ROLE|sb_secret_/.test(src + html), 'tidak ada kunci rahasia di frontend');
