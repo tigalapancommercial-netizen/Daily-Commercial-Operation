@@ -1,6 +1,6 @@
 // Port Code.gs v6: Tracking, Scorecard, Notifikasi, Ringkasan 12 toko, Export
 import { today_, addDays_, daysBetween_, hm_, mustMaster_ } from './util.js';
-import { getCfg_, tokoAktif_, rutinBerlaku_, list_, issueList_, isuList_ } from './core.js';
+import { getCfg_, tokoAktif_, buka_, rutinBerlaku_, list_, issueList_, isuList_ } from './core.js';
 
 // Kolom yang benar-benar dipakai hitungan skor/notifikasi (v10.6). Database lama mengabaikan "cols" dan mengirim semua kolom.
 const K_MASALAH = ['tanggal', 'toko', 'masalah', 'status', 'due_date'], K_CEKLIS = ['tanggal', 'toko', 'status', 'validasi', 'rutin_id'],
@@ -32,12 +32,14 @@ function ck_(D, tgl, toko) {
 export async function tracking_(ctx, from, to, tokoF) {
   const me = ctx.me, cfg = await getCfg_(ctx), td = today_(); to = to || td; from = from || addDays_(to, -6); if (daysBetween_(from, to) > 31) from = addDays_(to, -30);
   let tokoList = me.isMgr ? await tokoAktif_(ctx) : [me.toko]; if (me.isMgr && tokoF && tokoF !== 'SEMUA') tokoList = [tokoF];
+  const B = (await buka_(ctx)) || {}, belum = (t, d) => !!B[t] && d < B[t]; if (me.isMgr && !(tokoF && tokoF !== 'SEMUA')) tokoList = tokoList.filter((t) => !belum(t, to));   // toko yang belum buka tidak dinilai
   const dates = []; for (let d = from; d <= to; d = addDays_(d, 1)) dates.push(d);
   const D = await data_(ctx, { masalah: { openFrom: from }, ceklis: { from, to }, dso: { from, to }, jadwal: { from: td, to: addDays_(td, 6) } });
   const grid = {}, score = {}, forms = cfg.dsoForms.map((f) => f.id), nDays = dates.filter((x) => x <= td).length || 1;
   tokoList.forEach((t) => {
     grid[t] = {}; const agg = { ckD: 0, ckT: 0, lapor: 0, dsoS: 0, dsoOT: 0, dsoA: 0, dsoExp: 0 };
     dates.forEach((dt) => {
+      if (belum(t, dt)) { grid[t][dt] = { ckTot: 0, ckDone: 0, msLapor: 0, msNihil: false, dso: {}, tutup: true }; return; }
       const { tot, done } = ck_(D, dt, t);
       const ms = D.masalah.filter((m) => m.tanggal === dt && m.toko === t);
       const dso = {}; D.dso.filter((x) => x.tanggal === dt && x.toko === t).forEach((x) => { dso[x.form] = (x.validasi === 'Approved' ? 'A' : x.validasi === 'Rejected' ? 'R' : 'S') + (x.slaSubmit === 'Terlambat' ? '!' : ''); });
@@ -48,7 +50,7 @@ export async function tracking_(ctx, from, to, tokoF) {
     const vis = D.visit.filter((v) => v.toko === t).sort((a, b) => (a.tanggal < b.tanggal ? 1 : -1)), visR = vis.filter((v) => v.tanggal >= from && v.tanggal <= to);
     const visAvg = visR.length ? visR.reduce((a, v) => a + (+v.finalScore || 0), 0) / visR.length : (vis[0] ? +vis[0].finalScore : null);
     const pct = (a, b) => (b ? Math.round(a * 100 / b) : null);
-    const sc = { ceklis: pct(agg.ckD, agg.ckT), lapor: pct(agg.lapor, nDays), dso: pct(agg.dsoS, agg.dsoExp), dsoOnTime: pct(agg.dsoOT, agg.dsoS), dsoApproved: pct(agg.dsoA, agg.dsoS),
+    const sc = { ceklis: pct(agg.ckD, agg.ckT), lapor: pct(agg.lapor, dates.filter((x) => x <= td && !belum(t, x)).length || nDays), dso: pct(agg.dsoS, agg.dsoExp), dsoOnTime: pct(agg.dsoOT, agg.dsoS), dsoApproved: pct(agg.dsoA, agg.dsoS),
       visit: visAvg != null ? Math.round(visAvg) : null, visitN: visR.length, visitTgl: vis[0] ? vis[0].tanggal : '', visitRating: vis[0] ? vis[0].rating : '', msOpen: op.length, msOverdue: ov.length,
       masalah: op.length ? Math.max(0, Math.round(100 - ov.length * 100 / op.length)) : 100 };
     const w = cfg.bobot; let tw = 0, ts = 0; ['ceklis', 'lapor', 'dso', 'visit', 'masalah'].forEach((k) => { if (sc[k] != null && w[k]) { tw += w[k]; ts += sc[k] * w[k]; } });
@@ -77,6 +79,8 @@ export async function notif_(ctx) {
   const me = ctx.me, td = today_(), cfg = await getCfg_(ctx), items = [];
   const D = await data_(ctx, { masalah: { openFrom: td }, ceklis: { tanggal: td }, dso: { tanggal: td }, dsoPending: true, jadwal: { tanggal: td }, noVisit: !me.isMaster, visit: { pending: true } });
   const add = (n, teks, tab, f, lvl) => { if (n > 0) items.push({ n, teks, tab, f: f || {}, lvl: lvl || 'warn' }); };
+  const tokoBelum = !me.isMgr && (((await buka_(ctx)) || {})[me.toko] || '') > td;
+  if (tokoBelum) return { today: td, items, total: 0 };
   if (!me.isMgr) {
     const p = pendingToko_(me.toko, td, D, cfg);
     add(p.dsoBelum.length, 'Daily Store Operation belum dikirim (lewat batas): ' + p.dsoBelum.join(', '), 'dso', {}, 'danger');
@@ -90,7 +94,7 @@ export async function notif_(ctx) {
   } else {
     const jdM = D.jadwal.filter((j) => j.tanggal === td && j.pic === me.nama && j.status === 'Rencana');
     add(jdM.length, 'Jadwal visit Anda hari ini: ' + jdM.map((j) => j.toko + ' ' + j.jamMulai + '–' + j.jamSelesai).join(', '), 'jadwal', {}, 'info');
-    const ps = (await tokoAktif_(ctx)).map((t) => pendingToko_(t, td, D, cfg)), nm = (a) => a.map((p) => p.toko).join(', ');
+    const B = (await buka_(ctx)) || {}, ps = (await tokoAktif_(ctx)).filter((t) => !B[t] || B[t] <= td).map((t) => pendingToko_(t, td, D, cfg)), nm = (a) => a.map((p) => p.toko).join(', ');
     const dsoB = ps.filter((p) => p.dsoBelum.length), lap = ps.filter((p) => p.belumLapor), ck = ps.filter((p) => p.ckBelum > 0);
     const pend = ps.reduce((a, p) => a + p.dsoPending, 0);
     add(pend, 'Laporan DSO menunggu validasi SPV', 'dso', { riwayat: 1 }, 'warn');
@@ -124,7 +128,7 @@ export async function exportData_(ctx, module, f) {
 
 // Kepatuhan per modul 12 toko (Master & SPV) — data apa adanya
 export async function storeSummary_(ctx, date) {
-  const me = ctx.me, day = /^\d{4}-\d{2}-\d{2}$/.test(String(date || '')) ? date : today_(), stores = me.isMgr ? await tokoAktif_(ctx) : [me.toko];
+  const me = ctx.me, day = /^\d{4}-\d{2}-\d{2}$/.test(String(date || '')) ? date : today_(), B = (await buka_(ctx)) || {}, stores = me.isMgr ? (await tokoAktif_(ctx)).filter((t) => !B[t] || B[t] <= day) : [me.toko];
   const f = { tanggal: day };
   const [D, issues] = await Promise.all([data_(ctx, { masalah: f, ceklis: f, dso: f, visit: f, jadwal: f }), me.isMgr ? ctx.read('VISIT_ISSUE', { belumTuntas: true, cols: ['toko', 'status', 'validasi'] }) : []]), cfg = await getCfg_(ctx);
   return stores.map((t) => {

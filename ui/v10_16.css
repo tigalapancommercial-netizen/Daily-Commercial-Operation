@@ -1,0 +1,2 @@
+.sk-inf input[type=date]{min-width:136px!important;padding-left:8px!important;padding-right:6px!important}@media(min-width:901px){.sk-inf input:not([type=date]){min-width:130px!important;width:150px!important}.sk-inf select{min-width:112px!important}}.is-bk{margin-top:10px}.sk-brand .nol td{color:#64748b}.sk-brand .jml td{font-weight:700;border-top:2px solid var(--bd)}.sk-brand p.mu{padding:0 12px 4px}
+@media(max-width:900px){.sk-inf td:first-child,.sk-inf th:first-child{white-space:normal;min-width:124px;max-width:124px;font-size:11.5px;overflow-wrap:anywhere}}

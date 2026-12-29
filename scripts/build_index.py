@@ -134,11 +134,15 @@ var lgLoginBase=login;login=function(){var b=$('lgBtn'),u=$('lUser').value;if(b)
 """
 
 UI = root / 'ui'
-V10_CSS = (UI / 'v10.css').read_text(encoding='utf-8') + '\n' + (UI / 'v10_periodik.css').read_text(encoding='utf-8') + '\n' + (UI / 'v10_6.css').read_text(encoding='utf-8') + '\n' + (UI / 'v10_9.css').read_text(encoding='utf-8') + '\n' + (UI / 'v10_11.css').read_text(encoding='utf-8') + '\n' + (UI / 'v10_13.css').read_text(encoding='utf-8') + '\n' + (UI / 'v10_14.css').read_text(encoding='utf-8') + '\n' + (UI / 'v10_15.css').read_text(encoding='utf-8')
-V10_JS = ''.join((UI / f).read_text(encoding='utf-8') + '\n' for f in ('v10_core.js', 'v10_pages.js', 'v10_backup.js', 'v10_week.js', 'v10_lampiran.js', 'v10_issue.js', 'v10_periodik.js', 'v10_6.js', 'v10_6_laporan.js', 'v10_7.js', 'v10_8.js', 'v10_9.js', 'v10_11.js', 'v10_15.js'))
+V10_CSS = (UI / 'v10.css').read_text(encoding='utf-8') + '\n' + (UI / 'v10_periodik.css').read_text(encoding='utf-8') + '\n' + (UI / 'v10_6.css').read_text(encoding='utf-8') + '\n' + (UI / 'v10_9.css').read_text(encoding='utf-8') + '\n' + (UI / 'v10_11.css').read_text(encoding='utf-8') + '\n' + (UI / 'v10_13.css').read_text(encoding='utf-8') + '\n' + (UI / 'v10_14.css').read_text(encoding='utf-8') + '\n' + (UI / 'v10_15.css').read_text(encoding='utf-8') + '\n' + (UI / 'v10_16.css').read_text(encoding='utf-8')
+V10_JS = ''.join((UI / f).read_text(encoding='utf-8') + '\n' for f in ('v10_core.js', 'v10_pages.js', 'v10_backup.js', 'v10_week.js', 'v10_lampiran.js', 'v10_issue.js', 'v10_periodik.js', 'v10_6.js', 'v10_6_laporan.js', 'v10_7.js', 'v10_8.js', 'v10_9.js', 'v10_11.js', 'v10_15.js', 'v10_16.js'))
 assert '</script' not in V10_JS.lower()
 
 PATCHES = [
+  # v10.16: toko yang belum buka tidak ditagih di matriks DSO dan pelacakan
+  ("var tot=S.meta.toko.length*forms.length","var dsT=S.meta.toko.filter(function(t){return tkBuka(t,$('dsTgl').value);}),tot=dsT.length*forms.length"),
+  ("S.meta.toko.forEach(function(t){h+='<tr><td class=\"clk\" onclick=\"$(\\'dsToko\\')","dsT.forEach(function(t){h+='<tr><td class=\"clk\" onclick=\"$(\\'dsToko\\')"),
+  ("c=tr.grid[t][d],p=past(d);","c=tr.grid[t][d],p=past(d)&&!c.tutup;"),
   # v10.14: logo OPR di sidebar
   ('<i>⚡</i><span>Daily Operation<small>Commercial</small></span>', '<i><img src="/favicon.svg" width="38" height="38" alt="OPR"></i><span><img src="/logo-teks.svg" width="117" height="30" alt="Daily Operation Store"></span>'),
   # v10.13: nomor versi di kartu akun sidebar (diisi src/versi.js)

@@ -11,6 +11,7 @@ export function rentang(a) {   // ['2026-12-26','2026-12-27','2026-12-29'] -> "2
 }
 // Yang perlu diisi sekarang oleh satu toko
 export function butir(t, jam) {
+  if (t.belum) return [];   // toko belum buka
   const o = [], add = (k, teks, x) => o.push(Object.assign({ k, teks, toko: t.toko }, x));
   if (t.sales.kosong.length) add('sales', 'Sales ' + rentang(t.sales.kosong), { tgl: t.sales.kosong[0] });
   const telat = t.dso.filter((f) => f.telat), tolak = t.dso.filter((f) => f.tolak);
@@ -32,5 +33,5 @@ export function pesan(d, mgr) {
   if (!mgr) return { judul: L[0].b.length + ' isian belum lengkap', isi: L[0].t + ': ' + L[0].b.map((x) => x.teks).join(' · '), tab: TAB[L[0].b[0].k] };
   const per = (k) => L.filter((x) => x.b.some((y) => y.k === k)).map((x) => x.t), s = [];
   [['sales', 'Sales'], ['dso', 'DSO'], ['periodik', 'Laporan periodik'], ['kpi', 'KPI'], ['ceklis', 'Checklist'], ['briefing', 'Briefing']].forEach(([k, n]) => { const a = per(k); if (a.length) s.push(n + ': ' + singkat(a, 3)); });
-  return { judul: L.length + ' dari ' + d.toko.length + ' toko belum lengkap', isi: s.join('\n'), tab: 'dash' };
+  return { judul: L.length + ' dari ' + d.toko.filter((t) => !t.belum).length + ' toko belum lengkap', isi: s.join('\n'), tab: 'dash' };
 }

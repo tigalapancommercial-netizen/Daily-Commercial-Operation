@@ -1,5 +1,6 @@
 # Daily Operation Commercial — Assignment Checklist Store (v10.11, Supabase)
 
+> **v10.16:** tanggal buka toko, semua brand di tabel brand, batas akses akun toko diperketat. SQL baru `20261229_019_v10_16_toko_buka.sql` (otomatis lewat Actions).
 > **v10.15:** status pengisian di dashboard, peringatan, dan notifikasi HP. SQL baru `20261229_018_v10_15_pengingat.sql` (otomatis lewat Actions). Panduan: `docs/NOTIFIKASI_HP.md`.
 >
 > **v10.14:** ikon dan logo OPR (`public/favicon.svg`, `public/logo-teks.svg`, `public/opr-*.png`). Tidak ada migrasi baru.
