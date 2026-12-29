@@ -11,7 +11,7 @@ const toastSafe = (m, err) => { try { window.toast(m, err); } catch (e) { alert(
 // sementara data terbaru tetap diambil; bila berbeda, layar diberi tahu lewat window.__dcoBaru. Semua dikosongkan setelah ada perubahan data.
 const ingat = new Map(); let babak = 0;
 const lupa = () => { babak++; ingat.clear(); };
-const TETAP = { uploadFoto: 1, fotoB64: 1, fotoLokasi: 1, version: 1, meta: 1, photoGc: 1, autoRun: 1, exportData: 1, arsipStatus: 1 };
+const TETAP = { uploadFoto: 1, fotoB64: 1, fotoLokasi: 1, version: 1, meta: 1, photoGc: 1, autoRun: 1, exportData: 1, arsipStatus: 1, skpiLoad: 1, skpiSave: 1 };
 window.__dcoLupa = lupa;
 window.__dcoApi = (action, p, sesi) => {
   p = JSON.parse(JSON.stringify(p == null ? {} : p));

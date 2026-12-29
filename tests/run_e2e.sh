@@ -17,6 +17,7 @@ setup_db() {
   psql_ $1 supabase/migrations/20261215_012_v10_5_laporan_periodik.sql
   psql_ $1 supabase/migrations/20261223_013_v10_6_ringan.sql
   psql_ $1 supabase/migrations/20261229_014_v10_7_routine.sql
+  psql_ $1 supabase/migrations/20261229_015_v10_9_sales_kpi.sql
   if [ -f supabase/data_import/20261112_007_import_data.sql ]; then psql_ $1 supabase/data_import/20261112_007_import_data.sql; else psql_ $1 tests/sql/05_fixture_impor.sql; fi
 }
 setup_db $DB
@@ -32,6 +33,7 @@ node tests/mock_supabase.mjs $PORT ${DB}_period dist > /tmp/dco_mock_period.log 
 MOCK=$!
 sleep 1.5
 E2E_URL=http://localhost:$PORT python3 tests/e2e_periodik.py   # v10.5/v10.6 Laporan Periodik
+E2E_URL=http://localhost:$PORT python3 tests/e2e_sales_kpi.py   # v10.9 Sales & KPI
 # Uji klik UI Backup & Hapus di database baru (jumlah data dapat diprediksi)
 kill $MOCK 2>/dev/null || true; sleep 0.5
 setup_db ${DB}_ui

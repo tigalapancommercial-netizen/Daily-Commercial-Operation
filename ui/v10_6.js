@@ -102,7 +102,7 @@ var v6RefreshBase=refresh;refresh=function(){try{if(S.meta)v6FilterBar();}catch(
 
 // ---------- HP: 4 menu utama + "Menu" (semua menu, Ganti PIN, Keluar) ----------
 var V6_MAIN=['dash','ceklis','dso','MASALAH','period'];
-function v6Nav(){var b=$('bnav');if(!b)return;var all=[].slice.call(b.querySelectorAll('button[data-t]')),main=isMgr()?V6_MAIN.slice(0,4):V6_MAIN;
+function v6Nav(){var b=$('bnav');if(!b)return;var all=[].slice.call(b.querySelectorAll('button[data-t]')),main=isMgr()?V6_MAIN.slice(0,5):V6_MAIN;
   all.forEach(function(x){x.classList.toggle('v6-x',main.indexOf(x.dataset.t)<0);});
   if(!$('v6MnB'))b.insertAdjacentHTML('beforeend','<button id="v6MnB" onclick="v6Sheet(true)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Menu</button>');v6NavOn();}
 function v6NavOn(){var b=$('bnav'),m=$('v6MnB'),x=b.querySelector('button.on.v6-x'),p=b.querySelector('button[data-t=period]:not(.v6-x)');if(x&&p&&x.dataset.t.indexOf('pr_')===0){p.classList.add('on');x=null;}if(m)m.classList.toggle('on',!!x);}

@@ -6,6 +6,7 @@ import * as C from './core.js';
 import * as R from './report.js';
 import * as A from './admin.js';
 import * as P from './period.js';
+import * as K from './sales.js';
 
 async function login_(username, pin) {
   const r = await rpc('dco_login', { p_username: String(username || ''), p_pin: String(pin == null ? '' : pin) });
@@ -19,7 +20,7 @@ const GC_AFTER = new Set(['isuSave', 'isuHapus', 'update', 'add', 'bulk', 'cekli
   'rutinSave', 'rutinHapus', 'jadwalHapus', 'periodSubmit', 'defHapus', 'backup', 'backupDelete', 'wipe', 'fixDates', 'meta']);
 // Aksi yang hanya membaca (v10.8). Selain ini dianggap mengubah data, sehingga salinan bersama dikosongkan.
 export const BACA = new Set(['list', 'tracking', 'notif', 'storeSummary', 'issueList', 'ceklisHari', 'dsoHari', 'isuList', 'periodList', 'periodSummary', 'photoList']);
-const BACA_LAIN = new Set(['meta', 'version', 'fotoB64', 'fotoLokasi', 'uploadFoto', 'exportData', 'dataCheck', 'arsipStatus', 'storageUsage', 'backupList', 'photoGc', 'autoRun']);
+const BACA_LAIN = new Set(['meta', 'version', 'fotoB64', 'fotoLokasi', 'uploadFoto', 'exportData', 'dataCheck', 'arsipStatus', 'storageUsage', 'backupList', 'photoGc', 'autoRun', 'skpiLoad', 'skpiSave']);
 let gcTimer = null;
 function scheduleGc_(ctx) { clearTimeout(gcTimer); gcTimer = setTimeout(() => { A.photoGc_(ctx).catch(() => {}); }, 2500); }
 
@@ -106,6 +107,10 @@ export async function api(action, p, sesi) {
       periodSubmit: () => P.submit_(ctx, p),
       periodValidate: () => P.validate_(ctx, p),
       periodSummary: () => P.summary_(ctx, p),
+      // ---- v10.9: Sales & KPI ----
+      skpiLoad: () => K.load_(ctx, p),
+      skpiSave: () => K.save_(ctx, p),
+      skpiDef: () => K.def_(ctx, p),
     }[action];
     if (!fn) throw new Error('Aksi tidak dikenal: ' + action);
     let data; try { data = await fn(); } finally { if (ubah) lupaBersama(); }
