@@ -109,7 +109,7 @@ function v6NavOn(){var b=$('bnav'),m=$('v6MnB'),x=b.querySelector('button.on.v6-
 function v6Sheet(on){var s=$('v6Sheet');if(!on){if(s)s.remove();return;}if(s)return;
   var bt=[].slice.call($('sideNav').children).map(function(e){return e.id==='skSub'?'':e.tagName==='BUTTON'?'<button data-t="'+e.dataset.t+'" class="'+(e.classList.contains('on')?'on':'')+'" style="'+esc(e.getAttribute('style')||'')+'" onclick="v6Sheet(false);go(\''+e.dataset.t+'\')">'+e.innerHTML+'</button>':'<h4>'+esc(e.textContent)+'</h4>';}).join('');
   document.body.insertAdjacentHTML('beforeend','<div id="v6Sheet" class="v6-sheet" onclick="if(event.target===this)v6Sheet(false)"><div role="dialog" aria-label="Semua menu"><div class="v6-sh"><b>'+esc(S.me.nama)+'</b><button class="btn s" onclick="v6Sheet(false)">Tutup ✕</button></div><div class="v6-sg">'+bt+'</div>'
-    +'<div class="v6-sf"><button class="btn" onclick="v6Sheet(false);openPin()">🔑 Ganti PIN</button><button class="btn r" onclick="v6Sheet(false);logout()">Keluar</button></div></div></div>');}
+    +'<div class="v6-sf"><button class="btn" onclick="v6Sheet(false);openPin()">🔑 Ganti PIN</button><button class="btn r" onclick="v6Sheet(false);logout()">Keluar</button></div><div class="vs-dua"><button type="button" class="vs-btn" data-versi>Versi '+esc((window.DCO_VERSI||'').slice(1))+'</button><button type="button" class="vs-btn" data-pasang>Pasang aplikasi</button></div></div></div>');}
 var v6GoBase=go;go=function(t){if(t!==S.tab)S.v6All=0;var c=$('filterCard');if(c)c.classList.remove('open');var r=v6GoBase.apply(this,arguments);try{v6NavOn();}catch(e){}return r;};
 
 // ---------- Foto yang sudah pindah ke Google Drive ----------

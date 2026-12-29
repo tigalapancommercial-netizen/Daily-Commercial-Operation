@@ -1,5 +1,7 @@
 # Daily Operation Commercial — Assignment Checklist Store (v10.11, Supabase)
 
+> **v10.13:** nomor versi tampil di halaman login dan menu; ditekan untuk melihat riwayat dan memeriksa pembaruan. Aplikasi bisa dipasang ke layar utama (manifest + ikon, tanpa service worker). Tiap rilis: naikkan `version` di `package.json` dan tambah baris teratas di `src/riwayat.js`. Tidak ada migrasi baru.
+>
 > **v10.12:** aplikasi memuat ulang sendiri saat ada versi baru, dan file SQL baru dijalankan otomatis lewat GitHub Actions. Tidak ada migrasi baru. Panduan: `docs/DEPLOY_OTOMATIS.md`.
 > **v10.11:** import sales dari laporan kategori, peta kategori ke brand, tambah/ganti nama toko dan brand dari aplikasi. Jalankan migrasi `017`. Panduan: `docs/UPDATE_V10_11_IMPORT_DAN_PENGATURAN.md`.
 > **v10.10:** menu **Sales Store**: dashboard, lembar tiap toko sesuai TEMPLATE HARIAN TOKO, target harian, KPI per toko dan per SPV. Jalankan migrasi `015` lalu `016`. Panduan: `docs/UPDATE_V10_10_SALES_STORE.md`.

@@ -3,7 +3,7 @@
 // layar sedang dilihat, tidak disentuh sebentar, tidak ada form terbuka, isian yang belum disimpan, unggahan, atau pengiriman yang berjalan.
 // Bila belum aman, muncul pemberitahuan kecil dengan tombol "Muat ulang" dan aplikasi mencoba lagi sendiri.
 /* global __DCO_BUILD__, __DCO_VERSI__ */
-const BUILD = typeof __DCO_BUILD__ === 'string' ? __DCO_BUILD__ : '', VERSI = typeof __DCO_VERSI__ === 'string' ? __DCO_VERSI__ : '';
+export const BUILD = typeof __DCO_BUILD__ === 'string' ? __DCO_BUILD__ : '', VERSI = typeof __DCO_VERSI__ === 'string' ? __DCO_VERSI__ : '';
 const CEK = 5 * 60000, DIAM = 20000, LAMA = 10 * 60000, K = 'dco_muat';
 let baru = null, foto = false, isian = new Set(), sentuh = Date.now(), pilih = 0, sembunyi = 0, cek = 0, jalan = 0, tunda = 0, pergi = false;
 
@@ -55,13 +55,17 @@ function spanduk() {
   document.body.appendChild(d);
 }
 async function periksa(paksa) {
-  if (pergi || document.hidden || (!paksa && Date.now() - cek < 60000)) return; cek = Date.now();
+  if (pergi || document.hidden || (!paksa && Date.now() - cek < 60000)) return null; cek = Date.now();
   try {
-    const r = await fetch((import.meta.env.BASE_URL || '/') + 'versi.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
-    const j = await r.json(); if (!j || typeof j.v !== 'string') return;
+    const r = await fetch((import.meta.env.BASE_URL || '/') + 'versi.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return null;
+    const j = await r.json(); if (!j || typeof j.v !== 'string') return null;
     if (j.v === BUILD) { baru = null; const d = document.getElementById('dcoBaru'); if (d) d.remove(); } else baru = j;
-  } catch (e) { /* offline: dicoba lagi nanti */ }
+    return j;
+  } catch (e) { return null; /* offline: dicoba lagi nanti */ }
 }
+// Dipakai jendela versi (src/versi.js)
+export async function cekVersi() { const j = BUILD ? await periksa(true) : null; return j ? { hasil: j.v === BUILD ? 'sama' : 'baru', info: j } : { hasil: 'gagal' }; }
+export async function muatSekarang() { pergi = false; await muat(); }
 // Setelah dimuat ulang: kembali ke menu semula dan beri tahu
 function pulih() {
   const l = baca(); if (!l) return;

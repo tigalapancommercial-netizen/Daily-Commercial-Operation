@@ -1,0 +1,9 @@
+// Riwayat versi yang tampil di aplikasi (tekan nomor versi). Terbaru di atas; baris pertama wajib sama dengan "version" di package.json
+// (diperiksa scripts/check.mjs). Repo ini publik: jangan menulis target, angka sales, atau data perusahaan lain di sini.
+export const RIWAYAT = [
+  { v: '10.13.0', tgl: '29 Des 2026', isi: ['Nomor versi tampil di halaman login dan menu', 'Riwayat pembaruan dan tombol Cek pembaruan', 'Aplikasi bisa dipasang di Android, iPhone, dan laptop'] },
+  { v: '10.12.0', tgl: '29 Des 2026', isi: ['Aplikasi memuat ulang sendiri saat ada versi baru', 'File SQL baru dijalankan otomatis ke Supabase'] },
+  { v: '10.11.0', tgl: '29 Des 2026', isi: ['Import sales dari file Report Category Sales', 'Atur toko, brand, dan peta kategori di Sales Store'] },
+  { v: '10.10.0', tgl: '29 Des 2026', isi: ['Menu Sales Store: dashboard sales, target harian, dan KPI per toko'] },
+  { v: '10.8.0', tgl: '29 Des 2026', isi: ['Contoh foto di formulir laporan', 'Menu yang pernah dibuka tampil lebih cepat'] },
+];
