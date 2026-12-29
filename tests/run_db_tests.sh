@@ -16,6 +16,7 @@ run supabase/migrations/20261215_012_v10_5_laporan_periodik.sql && run supabase/
 run supabase/migrations/20261223_013_v10_6_ringan.sql && run supabase/migrations/20261223_013_v10_6_ringan.sql && echo "OK   migrasi 013 v10.6 ringan (2x, idempotent)"
 run supabase/migrations/20261229_014_v10_7_routine.sql && run supabase/migrations/20261229_014_v10_7_routine.sql && echo "OK   migrasi 014 v10.7 routine (2x, idempotent)"
 run supabase/migrations/20261229_015_v10_9_sales_kpi.sql && run supabase/migrations/20261229_015_v10_9_sales_kpi.sql && echo "OK   migrasi 015 v10.9 sales & KPI (2x, idempotent)"
+run supabase/migrations/20261229_016_v10_10_sales_store.sql && run supabase/migrations/20261229_016_v10_10_sales_store.sql && echo "OK   migrasi 016 v10.10 sales store (2x, idempotent)"
 if [ -f supabase/data_import/20261112_007_import_data.sql ]; then
   run supabase/data_import/20261112_007_import_data.sql && run supabase/data_import/20261112_007_import_data.sql && echo "OK   impor data 007 (2x, tanpa duplikat)"
 fi
@@ -49,3 +50,5 @@ su postgres -c "PGOPTIONS='-c client_min_messages=notice' psql -q -v ON_ERROR_ST
 su postgres -c "psql -q -v ON_ERROR_STOP=1 -d $DB -f tests/sql/96_ringan.sql" 2>&1 | sed -n 's/^.*NOTICE:  //p; /ERROR/p'
 # v10.9: Sales & KPI
 su postgres -c "PGOPTIONS='-c client_min_messages=notice' psql -q -v ON_ERROR_STOP=1 -d $DB -f tests/sql/97_sales_kpi.sql" 2>&1 | sed -n 's/^.*NOTICE:  //p; /ERROR/p'
+# v10.10: Sales Store
+su postgres -c "PGOPTIONS='-c client_min_messages=notice' psql -q -v ON_ERROR_STOP=1 -d $DB -f tests/sql/98_sales_store.sql" 2>&1 | sed -n 's/^.*NOTICE:  //p; /ERROR/p'

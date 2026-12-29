@@ -107,7 +107,7 @@ export async function api(action, p, sesi) {
       periodSubmit: () => P.submit_(ctx, p),
       periodValidate: () => P.validate_(ctx, p),
       periodSummary: () => P.summary_(ctx, p),
-      // ---- v10.9: Sales & KPI ----
+      // ---- v10.10: Sales Store ----
       skpiLoad: () => K.load_(ctx, p),
       skpiSave: () => K.save_(ctx, p),
       skpiDef: () => K.def_(ctx, p),

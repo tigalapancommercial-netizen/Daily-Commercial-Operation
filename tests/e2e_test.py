@@ -354,7 +354,7 @@ async def main():
         pnav = await P.evaluate("() => Array.from(new Set(Array.from(document.querySelectorAll('#sideNav [data-t]')).map(b=>b.dataset.t)))")
         check('menu SPV semua kecuali Pengaturan', 'set' not in pnav and all(t in pnav for t in ['dash', 'analitik', 'ceklis', 'dso', 'MASALAH', 'jadwal', 'visit', 'issues', 'isu', 'galeri', 'rutin']), pnav)
         mnav = await M.evaluate("() => Array.from(new Set(Array.from(document.querySelectorAll('#sideNav [data-t]')).map(b=>b.dataset.t)))")
-        check('menu Master lengkap (18 menu, termasuk Sales & KPI, Issue SPV & 4 laporan)', len(mnav) == 18 and 'isu' in mnav and 'set' in mnav and 'analitik' in mnav and 'galeri' in mnav, mnav)
+        check('menu Master lengkap (18 menu, termasuk Sales Store, Issue SPV & 4 laporan)', len(mnav) == 18 and 'isu' in mnav and 'set' in mnav and 'analitik' in mnav and 'galeri' in mnav, mnav)
         await M.evaluate("() => go('dash')"); await M.wait_for_timeout(1200)
         check('banner Executive Control Center dihapus', await M.evaluate("() => !document.querySelector('#pDash .exec-hero') && !!document.querySelector('#pDash .exec-nav')"))
         await P.evaluate("() => go('visit')"); await P.wait_for_timeout(1200)

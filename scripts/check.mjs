@@ -32,7 +32,7 @@ const warn = (c, m) => console.log((c ? 'OK   ' : 'WARN ') + m);
 warn(/needs:\s*build/.test(wf) && /deploy-pages@v4/.test(wf),
   'workflow .github/workflows/deploy.yml versi v10.1+ (job build & deploy terpisah). Bila WARN: buka file itu di GitHub > ikon pensil > ganti isinya dengan deploy.yml dari paket ZIP > Commit');
 // File migrasi dari aplikasi versi lama (bukan bagian v9/v10) — jangan dijalankan
-const known = ['20261112_006_dco_parity.sql', '20261208_008_v10.sql', '20261208_009_v10_1_backup.sql', '20261208_010_v10_2_storage.sql', '20261209_011_v10_4_issue_lampiran.sql', '20261215_012_v10_5_laporan_periodik.sql', '20261223_013_v10_6_ringan.sql', '20261229_014_v10_7_routine.sql', '20261229_015_v10_9_sales_kpi.sql'];
+const known = ['20261112_006_dco_parity.sql', '20261208_008_v10.sql', '20261208_009_v10_1_backup.sql', '20261208_010_v10_2_storage.sql', '20261209_011_v10_4_issue_lampiran.sql', '20261215_012_v10_5_laporan_periodik.sql', '20261223_013_v10_6_ringan.sql', '20261229_014_v10_7_routine.sql', '20261229_015_v10_9_sales_kpi.sql', '20261229_016_v10_10_sales_store.sql'];
 const stray = fs.readdirSync('supabase/migrations').filter((f) => f.endsWith('.sql') && known.indexOf(f) < 0);
 warn(!stray.length, 'supabase/migrations hanya berisi file v9/v10.6' + (stray.length ? ' — file versi lama (JANGAN dijalankan, sebaiknya dihapus dari repo): ' + stray.join(', ') : ''));
 console.log(fail ? '\n' + fail + ' pemeriksaan GAGAL' : '\nSemua pemeriksaan lulus');
