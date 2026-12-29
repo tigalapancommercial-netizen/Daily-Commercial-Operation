@@ -1,0 +1,7 @@
+node_modules/
+dist/
+tests/.storage/
+tests/screenshots/
+tests/fixtures/
+*jangan_ke_github*
+*JANGAN_KE_GITHUB*

@@ -66,8 +66,36 @@ jobs:
         with:
           path: dist
 
-  deploy:
+  # Menjalankan file SQL baru ke Supabase sebelum aplikasi diterbitkan. Dilewati bila SUPABASE_DB_URL belum diisi.
+  # Panduan secret: docs/DEPLOY_OTOMATIS.md
+  migrate:
     needs: build
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Jalankan migrasi Supabase
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+        run: node scripts/migrasi.mjs
+
+  deploy:
+    # needs: build (lewat migrate) — aplikasi hanya terbit bila migrasi berhasil
+    needs: [build, migrate]
     runs-on: ubuntu-latest
     environment:
       name: github-pages
