@@ -32,5 +32,5 @@
 #skTip{position:absolute;bottom:100%;transform:translateX(-50%);background:#0f172a;color:#fff;border-radius:9px;padding:8px 11px;font-size:12px;white-space:nowrap;pointer-events:none;z-index:5}#skTip span,#skTip b{display:block}
 #skSub{display:none}
 @media(min-width:901px){#skSub.buka{display:block;margin:2px 0 6px 20px;border-left:1px solid rgba(255,255,255,.18);padding-left:6px;flex:0 0 auto}.app.col #skSub{display:none!important}#skSub button{display:block;width:100%;text-align:left;border:0;background:none;color:inherit;opacity:.78;font-size:11.5px;padding:5px 8px;border-radius:7px;cursor:pointer;min-height:0;height:auto;line-height:1.3;box-shadow:none;margin:0}#skSub button::before{display:none}#skSub button:hover{opacity:1;background:rgba(255,255,255,.08)}#skSub button.on{opacity:1;font-weight:700;background:rgba(255,255,255,.14)}}
-@media(max-width:1100px){.sk-dua{grid-template-columns:1fr}}
+@media(max-width:1100px){.sk-dua{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.sk-fil label{flex:1 1 44%}.sk-fil select,.sk-fil input{width:100%;min-width:0;max-width:none}.sk-mode{margin-left:0;flex:1 1 100%}.sk-mode button{flex:1;min-height:44px}.sk-sb em{visibility:hidden}.sk-plot{height:160px}.sk-atas label select{margin-left:0}.sk-form.sk-fb .besar input{font-size:17px}}

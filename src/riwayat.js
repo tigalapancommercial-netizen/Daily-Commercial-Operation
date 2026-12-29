@@ -1,6 +1,7 @@
 // Riwayat versi yang tampil di aplikasi (tekan nomor versi). Terbaru di atas; baris pertama wajib sama dengan "version" di package.json
 // (diperiksa scripts/check.mjs). Repo ini publik: jangan menulis target, angka sales, atau data perusahaan lain di sini.
 export const RIWAYAT = [
+  { v: '10.17.0', tgl: '29 Des 2026', isi: ['Dashboard sales untuk akun toko: grafik, brand, dan KPI toko sendiri'] },
   { v: '10.16.0', tgl: '29 Des 2026', isi: ['Tanggal buka toko: toko yang belum buka tidak ditagih', 'Tabel brand menampilkan semua brand dan baris total', 'Batas akses akun toko diperketat'] },
   { v: '10.15.0', tgl: '29 Des 2026', isi: ['Status pengisian semua toko di dashboard utama', 'Peringatan di aplikasi untuk isian yang belum lengkap', 'Pengingat ke HP sekitar jam 10.00 dan 20.00 WITA'] },
   { v: '10.14.0', tgl: '29 Des 2026', isi: ['Ikon dan logo baru: OPR Daily Operation Store'] },
