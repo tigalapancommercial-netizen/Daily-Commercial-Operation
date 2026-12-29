@@ -106,7 +106,11 @@ export async function bulk_(ctx, type, ids, op, value) {
     else if (op === 'batalValidasi') { u.validasi = ''; u.validasiOleh = ''; u.validasiTgl = ''; }
     else if (op === 'status') {
       if (!me.isMgr && row.validasi === 'Y') return;
-      u.status = value; if (value === 'Selesai' && keys.indexOf('progress') >= 0) { u.progress = 100; u.tglSelesai = today_(); }
+      u.status = value;
+      if (keys.indexOf('progress') >= 0) {
+        if (value === 'Selesai') { u.progress = 100; u.tglSelesai = row.tglSelesai || today_(); }
+        else { u.tglSelesai = ''; if (Number(row.progress) === 100) u.progress = 0; }   // dibuka lagi
+      }
     } else return;
     u.updateTgl = now; u.updateOleh = me.nama; out.push(u);
   });
@@ -117,16 +121,38 @@ export async function bulk_(ctx, type, ids, op, value) {
 // ================= DAILY ROUTINE & CHECKLIST HARIAN STORE =================
 export async function rutinSave_(ctx, d) {
   const me = ctx.me; d = d || {}; mustMgr_(me); if (!d.judul) throw new Error('Judul wajib diisi');
+  const td = today_(), tgl = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? v : '');
   const r = { id: d.id || '', judul: d.judul, deskripsi: d.deskripsi || '', kategori: d.kategori || '', prioritas: d.prioritas || 'Sedang', pic: d.pic || '',
     frekuensi: d.frekuensi || 'Harian', hari: d.hari || '', toko: d.toko || 'SEMUA', aktif: d.aktif === 'N' ? 'N' : 'Y', dibuatOleh: d.dibuatOleh || me.nama, updateTgl: now_(),
-    interval: d.interval || '', mulai: d.mulai || '' };
+    interval: d.interval || '', mulai: tgl(d.mulai), akhir: tgl(d.akhir) };
+  if (r.aktif === 'Y' && r.mulai && r.akhir && r.akhir < r.mulai) throw new Error('Tanggal berakhir harus sesudah tanggal mulai');
+  // Dinonaktifkan: berhenti mulai hari ini, hari sebelumnya tetap dihitung di riwayat dan skor
+  if (r.aktif === 'N' && (!r.akhir || r.akhir >= td)) r.akhir = await kemarinAktif_(ctx, r, td);
   const saved = (await ctx.save('RUTIN', [r], 'upsert'))[0];
+  if (r.aktif === 'Y' && r.akhir && saved.akhir === undefined) throw new Error('Tanggal berakhir belum bisa disimpan. Jalankan file 20261229_014_v10_7_routine.sql di Supabase SQL Editor.');
   r.id = saved.id; r.updateTgl = saved.updateTgl; return r;
+}
+// Tanggal akhir untuk routine yang dimatikan. Yang sebelumnya sudah nonaktif tanpa tanggal dibiarkan kosong (tidak dihitung sama sekali).
+async function kemarinAktif_(ctx, r, td) {
+  const lama = r.id ? (await ctx.read('RUTIN')).find((x) => x.id === r.id) : null;
+  if (!lama || String(lama.aktif).toUpperCase() === 'N') return lama ? lama.akhir || '' : '';
+  return sebelum_(r, td);
+}
+// Kemarin; kosong bila routine-nya belum sempat mulai
+const sebelum_ = (r, td) => { const k = addDays_(td, -1); return r.mulai && r.mulai > k ? '' : k; };
+export async function rutinAktif_(ctx, ids, aktif) {
+  mustMgr_(ctx.me); const td = today_(), L = (await ctx.read('RUTIN')).filter((r) => (ids || []).indexOf(r.id) >= 0);
+  if (!L.length) throw new Error('Routine tidak ditemukan');
+  const out = L.map((r) => { const u = { id: r.id, aktif: aktif ? 'Y' : 'N' };
+    if (aktif) u.akhir = ''; else if (String(r.aktif).toUpperCase() !== 'N' && (!r.akhir || r.akhir >= td)) u.akhir = sebelum_(r, td);
+    return u; });
+  await ctx.save('RUTIN', out, 'update');
+  return { jumlah: out.length };
 }
 export async function rutinHapus_(ctx, id) { mustMgr_(ctx.me); if (id) await ctx.del('RUTIN', [id]); return { ok: true }; }
 // Apakah template rutin berlaku pada tanggal & toko tertentu
 export function rutinBerlaku_(rt, tgl, toko) {
-  if (String(rt.aktif).toUpperCase() === 'N') return false;
+  if (rt.akhir ? tgl > rt.akhir : String(rt.aktif).toUpperCase() === 'N') return false;
   const tk = String(rt.toko || 'SEMUA'); if (tk !== 'SEMUA' && tk.split('|').indexOf(toko) < 0) return false;
   if (rt.mulai && tgl < rt.mulai) return false;
   const d = new Date(tgl + 'T00:00:00Z'), list = String(rt.hari || '').split(',').map((x) => x.trim()).filter(String);
@@ -248,7 +274,11 @@ async function syncVisitIssues_(ctx, visit, issues) {
     const prev = input.id ? byId[input.id] : existing.filter((x) => !used[x.id] && x.pointId === (input.pointId || '') && x.issue === String(input.issue || '').trim())[0] || null;
     if (input.id && !prev) throw new Error('Issue ' + input.id + ' tidak ada dalam visit ini');
     if (prev) used[prev.id] = true;
-    if (prev && prev.validasi === 'Y' && !me.isMaster) throw new Error('Issue tervalidasi, hanya Master dapat mengubah');
+    if (prev && prev.validasi === 'Y' && !me.isMaster) {   // terkunci: dilewati bila tidak diubah, supaya visit-nya tetap bisa disimpan
+      if (['issue', 'action', 'pic', 'dueDate', 'prioritas', 'status', 'fotoId'].some((k) => input[k] !== undefined && String(input[k]).trim() !== String(prev[k] || '').trim()))
+        throw new Error('Issue ' + prev.id + ' sudah divalidasi, hanya Master dapat mengubah');
+      return;
+    }
     const item = { id: prev ? prev.id : '', visitId: visit.id, tanggal: visit.tanggal, toko: visit.toko,
       pointId: input.pointId || '', seksi: input.seksi || '', issue: String(input.issue || '').trim(), akar: input.akar || '', action: input.action || '',
       pic: input.pic || '', dueDate: input.dueDate || '', prioritas: input.prioritas || 'Sedang', status: input.status || 'Open',
@@ -278,6 +308,7 @@ export async function issueUpdate_(ctx, d) {
   const me = ctx.me; mustMgr_(me); if (!d || !d.id) throw new Error('Issue ID wajib');
   const cur = (await ctx.read('VISIT_ISSUE', { ids: [d.id] }))[0]; if (!cur) throw new Error('Issue tidak ditemukan');
   if (cur.validasi === 'Y' && !me.isMaster) throw new Error('Issue sudah divalidasi; hubungi Master');
+  if (String(d.issue || '').trim()) cur.issue = String(d.issue).trim();
   ['akar', 'action', 'pic', 'dueDate', 'prioritas', 'status', 'progress', 'fotoId'].forEach((k) => { if (d[k] !== undefined) cur[k] = d[k]; });
   if (!String(cur.pic || '').trim() || !String(cur.action || '').trim() || !/^\d{4}-\d{2}-\d{2}$/.test(String(cur.dueDate || ''))) throw new Error('PIC, action dan due date wajib');
   if (d.validasi !== undefined) { if (cur.status !== 'Selesai' && d.validasi === 'Y') throw new Error('Selesaikan issue sebelum validasi'); cur.validasi = d.validasi === 'Y' ? 'Y' : ''; cur.validasiOleh = cur.validasi ? me.nama : ''; cur.validasiTgl = cur.validasi ? now_() : ''; }

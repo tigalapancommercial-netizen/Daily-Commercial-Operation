@@ -31,7 +31,7 @@ export const SCHEMA = {
     ['status', 'Status'], ['progress', 'Progress (%)'], ['tglSelesai', 'Tanggal Selesai'], ['catatan', 'Catatan Toko'], ['fotoId', 'Foto ID'], ['validasi', 'Validasi SPV'], ['validasiOleh', 'Validasi Oleh'],
     ['validasiTgl', 'Validasi Tgl'], ['dibuatOleh', 'Dibuat Oleh'], ['updateTgl', 'Update Terakhir'], ['updateOleh', 'Update Oleh']],
   RUTIN: [['id', 'ID'], ['judul', 'Judul'], ['deskripsi', 'Deskripsi'], ['kategori', 'Kategori'], ['prioritas', 'Prioritas'], ['pic', 'PIC'], ['frekuensi', 'Frekuensi'], ['hari', 'Hari/Tanggal'],
-    ['toko', 'Toko (SEMUA atau A|B|C)'], ['aktif', 'Aktif'], ['dibuatOleh', 'Dibuat Oleh'], ['updateTgl', 'Update Terakhir'], ['interval', 'Interval (Periodik, hari)'], ['mulai', 'Mulai (Periodik)']],
+    ['toko', 'Toko (SEMUA atau A|B|C)'], ['aktif', 'Aktif'], ['dibuatOleh', 'Dibuat Oleh'], ['updateTgl', 'Update Terakhir'], ['interval', 'Interval (Periodik, hari)'], ['mulai', 'Mulai'], ['akhir', 'Berakhir']],
   CEKLIS: [['id', 'ID'], ['tanggal', 'Tanggal'], ['toko', 'Toko'], ['rutinId', 'Rutin ID'], ['judul', 'Judul'], ['status', 'Status'], ['jam', 'Jam Centang'], ['catatan', 'Catatan'], ['fotoId', 'Foto ID'],
     ['validasi', 'Validasi SPV'], ['validasiOleh', 'Validasi Oleh'], ['validasiTgl', 'Validasi Tgl'], ['updateTgl', 'Update Terakhir'], ['updateOleh', 'Update Oleh']],
   FORM_DEF: [['id', 'ID'], ['form', 'Form'], ['urutan', 'Urutan'], ['label', 'Label Item'], ['deskripsi', 'Keterangan Foto'], ['multi', 'Kolase (Y/N)'], ['wajib', 'Wajib (Y/N)'], ['aktif', 'Aktif']],

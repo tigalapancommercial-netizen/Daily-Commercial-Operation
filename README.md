@@ -1,5 +1,6 @@
 # Daily Operation Commercial — Assignment Checklist Store (v10.6, Supabase)
 
+> **v10.7:** Daily Routine punya tanggal berakhir dan nonaktif otomatis. Jalankan `supabase/migrations/20261229_014_v10_7_routine.sql`.
 > **v10.6.1:** foto langsung dilepas dari Supabase setelah salinannya di Drive cocok, penyalinan lebih cepat, data aktif 30 hari.
 > **v10.6:** pembersihan data & foto otomatis, backup tiap jam ke Google Drive, kompres foto adaptif, menu sendiri untuk Weekly Sales, Monthly Sales,
 > Weekly Genset, Monthly APAR, dan tampilan yang lebih ringan. Jalankan `supabase/migrations/20261223_013_v10_6_ringan.sql`.
@@ -44,6 +45,7 @@ fungsi-per-fungsi ke JavaScript + fungsi database Supabase.
 - `supabase/migrations/20261209_011_v10_4_issue_lampiran.sql` — v10.4: Issue SPV + lampiran. Jalankan setelah 010.
 - `supabase/migrations/20261215_012_v10_5_laporan_periodik.sql` — v10.5: Laporan Periodik (Sales + Reason Pencapaian, Genset, APAR). Jalankan setelah 011.
 - `supabase/migrations/20261223_013_v10_6_ringan.sql` — v10.6: arsip ringkas, pembersihan otomatis, backup Drive. Jalankan setelah 012.
+- `supabase/migrations/20261229_014_v10_7_routine.sql` — v10.7: tanggal berakhir Daily Routine. Jalankan setelah 013.
 - `apps-script/Code.gs` — skrip backup Google Drive. Salin dari aplikasi (Pengaturan → Backup & Arsip), karena kunci rahasianya diisi di sana.
 - `supabase/arsip_v13_v28_JANGAN_DIJALANKAN/` — SQL cabang versi lain, **jangan dijalankan**.
 - `ui/` — lapisan v10 (`v10_core.js`, `v10_pages.js`, `v10_backup.js`, `v10_week.js`, `v10_lampiran.js`, `v10_issue.js`, `v10_periodik.js`, `v10.css`, `v10_periodik.css`, `v10_6.js`, `v10_6_laporan.js`, `v10_6.css`) yang digabung ke `index.html` oleh `scripts/build_index.py`.

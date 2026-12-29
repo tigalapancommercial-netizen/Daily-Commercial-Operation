@@ -70,7 +70,7 @@ function v10IsuForm(i){var r=i==null?null:S.isu.rows[i],c=cfg(),td=S.meta.today;
     +'</div><div class="v10-mdl-act"><button class="btn" data-x="0">Batal</button><button class="btn p" data-x="1" id="iSave">💾 Simpan</button></div></div>';
   document.body.appendChild(m);v10IsuAtt();
   m.addEventListener('click',function(e){var b=e.target.closest('[data-x]');if(!b)return;if(b.dataset.x==='0'){if(S.isu.up&&!confirm('Lampiran sedang diunggah. Tutup?'))return;m.remove();return;}v10IsuSave();});
-  setTimeout(function(){$(r?'iTl':'iToko').focus();},40);}
+  setTimeout(function(){var e=$(r?'iTl':'iToko');if(e)e.focus();},40);}
 function v10IsuAtt(){var F=S.isu.form;if(!F)return;[['fotoId','iFoto'],['buktiSelesai','iBukti']].forEach(function(x){var el=$(x[1]);if(!el)return;var ids=v10Ids(F[x[0]]);
   el.innerHTML=ids.length?ids.map(function(id){return '<span class="v10-th">'+thumbs([id],56)+'<button type="button" title="Hapus lampiran" onclick="v10IsuDelAtt(\''+x[0]+'\',\''+id+'\')">✕</button></span>';}).join(''):'<span class="mu">belum ada</span>';});}
 function v10IsuDelAtt(k,id){S.isu.form[k]=v10Ids(S.isu.form[k]).filter(function(x){return x!==id;}).join(',');v10IsuAtt();}

@@ -39,6 +39,7 @@ export async function api(action, p, sesi) {
       ceklisHari: () => C.ceklisHari_(ctx, p.tanggal, p.toko),
       ceklisSet: () => C.ceklisSet_(ctx, p),
       rutinSave: () => C.rutinSave_(ctx, p.data),
+      rutinAktif: () => C.rutinAktif_(ctx, p.ids, p.aktif),
       rutinHapus: () => C.rutinHapus_(ctx, p.id),
       dsoHari: () => C.dsoHari_(ctx, p.tanggal, p.toko),
       dsoSubmit: () => C.dsoSubmit_(ctx, p),

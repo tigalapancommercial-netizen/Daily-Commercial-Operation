@@ -110,3 +110,11 @@ main .row input:not([type=checkbox]):not([type=radio]):not([type=file]),main .ro
 @media(max-width:900px){.v6-t{width:100%!important;min-width:0!important}#pIssues .issue-filters>div:has(#isStatus){grid-column:1/-1}#pPeriod .pr-bar .row>div:first-child+div:nth-last-child(2){grid-column:1/-1}}
 @media(min-width:901px) and (max-width:1250px){#issueTbl td,#issueTbl th{padding-left:3px;padding-right:3px;font-size:11.5px}#issueTbl th{font-size:9.5px;letter-spacing:0}#issueTbl .btn.s{padding:4px}}
 .v6-set label[hidden]{display:none}
+/* v10.7 Daily Routine */
+.rt-bulk{align-items:center;gap:10px;margin:8px 0}.rt-bulk[hidden]{display:none}.rt-bulk>*{flex:0 0 auto}.rt-masa{font-size:12px;font-weight:600;color:#0f766e;margin-top:2px}
+#rutinTbl input[type=checkbox]{width:18px;height:18px}
+/* v10.7: formulir & tabel Daily Routine */
+#r_semua{width:18px;height:18px;min-height:0;margin:0 4px 0 0;padding:0;vertical-align:middle;display:inline-block;flex:none}
+.modal button.btn[onclick*="rtSync"],button.btn[onclick^="S.rt.frekuensi"]{min-width:0;width:100%;white-space:normal;text-align:left;justify-content:flex-start}
+button.btn[onclick^="S.rt.frekuensi"] small{white-space:normal;line-height:1.3}
+@media(min-width:901px){#rutinTbl td,#rutinTbl th{padding-left:7px;padding-right:7px}#rutinTbl td:not(:last-child),#rutinTbl td:not(:last-child) *{white-space:normal}#rutinTbl .bdg,#rutinTbl .pill{white-space:nowrap!important}#rutinTbl td:last-child .btn{padding-left:8px;padding-right:8px}}

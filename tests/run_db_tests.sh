@@ -14,6 +14,7 @@ run supabase/migrations/20261208_010_v10_2_storage.sql && run supabase/migration
 run supabase/migrations/20261209_011_v10_4_issue_lampiran.sql && run supabase/migrations/20261209_011_v10_4_issue_lampiran.sql && echo "OK   migrasi 011 v10.4 (2x, idempotent)"
 run supabase/migrations/20261215_012_v10_5_laporan_periodik.sql && run supabase/migrations/20261215_012_v10_5_laporan_periodik.sql && echo "OK   migrasi 012 v10.5 laporan periodik (2x, idempotent)"
 run supabase/migrations/20261223_013_v10_6_ringan.sql && run supabase/migrations/20261223_013_v10_6_ringan.sql && echo "OK   migrasi 013 v10.6 ringan (2x, idempotent)"
+run supabase/migrations/20261229_014_v10_7_routine.sql && run supabase/migrations/20261229_014_v10_7_routine.sql && echo "OK   migrasi 014 v10.7 routine (2x, idempotent)"
 if [ -f supabase/data_import/20261112_007_import_data.sql ]; then
   run supabase/data_import/20261112_007_import_data.sql && run supabase/data_import/20261112_007_import_data.sql && echo "OK   impor data 007 (2x, tanpa duplikat)"
 fi

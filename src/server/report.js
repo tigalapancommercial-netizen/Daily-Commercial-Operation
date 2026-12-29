@@ -3,7 +3,7 @@ import { today_, addDays_, daysBetween_, hm_, mustMaster_ } from './util.js';
 import { getCfg_, tokoAktif_, rutinBerlaku_, list_, issueList_, isuList_ } from './core.js';
 
 // Kolom yang benar-benar dipakai hitungan skor/notifikasi (v10.6). Database lama mengabaikan "cols" dan mengirim semua kolom.
-const K_MASALAH = ['tanggal', 'toko', 'masalah', 'status', 'due_date'], K_CEKLIS = ['tanggal', 'toko', 'status', 'validasi'],
+const K_MASALAH = ['tanggal', 'toko', 'masalah', 'status', 'due_date'], K_CEKLIS = ['tanggal', 'toko', 'status', 'validasi', 'rutin_id'],
   K_DSO = ['tanggal', 'toko', 'form', 'validasi', 'sla_submit'], K_VISIT = ['tanggal', 'toko', 'final_score', 'rating', 'validasi'];
 
 // dataSemua_ Code.gs — dibaca per kebutuhan rentang tanggal agar ringan
@@ -24,6 +24,11 @@ async function data_(ctx, opt) {
   return { masalah, rutin, ceklis, dso: dsoAll, visit, jadwal };
 }
 
+// Checklist satu toko per hari. Item yang sudah dicentang tetap dihitung walau routine-nya kemudian dimatikan/dihapus, sehingga tidak lebih dari 100%.
+function ck_(D, tgl, toko) {
+  const jadwal = new Set(D.rutin.filter((r) => rutinBerlaku_(r, tgl, toko)).map((r) => r.id)), selesai = D.ceklis.filter((c) => c.tanggal === tgl && c.toko === toko && c.status === 'Selesai');
+  return { tot: jadwal.size + selesai.filter((c) => !jadwal.has(c.rutinId)).length, done: selesai.length };
+}
 export async function tracking_(ctx, from, to, tokoF) {
   const me = ctx.me, cfg = await getCfg_(ctx), td = today_(); to = to || td; from = from || addDays_(to, -6); if (daysBetween_(from, to) > 31) from = addDays_(to, -30);
   let tokoList = me.isMgr ? await tokoAktif_(ctx) : [me.toko]; if (me.isMgr && tokoF && tokoF !== 'SEMUA') tokoList = [tokoF];
@@ -33,7 +38,7 @@ export async function tracking_(ctx, from, to, tokoF) {
   tokoList.forEach((t) => {
     grid[t] = {}; const agg = { ckD: 0, ckT: 0, lapor: 0, dsoS: 0, dsoOT: 0, dsoA: 0, dsoExp: 0 };
     dates.forEach((dt) => {
-      const tot = D.rutin.filter((r) => rutinBerlaku_(r, dt, t)).length, done = D.ceklis.filter((c) => c.tanggal === dt && c.toko === t && c.status === 'Selesai').length;
+      const { tot, done } = ck_(D, dt, t);
       const ms = D.masalah.filter((m) => m.tanggal === dt && m.toko === t);
       const dso = {}; D.dso.filter((x) => x.tanggal === dt && x.toko === t).forEach((x) => { dso[x.form] = (x.validasi === 'Approved' ? 'A' : x.validasi === 'Rejected' ? 'R' : 'S') + (x.slaSubmit === 'Terlambat' ? '!' : ''); });
       grid[t][dt] = { ckTot: tot, ckDone: done, msLapor: ms.length, msNihil: ms.some((m) => /^nihil$/i.test(String(m.masalah).trim())), dso };
@@ -54,13 +59,13 @@ export async function tracking_(ctx, from, to, tokoF) {
   const jd = D.jadwal.filter((j) => j.tanggal === td && tokoList.indexOf(j.toko) >= 0).sort((a, b) => (a.jamMulai < b.jamMulai ? -1 : 1));
   return { from, to, dates, toko: tokoList, grid, score, forms: cfg.dsoForms, bobot: cfg.bobot,
     visit: { n: visR.length, avg: visR.length ? Math.round(visR.reduce((a, v) => a + (+v.finalScore || 0), 0) / visR.length) : null, rating: rd, pending: D.visit.filter((v) => !v.validasi).length },
-    rutinAktif: D.rutin.filter((r) => r.aktif !== 'N').length, jadwalHariIni: jd,
+    rutinAktif: D.rutin.filter((r) => r.aktif !== 'N' && !(r.akhir && r.akhir < td)).length, jadwalHariIni: jd,
     jadwalMinggu: D.jadwal.filter((j) => j.tanggal >= td && j.tanggal <= addDays_(td, 6) && tokoList.indexOf(j.toko) >= 0).length };
 }
 
 function pendingToko_(t, td, D, cfg) {
   const open = (r) => r.status !== 'Selesai' && r.status !== 'Dibatalkan', ms = D.masalah.filter((r) => r.toko === t);
-  const ckTot = D.rutin.filter((r) => rutinBerlaku_(r, td, t)).length, ckDone = D.ceklis.filter((c) => c.tanggal === td && c.toko === t && c.status === 'Selesai').length;
+  const { tot: ckTot, done: ckDone } = ck_(D, td, t);
   const h = hm_().split(':'), nowMin = (+h[0]) * 60 + (+h[1]), dsoToday = D.dso.filter((x) => x.tanggal === td && x.toko === t);
   const dsoBelum = cfg.dsoForms.filter((f) => { const bm = f.batas.split(':'); return nowMin > (+bm[0]) * 60 + (+bm[1]) && !dsoToday.some((x) => x.form === f.id); }).map((f) => f.nama);
   const dsoRejected = dsoToday.filter((x) => x.validasi === 'Rejected').map((x) => x.form);
@@ -123,10 +128,10 @@ export async function storeSummary_(ctx, date) {
   const f = { tanggal: day };
   const D = await data_(ctx, { masalah: f, ceklis: f, dso: f, visit: f, jadwal: f }), cfg = await getCfg_(ctx), issues = me.isMgr ? await ctx.read('VISIT_ISSUE', { belumTuntas: true, cols: ['toko', 'status', 'validasi'] }) : [];
   return stores.map((t) => {
-    const c = D.ceklis.filter((x) => x.tanggal === day && x.toko === t), r = D.rutin.filter((x) => rutinBerlaku_(x, day, t));
-    const done = c.filter((x) => x.status === 'Selesai').length, dso = D.dso.filter((x) => x.tanggal === day && x.toko === t), ms = D.masalah.filter((x) => x.tanggal === day && x.toko === t && String(x.masalah || '').trim());
+    const c = D.ceklis.filter((x) => x.tanggal === day && x.toko === t), { tot, done } = ck_(D, day, t);
+    const dso = D.dso.filter((x) => x.tanggal === day && x.toko === t), ms = D.masalah.filter((x) => x.tanggal === day && x.toko === t && String(x.masalah || '').trim());
     const visits = D.visit.filter((x) => x.tanggal === day && x.toko === t), plans = D.jadwal.filter((x) => x.tanggal === day && x.toko === t && x.status !== 'Batal');
-    return { toko: t, tanggal: day, checklist: { total: r.length, done, valid: c.filter((x) => x.validasi === 'Y').length },
+    return { toko: t, tanggal: day, checklist: { total: tot, done, valid: c.filter((x) => x.validasi === 'Y').length },
       dso: { total: cfg.dsoForms.length, submitted: dso.length, approved: dso.filter((x) => x.validasi === 'Approved').length },
       masalah: { lapor: ms.length, nihil: ms.some((x) => /^nihil$/i.test(String(x.masalah).trim())), open: ms.filter((x) => x.status !== 'Selesai' && x.status !== 'Dibatalkan').length },
       visit: { planned: plans.length, completed: visits.length }, issues: { pending: issues.filter((x) => x.toko === t && x.status !== 'Dibatalkan' && (x.status !== 'Selesai' || x.validasi !== 'Y')).length } };

@@ -57,7 +57,7 @@ async def idle(pg, extra=250):
 
 async def crawl(browser, user):
     vw = {'width': 390, 'height': 844} if MOBILE else {'width': 1366, 'height': 860}
-    ctx = await browser.new_context(viewport=vw, is_mobile=MOBILE, has_touch=MOBILE, accept_downloads=True)
+    ctx = await browser.new_context(timezone_id='Asia/Makassar', locale='id-ID', viewport=vw, is_mobile=MOBILE, has_touch=MOBILE, accept_downloads=True)
     pg = await ctx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append('PAGEERROR ' + str(e)))
     pg.on('console', lambda m: errs.append('CONSOLE ' + m.text) if m.type == 'error' and 'favicon' not in m.text else None)
@@ -77,7 +77,7 @@ async def crawl(browser, user):
         report.append({'role': role, 'menu': m, 'el': 'NAV ' + m, 'ok': (sig['tab'] == m or (m.startswith('pr_') and sig['tab'] == 'period')) and not errs[n0:], 'errors': errs[n0:], 'got': sig['tab']})
     seen = {}
     for m in menus:
-        reset = "(m) => { document.querySelectorAll('.modal.on').forEach(x => x.classList.remove('on')); document.querySelectorAll('.v10-mdl,.v6-sheet').forEach(x => x.remove()); S.dashTab = 'ringkasan'; S.pr && (S.pr.sum.date = '', S.pr.tab = 'kepatuhan'); S.ckMode = S.dsMode = 'isi'; if (isMgr()) { $('ckToko').value = 'SEMUA'; $('dsToko').value = 'SEMUA'; } S.jdView = 'week'; try { $('notifBox').classList.remove('on'); } catch (e) {} document.querySelectorAll('[data-crawl]').forEach(e => delete e.dataset.crawl); go(m); }"
+        reset = "(m) => { document.querySelectorAll('.modal.on').forEach(x => x.classList.remove('on')); document.querySelectorAll('.v10-mdl,.v6-sheet').forEach(x => x.remove()); S.dashTab = 'ringkasan'; S.pr && (S.pr.sum.date = '', S.pr.tab = 'kepatuhan'); S.ckMode = S.dsMode = 'isi'; S.rtSt = 'aktif'; S.jdView = 'week'; S.jdStart = ''; if (isMgr()) { $('ckToko').value = 'SEMUA'; $('dsToko').value = 'SEMUA'; } S.jdView = 'week'; try { $('notifBox').classList.remove('on'); } catch (e) {} document.querySelectorAll('[data-crawl]').forEach(e => delete e.dataset.crawl); go(m); }"
         await pg.evaluate(reset, m); await idle(pg, 500)
         base_items = await pg.evaluate(LIST, SKIP)
         for it in base_items:

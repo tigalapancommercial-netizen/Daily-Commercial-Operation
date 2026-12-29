@@ -1,3 +1,15 @@
+# v10.7 — 29 Desember 2026 (Daily Routine & perbaikan formulir)
+
+- Daily Routine: pilihan **Nonaktif** sebelumnya selalu tersimpan sebagai Aktif. Sudah diperbaiki, ditambah tombol **Nonaktifkan / Aktifkan** per baris dan untuk beberapa routine sekaligus.
+- Daily Routine: **Mulai** dan **Berakhir tanggal** untuk semua frekuensi. Lewat tanggal berakhir, routine berhenti sendiri dan masuk tab **Periode selesai**. Riwayat dan skor hari sebelumnya tidak berubah.
+- Daily Routine: isi formulir tidak hilang saat frekuensi diganti.
+- Skor checklist tidak bisa lebih dari 100% setelah routine dimatikan atau dihapus.
+- Rekap Masalah: status massal yang dibuka lagi dari Selesai mengosongkan tanggal selesai dan progress 100%.
+- Visiting dan Dashboard tidak lagi ikut tersaring oleh filter Rekap Masalah yang sedang tersembunyi.
+- Issue Visit: perubahan teks Masalah tersimpan. SPV tetap bisa mengubah visit walau salah satu issue-nya sudah divalidasi.
+- Mengedit data lama tidak mengganti kategori, status, PIC, atau toko yang sudah tidak ada di daftar pilihan.
+- SQL baru: `20261229_014_v10_7_routine.sql`. Uji baru: `tests/ui_forms_probe.py`, `tests/ui_aksi_probe.py`.
+
 # v10.6.1 — 23 Desember 2026 (foto langsung dilepas setelah tersalin)
 
 - Foto dilepas dari Supabase dalam putaran yang sama setelah ukuran dan MD5 salinannya di Drive cocok. Sebelumnya menunggu umur atau batas ukuran, dan tidak pernah kebagian waktu selama antrean salin masih ada.
