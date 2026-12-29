@@ -1,13 +1,37 @@
 // Titik masuk: memasang "server" (port Code.gs) di browser untuk UI referensi Apps Script.
 import { CONFIGURED, photoUrl, fileUrl, serverNow } from './db.js';
 import { buildXlsx, downloadBytes } from './xlsx.js';
-import { api, logoutToken, ping, A } from './server/index.js';
+import { api, logoutToken, ping, A, BACA } from './server/index.js';
 
 const token = () => (window.S && window.S.me && window.S.me.token) || '';
 const toastSafe = (m, err) => { try { window.toast(m, err); } catch (e) { alert(m); } };
 
 // Sama seperti google.script.run: argumen diserialisasi (salinan), hasil berupa string JSON
-window.__dcoApi = (action, p, sesi) => api(action, JSON.parse(JSON.stringify(p == null ? {} : p)), sesi);
+// v10.8: hasil baca terakhir disimpan di memori. Saat menu dibuka lagi (window.__dcoNav aktif) hasil itu langsung ditampilkan,
+// sementara data terbaru tetap diambil; bila berbeda, layar diberi tahu lewat window.__dcoBaru. Semua dikosongkan setelah ada perubahan data.
+const ingat = new Map(); let babak = 0;
+const lupa = () => { babak++; ingat.clear(); };
+const TETAP = { uploadFoto: 1, fotoB64: 1, fotoLokasi: 1, version: 1, meta: 1, photoGc: 1, autoRun: 1, exportData: 1, arsipStatus: 1 };
+window.__dcoLupa = lupa;
+window.__dcoApi = (action, p, sesi) => {
+  p = JSON.parse(JSON.stringify(p == null ? {} : p));
+  if (!BACA.has(action)) {
+    if (!TETAP[action]) lupa();
+    return api(action, p, sesi).finally(() => { if (!TETAP[action]) lupa(); });
+  }
+  const k = [sesi, action, JSON.stringify(p)].join('|'), ada = ingat.get(k), b = babak, nav = Date.now() < (window.__dcoNav || 0);
+  if (ada && nav && window.__dcoPakai && Date.now() - ada.t < 60000) return Promise.resolve(ada.raw);
+  const baru = api(action, p, sesi).then((raw) => {
+    if (b === babak) {
+      ingat.delete(k);
+      if (raw.indexOf('{"ok":true') === 0 && raw.length < 1500000) { ingat.set(k, { raw, t: Date.now() }); if (ingat.size > 40) ingat.delete(ingat.keys().next().value); }
+    }
+    return raw;
+  });
+  if (!ada || !nav) return baru;
+  if (window.__dcoTunggu) window.__dcoTunggu(baru.then((raw) => b === babak && raw !== ada.raw, () => true));
+  return Promise.resolve(ada.raw);
+};
 window.__dcoFotoUrl = (id, w) => photoUrl(id, w);
 // v10.4: URL lampiran (PDF/Excel/Word…), export Excel, kompres lampiran non-foto (modul dimuat saat dibutuhkan)
 window.__dcoFileUrl = (id, dl) => fileUrl(id, dl);
@@ -23,7 +47,7 @@ window.__dcoBackup = (id) => {
 // Keluar: cabut sesi di server juga
 if (typeof window.logout === 'function') {
   const orig = window.logout;
-  window.logout = function () { const t = token(); if (t) logoutToken(t); const pin = document.getElementById('lPin'); if (pin) { pin.value = ''; pin.type = 'password'; } return orig.apply(this, arguments); };
+  window.logout = function () { lupa(); const t = token(); if (t) logoutToken(t); const pin = document.getElementById('lPin'); if (pin) { pin.value = ''; pin.type = 'password'; } return orig.apply(this, arguments); };
 }
 
 if (!CONFIGURED) {

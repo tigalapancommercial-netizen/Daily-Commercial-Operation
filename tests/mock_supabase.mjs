@@ -1,6 +1,7 @@
 // Server uji lokal: meniru endpoint Supabase yang dipakai aplikasi (PostgREST /rest/v1/rpc + Storage)
 // di atas PostgreSQL lokal, SEMUA query dijalankan sebagai role "anon" (RLS & GRANT berlaku seperti di Supabase).
 // Juga menyajikan folder dist/ (hasil build). Pemakaian: node tests/mock_supabase.mjs <port> <database> <distDir>
+import zlib from 'node:zlib';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -25,6 +26,7 @@ async function asAnon(sql, params) {
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS' };
 function send(res, status, body, headers) {
   const isBuf = Buffer.isBuffer(body);
+  if (!isBuf && res.gz) { body = zlib.gzipSync(JSON.stringify(body)); res.writeHead(status, Object.assign({ 'Content-Type': 'application/json', 'Content-Encoding': 'gzip' }, cors, headers || {})); return res.end(body); }
   res.writeHead(status, Object.assign({ 'Content-Type': isBuf ? 'application/octet-stream' : 'application/json' }, cors, headers || {}));
   res.end(isBuf ? body : JSON.stringify(body));
 }
@@ -32,6 +34,7 @@ const readBody = (req) => new Promise((ok) => { const ch = []; req.on('data', (c
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.mjs': 'text/javascript', '.pdf': 'application/pdf', '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', '.xls': 'application/vnd.ms-excel', '.csv': 'text/csv', '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', '.doc': 'application/msword', '.pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation', '.txt': 'text/plain' };
 
 http.createServer(async (req, res) => {
+  res.gz = /gzip/.test(req.headers['accept-encoding'] || '');   // seperti Supabase & GitHub Pages
   const u = new URL(req.url, 'http://x');
   if (req.method === 'OPTIONS') return send(res, 204, {});
   try {
@@ -95,7 +98,8 @@ http.createServer(async (req, res) => {
     if (!fp.startsWith(DIST)) return send(res, 403, {});
     if (fs.existsSync(fp) && fs.statSync(fp).isDirectory()) fp = path.join(fp, 'index.html');
     if (!fs.existsSync(fp)) return send(res, 404, { message: 'not found' });
-    res.writeHead(200, { 'Content-Type': MIME[path.extname(fp)] || 'application/octet-stream' }); res.end(fs.readFileSync(fp));
+    const teks = res.gz && /\.(html|js|mjs|css|json)$/.test(fp), isi = fs.readFileSync(fp);
+    res.writeHead(200, Object.assign({ 'Content-Type': MIME[path.extname(fp)] || 'application/octet-stream' }, teks ? { 'Content-Encoding': 'gzip' } : {})); res.end(teks ? zlib.gzipSync(isi) : isi);
   } catch (e) {
     send(res, 400, { code: e.code || 'P0001', message: e.message, details: null, hint: null });
   }

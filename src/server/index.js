@@ -1,7 +1,7 @@
 // Dispatcher api(action, p, sesi) — sama persis dengan fungsi api() di Code.gs v6.
 // Hasil berupa string JSON {ok,data} / {ok:false,error} seperti google.script.run.
 import { rpc, setServerNow } from '../db.js';
-import { Ctx, auth_, forgetToken } from './ctx.js';
+import { Ctx, auth_, ingatMe, forgetToken, lupaBersama } from './ctx.js';
 import * as C from './core.js';
 import * as R from './report.js';
 import * as A from './admin.js';
@@ -10,12 +10,16 @@ import * as P from './period.js';
 async function login_(username, pin) {
   const r = await rpc('dco_login', { p_username: String(username || ''), p_pin: String(pin == null ? '' : pin) });
   if (!r || !r.ok) throw new Error((r && r.error) || 'Username atau PIN salah');
+  if (r.data && r.data.token) ingatMe(r.data);
   return r.data;
 }
 
 // Setelah aksi yang bisa menghapus / mengganti foto, file lama di Storage ikut dibersihkan (latar belakang)
 const GC_AFTER = new Set(['isuSave', 'isuHapus', 'update', 'add', 'bulk', 'ceklisSet', 'dsoSubmit', 'dsoPatch', 'dsoHapus', 'visitSave', 'visitHapus', 'issueUpdate',
   'rutinSave', 'rutinHapus', 'jadwalHapus', 'periodSubmit', 'defHapus', 'backup', 'backupDelete', 'wipe', 'fixDates', 'meta']);
+// Aksi yang hanya membaca (v10.8). Selain ini dianggap mengubah data, sehingga salinan bersama dikosongkan.
+export const BACA = new Set(['list', 'tracking', 'notif', 'storeSummary', 'issueList', 'ceklisHari', 'dsoHari', 'isuList', 'periodList', 'periodSummary', 'photoList']);
+const BACA_LAIN = new Set(['meta', 'version', 'fotoB64', 'fotoLokasi', 'uploadFoto', 'exportData', 'dataCheck', 'arsipStatus', 'storageUsage', 'backupList', 'photoGc', 'autoRun']);
 let gcTimer = null;
 function scheduleGc_(ctx) { clearTimeout(gcTimer); gcTimer = setTimeout(() => { A.photoGc_(ctx).catch(() => {}); }, 2500); }
 
@@ -23,7 +27,10 @@ export async function api(action, p, sesi) {
   try {
     p = p || {};
     if (action === 'login') return JSON.stringify({ ok: true, data: await login_(p.username, p.pin) });
-    const me = await auth_(sesi), ctx = new Ctx(me, sesi);
+    const awal = action === 'meta' ? new Ctx(null, sesi, 0) : null, siap = awal && awal.prefetch(C.META_BACA);   // dibaca bersamaan dengan cek sesi
+    const me = await auth_(sesi), ctx = awal || new Ctx(me, sesi, BACA.has(action) ? 1 : 0), ubah = !BACA.has(action) && !BACA_LAIN.has(action);
+    if (awal) { ctx.me = me; await siap; }
+    if (ubah) lupaBersama();
     const fn = {
       meta: () => C.meta_(ctx),
       list: () => C.list_(ctx, p.type, p.filter),
@@ -57,6 +64,7 @@ export async function api(action, p, sesi) {
       uploadFoto: () => A.uploadFoto_(ctx, p.dataUrl, p.nama),
       fotoB64: () => A.fotoB64_(p.id),
       cfgSave: () => A.cfgSave_(ctx, p.key, p.value),
+      contohSave: () => A.contohSave_(ctx, p),
       defSave: () => A.defSave_(ctx, p.type, p.data),
       defHapus: () => A.defHapus_(ctx, p.type, p.id),
       addToko: () => A.addToko_(ctx, p.nama, p.area),
@@ -100,7 +108,7 @@ export async function api(action, p, sesi) {
       periodSummary: () => P.summary_(ctx, p),
     }[action];
     if (!fn) throw new Error('Aksi tidak dikenal: ' + action);
-    const data = await fn();
+    let data; try { data = await fn(); } finally { if (ubah) lupaBersama(); }
     if (GC_AFTER.has(action)) scheduleGc_(ctx);
     return JSON.stringify({ ok: true, data });
   } catch (e) {

@@ -1,3 +1,11 @@
+# v10.8 — 29 Desember 2026 (Contoh visual & kecepatan menu)
+
+- Tiap foto yang diminta di Weekly/Monthly Sales, Weekly Genset, Monthly APAR, dan keempat form Daily Store Operation punya tombol **Lihat contoh**: gambar contoh, apa yang harus terlihat, dan apa yang dihindari. Tombol **Lihat contoh laporan** menampilkan semua contoh sekaligus contoh isiannya.
+- Master bisa mengganti ilustrasi dengan foto asli toko dan menambah catatan. Disimpan di pengaturan `contoh`; tidak perlu SQL baru.
+- Menu yang pernah dibuka langsung tampil dari data terakhir, lalu diperbarui sendiri bila ada perubahan. Isian yang sedang diketik tidak ditimpa.
+- Login, Dashboard, Checklist, Analitik, dan Rekap Masalah lebih sedikit bolak-balik ke server.
+- Uji baru: `tests/ui_v108_probe.py`.
+
 # v10.7 — 29 Desember 2026 (Daily Routine & perbaikan formulir)
 
 - Daily Routine: pilihan **Nonaktif** sebelumnya selalu tersimpan sebagai Aktif. Sudah diperbaiki, ditambah tombol **Nonaktifkan / Aktifkan** per baris dan untuk beberapa routine sekaligus.

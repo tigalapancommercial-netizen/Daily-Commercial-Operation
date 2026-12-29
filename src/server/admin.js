@@ -22,6 +22,19 @@ export async function cfgSave_(ctx, key, value) {
   await ctx.save('CONFIG', [{ key, value: JSON.stringify(value) }], 'upsert');
   return getCfg_(ctx);
 }
+// Foto contoh laporan (v10.8): { 'WEEKLY_GENSET:oil': { foto, ket }, 'DSO:FD-001': {...} }. Digabung dengan data terbaru agar perubahan Master lain tidak tertimpa.
+export async function contohSave_(ctx, p) {
+  mustMaster_(ctx.me); const key = String(p.key || '');
+  if (!/^(WEEKLY_SALES|MONTHLY_SALES|WEEKLY_GENSET|MONTHLY_APAR|DSO):[\w-]{1,40}$/.test(key)) throw new Error('Contoh tidak dikenal');
+  if (p.foto && !IMAGE_PATH_RE.test(p.foto)) throw new Error('Foto contoh tidak valid');
+  const c = Object.assign({}, (await getCfg_(ctx)).contoh), x = Object.assign({}, c[key]), def = (await ctx.read('FORM_DEF')).map((d) => 'DSO:' + d.id);
+  if (p.foto != null) x.foto = p.foto; if (p.ket != null) x.ket = String(p.ket).slice(0, 200);
+  ['foto', 'ket'].forEach((k) => { if (!x[k]) delete x[k]; });
+  if (Object.keys(x).length) c[key] = x; else delete c[key];
+  Object.keys(c).forEach((k) => { if (k.indexOf('DSO:') === 0 && def.indexOf(k) < 0) delete c[k]; });   // item form sudah dihapus
+  await ctx.save('CONFIG', [{ key: 'contoh', value: JSON.stringify(c) }], 'upsert');
+  return c;
+}
 export async function defSave_(ctx, type, d) {
   mustMaster_(ctx.me); d = d || {}; if (['FORM_DEF', 'VISIT_DEF'].indexOf(type) < 0) throw new Error('Tipe salah');
   const keys = keys_(type), r = {};

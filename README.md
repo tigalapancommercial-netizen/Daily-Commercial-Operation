@@ -1,5 +1,6 @@
 # Daily Operation Commercial — Assignment Checklist Store (v10.6, Supabase)
 
+> **v10.8:** contoh visual di tiap laporan dan menu tampil seketika. Tidak ada SQL baru setelah 014.
 > **v10.7:** Daily Routine punya tanggal berakhir dan nonaktif otomatis. Jalankan `supabase/migrations/20261229_014_v10_7_routine.sql`.
 > **v10.6.1:** foto langsung dilepas dari Supabase setelah salinannya di Drive cocok, penyalinan lebih cepat, data aktif 30 hari.
 > **v10.6:** pembersihan data & foto otomatis, backup tiap jam ke Google Drive, kompres foto adaptif, menu sendiri untuk Weekly Sales, Monthly Sales,

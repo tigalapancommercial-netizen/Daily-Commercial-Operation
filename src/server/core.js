@@ -10,8 +10,9 @@ export async function getCfg_(ctx) {
 }
 export async function tokoAktif_(ctx) { return (await ctx.read('TOKO')).filter((r) => String(r.aktif).toUpperCase() !== 'N').map((r) => r.nama); }
 
+export const META_BACA = [['CONFIG'], ['USERS'], ['FORM_DEF'], ['VISIT_DEF'], ['TOKO']];
 export async function meta_(ctx) {
-  await ctx.prefetch([['CONFIG'], ['USERS'], ['FORM_DEF'], ['VISIT_DEF'], ['TOKO']]);
+  await ctx.prefetch(META_BACA);
   const me = ctx.me, cfg = await getCfg_(ctx), users = await ctx.read('USERS');
   const fd = (await ctx.read('FORM_DEF')).sort((a, b) => ((a.form + pad_(a.urutan, 3)) < (b.form + pad_(b.urutan, 3)) ? -1 : 1));
   return {
@@ -166,8 +167,9 @@ export function rutinBerlaku_(rt, tgl, toko) {
 }
 export async function ceklisHari_(ctx, tgl, toko) {
   const me = ctx.me; tgl = tgl || today_(); toko = me.isMgr ? toko : me.toko; if (!toko || toko === 'SEMUA') throw new Error('Pilih toko');
-  const rutin = (await ctx.read('RUTIN')).filter((r) => rutinBerlaku_(r, tgl, toko)), real = {};
-  (await ctx.read('CEKLIS', { tanggal: tgl, toko })).forEach((c) => { if (c.tanggal === tgl && c.toko === toko) real[c.rutinId] = c; });
+  const [semua, isi] = await Promise.all([ctx.read('RUTIN'), ctx.read('CEKLIS', { tanggal: tgl, toko })]);
+  const rutin = semua.filter((r) => rutinBerlaku_(r, tgl, toko)), real = {};
+  isi.forEach((c) => { if (c.tanggal === tgl && c.toko === toko) real[c.rutinId] = c; });
   return rutin.map((r) => { const c = real[r.id] || {}; return { rutinId: r.id, judul: r.judul, deskripsi: r.deskripsi, kategori: r.kategori, prioritas: r.prioritas, pic: r.pic, frekuensi: r.frekuensi,
     id: c.id || '', status: c.status || 'Belum', jam: c.jam || '', catatan: c.catatan || '', fotoId: c.fotoId || '', validasi: c.validasi || '', validasiOleh: c.validasiOleh || '' }; });
 }

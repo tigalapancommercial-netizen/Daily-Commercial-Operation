@@ -126,7 +126,7 @@ export async function exportData_(ctx, module, f) {
 export async function storeSummary_(ctx, date) {
   const me = ctx.me, day = /^\d{4}-\d{2}-\d{2}$/.test(String(date || '')) ? date : today_(), stores = me.isMgr ? await tokoAktif_(ctx) : [me.toko];
   const f = { tanggal: day };
-  const D = await data_(ctx, { masalah: f, ceklis: f, dso: f, visit: f, jadwal: f }), cfg = await getCfg_(ctx), issues = me.isMgr ? await ctx.read('VISIT_ISSUE', { belumTuntas: true, cols: ['toko', 'status', 'validasi'] }) : [];
+  const [D, issues] = await Promise.all([data_(ctx, { masalah: f, ceklis: f, dso: f, visit: f, jadwal: f }), me.isMgr ? ctx.read('VISIT_ISSUE', { belumTuntas: true, cols: ['toko', 'status', 'validasi'] }) : []]), cfg = await getCfg_(ctx);
   return stores.map((t) => {
     const c = D.ceklis.filter((x) => x.tanggal === day && x.toko === t), { tot, done } = ck_(D, day, t);
     const dso = D.dso.filter((x) => x.tanggal === day && x.toko === t), ms = D.masalah.filter((x) => x.tanggal === day && x.toko === t && String(x.masalah || '').trim());
