@@ -81,3 +81,11 @@ echo "L. v10.15 — status pengisian & notifikasi HP"
 E2E_URL=http://localhost:$PORT DB=${DB}_v1015 python3 tests/ui_v1015_probe.py
 setup_db ${DB}_push
 node tests/pengingat_test.mjs ${DB}_push
+# Uji v10.18: filter Hari ini, angka penuh, isian dan beberapa tanggal di menu Import
+kill $MOCK 2>/dev/null || true; sleep 0.5
+setup_db ${DB}_v1018
+node tests/mock_supabase.mjs $PORT ${DB}_v1018 dist > /tmp/dco_mock_v1018.log 2>&1 &
+MOCK=$!
+sleep 1.5
+echo "M. v10.18 — Hari ini, angka penuh, import beberapa tanggal"
+E2E_URL=http://localhost:$PORT DB=${DB}_v1018 python3 tests/ui_v1018_probe.py

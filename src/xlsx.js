@@ -92,11 +92,18 @@ export function readTable(u8) {
     }
     out[out.length - 1].push(sel); return [out];
   }
-  const files = unzipSync(u8, { filter: (f) => /^xl\/(worksheets\/[^/]+|sharedStrings)\.xml$/.test(f.name) && f.originalSize < 3e7 });
+  const files = unzipSync(u8, { filter: (f) => /^xl\/(worksheets\/[^/]+\.xml|sharedStrings\.xml|workbook\.xml|_rels\/workbook\.xml\.rels)$/.test(f.name) && f.originalSize < 3e7 });
   const xml = (k) => new DOMParser().parseFromString(strFromU8(files[k]), 'application/xml'), tag = (n, t) => Array.from(n.getElementsByTagNameNS('*', t));
   const teks = (n) => tag(n, 't').filter((x) => x.parentNode.localName !== 'rPh').map((x) => x.textContent).join('');
   const ss = files['xl/sharedStrings.xml'] ? tag(xml('xl/sharedStrings.xml'), 'si').map(teks) : [];
-  return Object.keys(files).filter((k) => k.indexOf('worksheets/') > 0).sort((a, b) => parseInt(a.replace(/\D/g, ''), 10) - parseInt(b.replace(/\D/g, ''), 10)).map((k) => tag(xml(k), 'row').map((r) => {
+  // nama lembar (v10.18): dipakai import saat satu file berisi satu lembar per tanggal
+  const nama = {};
+  try {
+    const rel = {}; tag(xml('xl/_rels/workbook.xml.rels'), 'Relationship').forEach((r) => { rel[r.getAttribute('Id')] = 'xl/' + r.getAttribute('Target').replace(/^\/?xl\/|^\.\//, ''); });
+    tag(xml('xl/workbook.xml'), 'sheet').forEach((s) => { const id = Array.from(s.attributes).find((a) => a.localName === 'id' && a.name !== 'id'); if (id) nama[rel[id.value]] = s.getAttribute('name'); });
+  } catch (e) { /* tanpa nama lembar */ }
+  const kunci = Object.keys(files).filter((k) => /worksheets\/[^/]+\.xml$/.test(k)).sort((a, b) => parseInt(a.replace(/\D/g, ''), 10) - parseInt(b.replace(/\D/g, ''), 10));
+  const hasil = kunci.map((k) => tag(xml(k), 'row').map((r) => {
     const out = []; let kol = -1;
     tag(r, 'c').forEach((c) => {
       const ref = (c.getAttribute('r') || '').replace(/\d/g, ''), t = c.getAttribute('t'), v = tag(c, 'v')[0];
@@ -106,4 +113,5 @@ export function readTable(u8) {
     });
     return out;
   }));
+  hasil.nama = kunci.map((k) => nama[k] || ''); return hasil;
 }
