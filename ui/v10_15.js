@@ -31,7 +31,7 @@ function isiBan(){var el=$('isBan'),L;if(!S.me||isMgr()){if(el)el.remove();retur
 // ---------- SPV & Master: panel di dashboard ----------
 function isiChip(cls,teks,k,toko,x){return '<button type="button" class="is-chip '+cls+'" onclick=\'isiKe('+esc(JSON.stringify(k))+','+esc(JSON.stringify(toko))+','+esc(JSON.stringify(x||{}))+')\'>'+esc(teks)+'</button>';}
 function isiBaris(t){var B=isiButir(t),j=function(k){return B.filter(function(b){return b.k===k;})[0];},s=t.sales,sj=j('sales'),dj=j('dso'),pj=j('periodik'),n=t.dso.filter(function(f){return f.isi;}).length,pn=t.periodik.filter(function(p){return p.isi;}).length,ck=t.ceklis,h;
-  h=isiChip(sj?'r':'g',sj?sj.teks+' kosong':'Sales ✓','sales',t.toko,sj)+isiChip(dj?'r':n>=t.dso.length?'g':'n','DSO '+n+'/'+t.dso.length,'dso',t.toko,dj)
+  h=isiChip(sj?'r':'g',sj?sj.teks+' kosong'+(sj.n>1?' ('+sj.n+' hari)':''):'Sales ✓','sales',t.toko,sj)+isiChip(dj?'r':n>=t.dso.length?'g':'n','DSO '+n+'/'+t.dso.length,'dso',t.toko,dj)
    +(ck.total?isiChip(ck.isi>=ck.total?'g':j('ceklis')?'r':'n','Checklist '+ck.isi+'/'+ck.total,'ceklis',t.toko):'')+isiChip(t.briefing?'g':j('briefing')?'r':'n',t.briefing?'Briefing ✓':'Briefing belum','briefing',t.toko)
    +isiChip(pj?'r':pn>=t.periodik.length?'g':'n','Periodik '+pn+'/'+t.periodik.length,'periodik',t.toko);
   if(t.kpi&&t.kpi.total)h+=isiChip(t.kpi.kurang?'r':'g','KPI bulan lalu '+(t.kpi.total-t.kpi.kurang)+'/'+t.kpi.total,'kpi',t.toko,{bulan:t.kpi.bulan});
