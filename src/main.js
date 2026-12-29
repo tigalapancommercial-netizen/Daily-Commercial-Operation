@@ -2,6 +2,7 @@
 import { CONFIGURED, photoUrl, fileUrl, serverNow } from './db.js';
 import { buildXlsx, downloadBytes, readTable } from './xlsx.js';
 import { api, logoutToken, ping, A, BACA } from './server/index.js';
+import { pantau } from './pembaruan.js';
 
 const token = () => (window.S && window.S.me && window.S.me.token) || '';
 const toastSafe = (m, err) => { try { window.toast(m, err); } catch (e) { alert(m); } };
@@ -17,7 +18,7 @@ window.__dcoApi = (action, p, sesi) => {
   p = JSON.parse(JSON.stringify(p == null ? {} : p));
   if (!BACA.has(action)) {
     if (!TETAP[action]) lupa();
-    return api(action, p, sesi).finally(() => { if (!TETAP[action]) lupa(); });
+    return pantau(api(action, p, sesi), !TETAP[action]).finally(() => { if (!TETAP[action]) lupa(); });
   }
   const k = [sesi, action, JSON.stringify(p)].join('|'), ada = ingat.get(k), b = babak, nav = Date.now() < (window.__dcoNav || 0);
   if (ada && nav && window.__dcoPakai && Date.now() - ada.t < 60000) return Promise.resolve(ada.raw);

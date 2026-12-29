@@ -1,5 +1,6 @@
 # Daily Operation Commercial — Assignment Checklist Store (v10.11, Supabase)
 
+> **v10.12:** aplikasi memuat ulang sendiri saat ada versi baru, dan file SQL baru dijalankan otomatis lewat GitHub Actions. Tidak ada migrasi baru. Panduan: `docs/DEPLOY_OTOMATIS.md`.
 > **v10.11:** import sales dari laporan kategori, peta kategori ke brand, tambah/ganti nama toko dan brand dari aplikasi. Jalankan migrasi `017`. Panduan: `docs/UPDATE_V10_11_IMPORT_DAN_PENGATURAN.md`.
 > **v10.10:** menu **Sales Store**: dashboard, lembar tiap toko sesuai TEMPLATE HARIAN TOKO, target harian, KPI per toko dan per SPV. Jalankan migrasi `015` lalu `016`. Panduan: `docs/UPDATE_V10_10_SALES_STORE.md`.
 > **v10.8:** contoh visual di tiap laporan dan menu tampil seketika. Tidak ada SQL baru setelah 014.
@@ -80,7 +81,7 @@ npm run test:e2e             # uji end-to-end (butuh PostgreSQL + Chrome + Playw
 ```
 
 ## Keamanan
-- Hanya **publishable/anon key** di frontend. Jangan pernah memasukkan `service_role`, secret key, atau password database ke variabel `VITE_*` atau GitHub.
+- Hanya **publishable/anon key** di frontend. Jangan pernah memasukkan `service_role`, secret key, atau password database ke variabel `VITE_*` atau file repo. Password database untuk migrasi otomatis hanya disimpan sebagai secret GitHub Actions `SUPABASE_DB_PASSWORD`.
 - Tabel schema `dco` tidak bisa diakses langsung dari API; semua akses lewat fungsi `dco_*` yang memeriksa sesi dan role di server
   (STORE hanya tokonya & kolom yang diizinkan, data tervalidasi terkunci, SLA dihitung jam server WITA).
 - PIN disimpan sebagai hash bcrypt; PIN tidak pernah dikirim balik ke aplikasi / export.

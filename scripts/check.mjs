@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { execSync } from 'node:child_process';
 let fail = 0;
 const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) fail++; };
-for (const f of ['src/main.js', 'src/db.js', 'src/xlsx.js', 'src/server/index.js', 'src/server/core.js', 'src/server/report.js', 'src/server/admin.js', 'src/server/util.js', 'src/server/ctx.js', 'src/server/period.js', 'src/server/sales.js']) {
+for (const f of ['src/main.js', 'src/pembaruan.js', 'scripts/migrasi.mjs', 'src/db.js', 'src/xlsx.js', 'src/server/index.js', 'src/server/core.js', 'src/server/report.js', 'src/server/admin.js', 'src/server/util.js', 'src/server/ctx.js', 'src/server/period.js', 'src/server/sales.js']) {
   try { execSync('node --check ' + f, { stdio: 'pipe' }); ok(true, 'sintaks ' + f); } catch (e) { ok(false, 'sintaks ' + f + ': ' + e.stderr); }
 }
 try {
@@ -26,14 +26,17 @@ ok(!/@import\s+url/i.test(html), 'tanpa @import CSS di index.html (font dimuat l
 const sw = fs.existsSync('public/dco-sw.js') ? fs.readFileSync('public/dco-sw.js', 'utf8') : '';
 ok(sw && /unregister\(\)/.test(sw) && !/addEventListener\(['"]fetch/.test(sw), 'public/dco-sw.js = penonaktif service worker lama (tanpa cache halaman)');
 ok(!/serviceWorker\.register\(/.test(html), 'aplikasi tidak memasang service worker baru');
+// File SQL berisi target/sales perusahaan tidak boleh masuk repo
+const rahasia = (function cari(d) { return fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (/^(node_modules|\.git|dist)$/.test(e.name) ? [] : e.isDirectory() ? cari(d + '/' + e.name) : /jangan_ke_github|JANGAN_KE_GITHUB/i.test(e.name) ? [d + '/' + e.name] : [])); })('.');
+ok(!rahasia.length, 'tidak ada file data perusahaan di repo' + (rahasia.length ? ': ' + rahasia.join(', ') + '. Hapus file ini dari repo sekarang' : ''));
 const wf = fs.readFileSync('.github/workflows/deploy.yml', 'utf8');
 // Hanya PERINGATAN (tidak menggagalkan build): file workflow lama tetap bisa membangun aplikasi.
 const warn = (c, m) => console.log((c ? 'OK   ' : 'WARN ') + m);
-warn(/needs:\s*build/.test(wf) && /deploy-pages@v4/.test(wf),
+warn(/needs:\s*(build|\[build)/.test(wf) && /deploy-pages@v4/.test(wf),
   'workflow .github/workflows/deploy.yml versi v10.1+ (job build & deploy terpisah). Bila WARN: buka file itu di GitHub > ikon pensil > ganti isinya dengan deploy.yml dari paket ZIP > Commit');
 // File migrasi dari aplikasi versi lama (bukan bagian v9/v10) — jangan dijalankan
 const known = ['20261112_006_dco_parity.sql', '20261208_008_v10.sql', '20261208_009_v10_1_backup.sql', '20261208_010_v10_2_storage.sql', '20261209_011_v10_4_issue_lampiran.sql', '20261215_012_v10_5_laporan_periodik.sql', '20261223_013_v10_6_ringan.sql', '20261229_014_v10_7_routine.sql', '20261229_015_v10_9_sales_kpi.sql', '20261229_016_v10_10_sales_store.sql', '20261229_017_v10_11_import_sales.sql'];
-const stray = fs.readdirSync('supabase/migrations').filter((f) => f.endsWith('.sql') && known.indexOf(f) < 0);
+const stray = fs.readdirSync('supabase/migrations').filter((f) => f.endsWith('.sql') && f < '20261229_015' && known.indexOf(f) < 0);
 warn(!stray.length, 'supabase/migrations hanya berisi file v9/v10.6' + (stray.length ? ' — file versi lama (JANGAN dijalankan, sebaiknya dihapus dari repo): ' + stray.join(', ') : ''));
 console.log(fail ? '\n' + fail + ' pemeriksaan GAGAL' : '\nSemua pemeriksaan lulus');
 process.exit(fail ? 1 : 0);
