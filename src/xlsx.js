@@ -74,3 +74,36 @@ export function xlsxText(u8) {
   const files = unzipSync(u8);
   return Object.keys(files).filter((k) => /^xl\/worksheets\/.+\.xml$/.test(k)).map((k) => strFromU8(files[k])).join('\n');
 }
+
+// Baca laporan penjualan (.xlsx / .csv) menjadi [[baris],...] per lembar. Angka tetap bertipe number.
+export function readTable(u8) {
+  if (u8[0] === 0xD0 && u8[1] === 0xCF) throw new Error('File Excel lama (.xls). Simpan ulang sebagai .xlsx');
+  if (!(u8[0] === 0x50 && u8[1] === 0x4B)) {
+    const t = strFromU8(u8).replace(/^\uFEFF/, ''), awal = t.split(/\r?\n/, 1)[0];
+    if (/^\s*</.test(t)) throw new Error('Isi file bukan Excel atau CSV');
+    const p = ['\t', ';', ','].sort((a, b) => awal.split(b).length - awal.split(a).length)[0], out = [[]];
+    let sel = '', q = false;
+    for (let i = 0; i < t.length; i++) {
+      const c = t[i];
+      if (q) { if (c === '"') { if (t[i + 1] === '"') { sel += '"'; i++; } else q = false; } else sel += c; }
+      else if (c === '"') q = true;
+      else if (c === p || c === '\n') { out[out.length - 1].push(sel.replace(/\r$/, '')); sel = ''; if (c === '\n') out.push([]); }
+      else sel += c;
+    }
+    out[out.length - 1].push(sel); return [out];
+  }
+  const files = unzipSync(u8, { filter: (f) => /^xl\/(worksheets\/[^/]+|sharedStrings)\.xml$/.test(f.name) && f.originalSize < 3e7 });
+  const xml = (k) => new DOMParser().parseFromString(strFromU8(files[k]), 'application/xml'), tag = (n, t) => Array.from(n.getElementsByTagNameNS('*', t));
+  const teks = (n) => tag(n, 't').filter((x) => x.parentNode.localName !== 'rPh').map((x) => x.textContent).join('');
+  const ss = files['xl/sharedStrings.xml'] ? tag(xml('xl/sharedStrings.xml'), 'si').map(teks) : [];
+  return Object.keys(files).filter((k) => k.indexOf('worksheets/') > 0).sort((a, b) => parseInt(a.replace(/\D/g, ''), 10) - parseInt(b.replace(/\D/g, ''), 10)).map((k) => tag(xml(k), 'row').map((r) => {
+    const out = []; let kol = -1;
+    tag(r, 'c').forEach((c) => {
+      const ref = (c.getAttribute('r') || '').replace(/\d/g, ''), t = c.getAttribute('t'), v = tag(c, 'v')[0];
+      kol = ref ? ref.split('').reduce((a, x) => a * 26 + x.charCodeAt(0) - 64, 0) - 1 : kol + 1;
+      if (kol > 200) return;
+      out[kol] = t === 's' ? (v ? ss[+v.textContent] : '') : t === 'inlineStr' ? teks(c) : !v ? '' : t === 'str' || t === 'e' ? v.textContent : Number(v.textContent);
+    });
+    return out;
+  }));
+}

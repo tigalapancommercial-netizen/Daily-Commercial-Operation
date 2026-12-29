@@ -111,6 +111,7 @@ export async function api(action, p, sesi) {
       skpiLoad: () => K.load_(ctx, p),
       skpiSave: () => K.save_(ctx, p),
       skpiDef: () => K.def_(ctx, p),
+      skpiAtur: () => K.atur_(ctx, p),
     }[action];
     if (!fn) throw new Error('Aksi tidak dikenal: ' + action);
     let data; try { data = await fn(); } finally { if (ubah) lupaBersama(); }

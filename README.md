@@ -1,5 +1,6 @@
-# Daily Operation Commercial — Assignment Checklist Store (v10.10, Supabase)
+# Daily Operation Commercial — Assignment Checklist Store (v10.11, Supabase)
 
+> **v10.11:** import sales dari laporan kategori, peta kategori ke brand, tambah/ganti nama toko dan brand dari aplikasi. Jalankan migrasi `017`. Panduan: `docs/UPDATE_V10_11_IMPORT_DAN_PENGATURAN.md`.
 > **v10.10:** menu **Sales Store**: dashboard, lembar tiap toko sesuai TEMPLATE HARIAN TOKO, target harian, KPI per toko dan per SPV. Jalankan migrasi `015` lalu `016`. Panduan: `docs/UPDATE_V10_10_SALES_STORE.md`.
 > **v10.8:** contoh visual di tiap laporan dan menu tampil seketika. Tidak ada SQL baru setelah 014.
 > **v10.7:** Daily Routine punya tanggal berakhir dan nonaktif otomatis. Jalankan `supabase/migrations/20261229_014_v10_7_routine.sql`.
@@ -50,6 +51,7 @@ fungsi-per-fungsi ke JavaScript + fungsi database Supabase.
 - `supabase/migrations/20261229_014_v10_7_routine.sql` — v10.7: tanggal berakhir Daily Routine. Jalankan setelah 013.
 - `supabase/migrations/20261229_015_v10_9_sales_kpi.sql` — v10.9: Sales & KPI. Jalankan setelah 014.
 - `supabase/migrations/20261229_016_v10_10_sales_store.sql` — v10.10: Sales Store. Jalankan setelah 015.
+- `supabase/migrations/20261229_017_v10_11_import_sales.sql` — v10.11: import sales, peta brand, pengaturan toko. Jalankan setelah 016.
 - `apps-script/Code.gs` — skrip backup Google Drive. Salin dari aplikasi (Pengaturan → Backup & Arsip), karena kunci rahasianya diisi di sana.
 - `supabase/arsip_v13_v28_JANGAN_DIJALANKAN/` — SQL cabang versi lain, **jangan dijalankan**.
 - `ui/` — lapisan v10 (`v10_core.js`, `v10_pages.js`, `v10_backup.js`, `v10_week.js`, `v10_lampiran.js`, `v10_issue.js`, `v10_periodik.js`, `v10.css`, `v10_periodik.css`, `v10_6.js`, `v10_6_laporan.js`, `v10_6.css`) yang digabung ke `index.html` oleh `scripts/build_index.py`.

@@ -19,6 +19,7 @@ setup_db() {
   psql_ $1 supabase/migrations/20261229_014_v10_7_routine.sql
   psql_ $1 supabase/migrations/20261229_015_v10_9_sales_kpi.sql
   psql_ $1 supabase/migrations/20261229_016_v10_10_sales_store.sql
+  psql_ $1 supabase/migrations/20261229_017_v10_11_import_sales.sql
   if [ -f supabase/data_import/20261112_007_import_data.sql ]; then psql_ $1 supabase/data_import/20261112_007_import_data.sql; else psql_ $1 tests/sql/05_fixture_impor.sql; fi
 }
 setup_db $DB
@@ -41,6 +42,7 @@ node tests/mock_supabase.mjs $PORT ${DB}_sales dist > /tmp/dco_mock_sales.log 2>
 MOCK=$!
 sleep 1.5
 E2E_URL=http://localhost:$PORT python3 tests/e2e_sales_kpi.py   # v10.10 Sales Store
+E2E_URL=http://localhost:$PORT python3 tests/e2e_import.py      # v10.11 import & peta brand
 # Uji klik UI Backup & Hapus di database baru (jumlah data dapat diprediksi)
 kill $MOCK 2>/dev/null || true; sleep 0.5
 setup_db ${DB}_ui

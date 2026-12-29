@@ -40,7 +40,7 @@ function friendly(err) {
   if (/Failed to fetch|NetworkError|Load failed|fetch failed/i.test(msg)) return 'Server tidak terhubung. Periksa koneksi internet lalu coba lagi.';
   if ((err && err.code === 'PGRST202') || /Could not find the function/i.test(msg)) {
     const fn = (msg.match(/function\s+public\.(\w+)/i) || [])[1];
-    return 'Fungsi database ' + (fn ? '"' + fn + '" ' : '') + 'belum terpasang. Jalankan file SQL di folder supabase/migrations (urutan ada di README, terbaru: 20261229_016_v10_10_sales_store.sql) di Supabase SQL Editor.';
+    return 'Fungsi database ' + (fn ? '"' + fn + '" ' : '') + 'belum terpasang. Jalankan file SQL di folder supabase/migrations (urutan ada di README, terbaru: 20261229_017_v10_11_import_sales.sql) di Supabase SQL Editor.';
   }
   if ((err && err.code === '57014') || /statement timeout|canceling statement/i.test(msg))
     return 'Proses terlalu lama dan dihentikan server. Jalankan migrasi 009, atau perkecil rentang tanggal lalu coba lagi.';

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """E2E v10.10 Sales Store dengan jaringan lambat buatan (tiap panggilan server +800 ms) dan sinyal putus.
 Pakai: E2E_URL=http://localhost:54321 python3 tests/e2e_sales_kpi.py"""
-import asyncio, os, sys
+import asyncio, json, os, sys
 from playwright.async_api import async_playwright
 URL = os.environ.get('E2E_URL', 'http://localhost:54321'); CHROME = os.environ.get('CHROME', '/usr/bin/google-chrome'); OUT = os.environ.get('SHOT', '/tmp')
 LAMBAT = 0.8
@@ -74,7 +74,7 @@ async def main():
         await s.click('text=📊 Ringkasan'); await s.wait_for_timeout(200); await s.screenshot(path=OUT + '/sk_ringkas_store.png', full_page=True)
         lebar = await s.evaluate('()=>document.documentElement.scrollWidth'); assert lebar <= 390, lebar; ok('HP: tidak ada geser samping')
         # memakai fungsi database langsung dengan nama toko lain
-        r = await s.evaluate("()=>window.__dcoApi('skpiSave',{ops:[{j:'sales',toko:'MAMU GOWA',tanggal:prAdd(prToday(),0),b:{TIGALAPAN:'12500000',MAMU:'1000000'},sales:'99',transaksi:'50',traffic:'200',qty:'77'}]},S.me.token).then(()=>window.__dcoApi('skpiLoad',{},S.me.token))"); assert 'MAMU GOWA' not in r; ok('permintaan memakai nama toko lain tetap masuk ke toko sendiri')
+        r = await s.evaluate("()=>window.__dcoApi('skpiSave',{ops:[{j:'sales',toko:'MAMU GOWA',tanggal:prAdd(prToday(),0),b:{TIGALAPAN:'12500000',MAMU:'1000000'},sales:'99',transaksi:'50',traffic:'200',qty:'77'}]},S.me.token).then(()=>window.__dcoApi('skpiLoad',{},S.me.token))"); x = json.loads(r) if isinstance(r, str) else r; x = x.get('data', x); x.pop('nama'); assert 'MAMU GOWA' not in json.dumps(x); ok('permintaan memakai nama toko lain tetap masuk ke toko sendiri')
         # Weekly Sales terisi otomatis
         await s.evaluate("()=>go('pr_WEEKLY_SALES')"); await s.wait_for_function("()=>{var e=document.querySelector('#prContent [data-pr-field=actual]');return e&&e.value==='13.500.000'}", timeout=15000); ok('Weekly Sales terisi otomatis dari sales harian')
         for t in ['ceklis', 'dso', 'MASALAH', 'period', 'skpi', 'ceklis']: await s.evaluate("(t)=>go(t)", t); assert await s.locator('main>section:not(.hid)').count() == 1, t
@@ -97,7 +97,7 @@ async def main():
         await m.evaluate("()=>document.querySelectorAll('.v10-mdl').forEach(x=>x.remove())")
         ok('master: isi semua toko satu layar, unduh ' + (await d.value).suggested_filename); await m.screenshot(path=OUT + '/sk_harian_master.png')
         c2, g = await buka('mamu-gowa', 390, 844); await g.wait_for_function('()=>!!skD()', timeout=15000)
-        assert await g.evaluate("()=>JSON.stringify(skD()).indexOf('BTP')<0&&skD().s['MAMU GOWA|'+prToday()].sales===9000000"); ok('toko lain tidak menerima data TIGALAPANKAOS BTP sama sekali')
+        assert await g.evaluate("()=>JSON.stringify(Object.assign({},skD(),{nama:0,alias:0})).indexOf('BTP')<0&&skD().s['MAMU GOWA|'+prToday()].sales===9000000"); ok('toko lain tidak menerima data TIGALAPANKAOS BTP sama sekali')
         await g.evaluate('()=>logout()'); assert await g.evaluate('()=>!Object.keys(S.sk.data).length'); ok('keluar: data dibersihkan dari layar')
         await br.close()
     assert not errs, errs

@@ -52,3 +52,6 @@ su postgres -c "psql -q -v ON_ERROR_STOP=1 -d $DB -f tests/sql/96_ringan.sql" 2>
 su postgres -c "PGOPTIONS='-c client_min_messages=notice' psql -q -v ON_ERROR_STOP=1 -d $DB -f tests/sql/97_sales_kpi.sql" 2>&1 | sed -n 's/^.*NOTICE:  //p; /ERROR/p'
 # v10.10: Sales Store
 su postgres -c "PGOPTIONS='-c client_min_messages=notice' psql -q -v ON_ERROR_STOP=1 -d $DB -f tests/sql/98_sales_store.sql" 2>&1 | sed -n 's/^.*NOTICE:  //p; /ERROR/p'
+# v10.11: Import sales & peta brand (setelah uji 97/98, karena 017 mengganti fungsi simpan)
+run supabase/migrations/20261229_017_v10_11_import_sales.sql && run supabase/migrations/20261229_017_v10_11_import_sales.sql && echo "OK   migrasi 017 v10.11 import sales (2x, idempotent)"
+su postgres -c "PGOPTIONS='-c client_min_messages=notice' psql -q -v ON_ERROR_STOP=1 -d $DB -f tests/sql/99_import_sales.sql" 2>&1 | sed -n 's/^.*NOTICE:  //p; /ERROR/p'
