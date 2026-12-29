@@ -25,6 +25,7 @@ with sync_playwright() as p:
         g.keyboard.press('Escape'); ok(not g.query_selector('#mVersi'), n + ': Escape menutup')
         g.fill('#lUser', 'master'); g.fill('#lPin', '1234'); g.click('#lgBtn'); g.wait_for_function('!!(S.me&&S.meta)'); g.wait_for_timeout(1200)
         if hp: g.click('#v6MnB')
+        ok(g.evaluate("(()=>{var a=[...document.querySelectorAll('.lg-brand img,aside .logo img')];return a.length===4&&a.every(i=>i.complete&&i.naturalWidth>0)})()"), n + ': logo termuat')
         t = g.locator('.v6-sheet [data-versi]' if hp else 'aside [data-versi]'); t.scroll_into_view_if_needed(); ok(V in t.inner_text() and t.is_visible(), n + ': versi di menu')
         g.wait_for_timeout(400)
         if SHOT: g.screenshot(path=SHOT + '/menu_%s.png' % n)

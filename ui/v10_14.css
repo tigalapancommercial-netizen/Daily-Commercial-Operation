@@ -1,0 +1,6 @@
+/* ===== v10.14: logo OPR Daily Operation Store ===== */
+#vLogin .lg-logo{width:60px;height:60px;border-radius:15px;background:none;box-shadow:0 10px 26px rgba(5,5,10,.45),0 0 0 1px rgba(255,255,255,.14)}
+.lg-logo img,aside .logo i img{display:block;width:100%;height:100%}
+#vLogin .lg-teks{display:block;height:44px;width:auto}
+aside .logo i{background:none;box-shadow:0 0 0 1px rgba(255,255,255,.16)}
+aside .logo span img{display:block;height:30px;width:auto;margin:0}
