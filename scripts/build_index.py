@@ -134,8 +134,8 @@ var lgLoginBase=login;login=function(){var b=$('lgBtn'),u=$('lUser').value;if(b)
 """
 
 UI = root / 'ui'
-V10_CSS = (UI / 'v10.css').read_text(encoding='utf-8') + '\n' + (UI / 'v10_periodik.css').read_text(encoding='utf-8') + '\n' + (UI / 'v10_6.css').read_text(encoding='utf-8') + '\n' + (UI / 'v10_9.css').read_text(encoding='utf-8') + '\n' + (UI / 'v10_11.css').read_text(encoding='utf-8') + '\n' + (UI / 'v10_13.css').read_text(encoding='utf-8') + '\n' + (UI / 'v10_14.css').read_text(encoding='utf-8')
-V10_JS = ''.join((UI / f).read_text(encoding='utf-8') + '\n' for f in ('v10_core.js', 'v10_pages.js', 'v10_backup.js', 'v10_week.js', 'v10_lampiran.js', 'v10_issue.js', 'v10_periodik.js', 'v10_6.js', 'v10_6_laporan.js', 'v10_7.js', 'v10_8.js', 'v10_9.js', 'v10_11.js'))
+V10_CSS = (UI / 'v10.css').read_text(encoding='utf-8') + '\n' + (UI / 'v10_periodik.css').read_text(encoding='utf-8') + '\n' + (UI / 'v10_6.css').read_text(encoding='utf-8') + '\n' + (UI / 'v10_9.css').read_text(encoding='utf-8') + '\n' + (UI / 'v10_11.css').read_text(encoding='utf-8') + '\n' + (UI / 'v10_13.css').read_text(encoding='utf-8') + '\n' + (UI / 'v10_14.css').read_text(encoding='utf-8') + '\n' + (UI / 'v10_15.css').read_text(encoding='utf-8')
+V10_JS = ''.join((UI / f).read_text(encoding='utf-8') + '\n' for f in ('v10_core.js', 'v10_pages.js', 'v10_backup.js', 'v10_week.js', 'v10_lampiran.js', 'v10_issue.js', 'v10_periodik.js', 'v10_6.js', 'v10_6_laporan.js', 'v10_7.js', 'v10_8.js', 'v10_9.js', 'v10_11.js', 'v10_15.js'))
 assert '</script' not in V10_JS.lower()
 
 PATCHES = [

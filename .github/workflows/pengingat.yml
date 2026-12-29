@@ -1,0 +1,35 @@
+name: Pengingat isian (notifikasi HP)
+
+# Sekitar 10.00 dan 20.00 WITA. Jadwal GitHub bisa terlambat, jadi dicoba beberapa kali; satu orang tetap hanya menerima satu notifikasi per jadwal.
+on:
+  schedule:
+    - cron: '50 1 * * *'    # 09.50 WITA
+    - cron: '20,50 2 * * *' # 10.20 dan 10.50 WITA
+    - cron: '50 11 * * *'   # 19.50 WITA
+    - cron: '20,50 12 * * *' # 20.20 dan 20.50 WITA
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pengingat
+  cancel-in-progress: false
+
+jobs:
+  kirim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Kirim pengingat
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+        run: node scripts/pengingat.mjs

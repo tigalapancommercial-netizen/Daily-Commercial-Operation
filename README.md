@@ -1,5 +1,7 @@
 # Daily Operation Commercial — Assignment Checklist Store (v10.11, Supabase)
 
+> **v10.15:** status pengisian di dashboard, peringatan, dan notifikasi HP. SQL baru `20261229_018_v10_15_pengingat.sql` (otomatis lewat Actions). Panduan: `docs/NOTIFIKASI_HP.md`.
+>
 > **v10.14:** ikon dan logo OPR (`public/favicon.svg`, `public/logo-teks.svg`, `public/opr-*.png`). Tidak ada migrasi baru.
 >
 > **v10.13:** nomor versi tampil di halaman login dan menu; ditekan untuk melihat riwayat dan memeriksa pembaruan. Aplikasi bisa dipasang ke layar utama (manifest + ikon, tanpa service worker). Tiap rilis: naikkan `version` di `package.json` dan tambah baris teratas di `src/riwayat.js`. Tidak ada migrasi baru.

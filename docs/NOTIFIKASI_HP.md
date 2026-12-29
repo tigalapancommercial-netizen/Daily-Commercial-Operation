@@ -1,0 +1,20 @@
+# Notifikasi HP (v10.15)
+
+Pengingat dikirim sekitar jam **10.00** dan **20.00 WITA**, hanya ke akun yang menyalakannya dan hanya bila ada yang belum diisi. Toko menerima daftar isian tokonya. SPV dan Master menerima ringkasan semua toko. Angka sales tidak ditulis di notifikasi.
+
+## Yang ditagih
+| Isian | Kapan dianggap belum diisi |
+| --- | --- |
+| Sales harian | tanggal kemarin sampai 7 hari ke belakang yang masih kosong (hari tutup diisi 0) |
+| DSO | lewat batas jam tiap form di Pengaturan, atau ditolak SPV |
+| Laporan mingguan | Sabtu dan Minggu |
+| Laporan bulanan | 3 hari terakhir bulan |
+| KPI toko bulan lalu | tanggal 1 sampai 7 |
+| Checklist dan briefing | mulai 19.30 WITA |
+
+## Cara kerja
+- `.github/workflows/pengingat.yml` menjalankan `scripts/pengingat.mjs`. Secret yang dipakai sama dengan migrasi otomatis (`docs/DEPLOY_OTOMATIS.md`).
+- Kunci pengirim dibuat otomatis saat deploy dan disimpan di database. Jangan menghapus isi `dco.push_kunci`: semua HP harus menyalakan notifikasi lagi.
+- Jadwal GitHub bisa terlambat, jadi tiap jadwal dicoba tiga kali. Satu orang tetap menerima paling banyak satu notifikasi per jadwal.
+- GitHub mematikan jadwal di repo publik yang tidak berubah selama 60 hari. Nyalakan lagi di tab **Actions** > **Pengingat isian** > **Enable workflow**. Master melihat waktu pengiriman terakhir di menu lonceng.
+- `public/opr-notif.js` hanya menampilkan notifikasi dan tidak boleh menyimpan halaman.

@@ -15,12 +15,12 @@ O=$(jalan $D supabase/migrations); cek "migrasi dasar belum lengkap ditolak" "$O
 f $D $T/supabase/migrations/20261229_014_v10_7_routine.sql; f $D $T/tests/sql/05_fixture_impor.sql
 for x in a b; do su postgres -c "psql -q -c 'drop database if exists ${D}_$x' -c 'create database ${D}_$x template $D'"; done
 mkdir $T/m; cp supabase/migrations/*.sql $T/m/
-O=$(jalan $D); cek "belum terpasang: 015, 016, 017 dijalankan" "$O" "3 migrasi baru selesai"; cek "file lama tidak disentuh" "$([ "$(echo "$O" | grep -c '20261113_015\|20261111')" = 0 ] && echo bersih)" bersih
+O=$(jalan $D); cek "belum terpasang: 015 sampai 018 dijalankan" "$O" "4 migrasi baru selesai"; cek "file lama tidak disentuh" "$([ "$(echo "$O" | grep -c '20261113_015\|20261111')" = 0 ] && echo bersih)" bersih
 O=$(jalan $D); cek "dijalankan ulang: tidak ada yang diulang" "$O" "sudah terbaru"
 for s in 015_v10_9_sales_kpi 016_v10_10_sales_store 017_v10_11_import_sales; do f ${D}_a $T/supabase/migrations/20261229_$s.sql; done
-O=$(jalan ${D}_a); cek "terpasang lewat SQL Editor: dikenali" "$(echo "$O" | grep -c 'SUDAH ADA')" "^3$"; cek "terpasang lewat SQL Editor: tidak dijalankan ulang" "$O" "sudah terbaru"
+O=$(jalan ${D}_a); cek "terpasang lewat SQL Editor: dikenali" "$(echo "$O" | grep -c 'SUDAH ADA')" "^3$"; cek "terpasang lewat SQL Editor: hanya 018 dijalankan" "$O" "1 migrasi baru selesai"
 for s in 015_v10_9_sales_kpi 016_v10_10_sales_store; do f ${D}_b $T/supabase/migrations/20261229_$s.sql; done
-O=$(jalan ${D}_b); cek "v10.10 terpasang: hanya 017 dijalankan" "$O" "1 migrasi baru selesai"
+O=$(jalan ${D}_b); cek "v10.10 terpasang: 017 dan 018 dijalankan" "$O" "2 migrasi baru selesai"
 echo "create table dco.uji_baru(id int);" > $T/m/20270105_018_uji.sql; O=$(jalan $D); cek "file baru dijalankan" "$O" "DIJALANKAN 20270105_018"
 printf 'begin;\ncreate table dco.uji_x(id int);\nselect 1/0;\ncommit;\n' > $T/m/20270106_019_rusak.sql; echo "create table dco.uji_y(id int);" > $T/m/20270107_020_y.sql
 O=$(jalan $D); cek "file rusak: berhenti" "$O" "019_rusak.sql gagal: 22012"; cek "file rusak: dibatalkan, file sesudahnya tidak jalan" "$(q $D "select to_regclass('dco.uji_x') is null and to_regclass('dco.uji_y') is null")" "^t$"
