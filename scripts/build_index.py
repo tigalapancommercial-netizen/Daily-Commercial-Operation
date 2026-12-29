@@ -14,6 +14,7 @@ R.prototype.withFailureHandler=function(fn){return new R(this.s,fn);};
 R.prototype.api=function(a,p,t){var s=this.s,f=this.f;function run(){window.__dcoApi(a,p,t).then(function(r){if(s)s(r);},function(e){if(f)f(e);});}if(window.__dcoApi)run();else q.push(run);};
 window.__dcoFlush=function(){while(q.length)q.shift()();};
 window.google={script:{run:new R(null,null)}};
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__dcoPasang=e;});
 var _open=window.open;window.open=function(u){if(typeof u==='string'&&u.indexOf('#dco-backup:')===0){if(window.__dcoBackup)window.__dcoBackup(u.slice(12));return null;}return _open.apply(window,arguments);};
 document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href^="#dco-backup:"]');if(a){e.preventDefault();e.stopPropagation();if(window.__dcoBackup)window.__dcoBackup(a.getAttribute('href').slice(12));}},true);
 })();
@@ -55,6 +56,7 @@ LOGIN_HTML = """<div id="vLogin" class="login">
    <p class="lg-help">Lupa PIN? Hubungi Master atau SPV Area untuk reset.</p>
   </div>
   <p class="lg-foot">🔒 Sesi aman · Data tersimpan di cloud · Zona waktu WITA</p>
+  <div class="vs-dua"><button type="button" class="vs-btn" data-versi></button><button type="button" class="vs-btn" data-pasang>Pasang aplikasi</button></div>
  </section>
 </div>
 
@@ -132,14 +134,16 @@ var lgLoginBase=login;login=function(){var b=$('lgBtn'),u=$('lUser').value;if(b)
 """
 
 UI = root / 'ui'
-V10_CSS = (UI / 'v10.css').read_text(encoding='utf-8') + '\n' + (UI / 'v10_periodik.css').read_text(encoding='utf-8') + '\n' + (UI / 'v10_6.css').read_text(encoding='utf-8') + '\n' + (UI / 'v10_9.css').read_text(encoding='utf-8') + '\n' + (UI / 'v10_11.css').read_text(encoding='utf-8')
+V10_CSS = (UI / 'v10.css').read_text(encoding='utf-8') + '\n' + (UI / 'v10_periodik.css').read_text(encoding='utf-8') + '\n' + (UI / 'v10_6.css').read_text(encoding='utf-8') + '\n' + (UI / 'v10_9.css').read_text(encoding='utf-8') + '\n' + (UI / 'v10_11.css').read_text(encoding='utf-8') + '\n' + (UI / 'v10_13.css').read_text(encoding='utf-8')
 V10_JS = ''.join((UI / f).read_text(encoding='utf-8') + '\n' for f in ('v10_core.js', 'v10_pages.js', 'v10_backup.js', 'v10_week.js', 'v10_lampiran.js', 'v10_issue.js', 'v10_periodik.js', 'v10_6.js', 'v10_6_laporan.js', 'v10_7.js', 'v10_8.js', 'v10_9.js', 'v10_11.js'))
 assert '</script' not in V10_JS.lower()
 
 PATCHES = [
+  # v10.13: nomor versi di kartu akun sidebar (diisi src/versi.js)
+  ('onclick="logout()">Keluar</a></div></div></aside>', 'onclick="logout()">Keluar</a></div><div class="vs-dua"><button type="button" class="vs-btn" data-versi></button><button type="button" class="vs-btn" data-pasang>Pasang aplikasi</button></div></div></aside>'),
   # 1. modul aplikasi (Vite) + jembatan sebelum script utama
   ('<title>Assignment Checklist Store</title>',
-   '<title>Assignment Checklist Store</title>\n<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">\n<link rel="icon" type="image/svg+xml" href="/favicon.svg">\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">\n<script type="module" src="/src/main.js"></script>'),
+   '<title>Assignment Checklist Store</title>\n<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">\n<link rel="icon" type="image/svg+xml" href="/favicon.svg">\n<link rel="manifest" href="/manifest.webmanifest">\n<link rel="apple-touch-icon" href="/ikon-apple-180.png">\n<meta name="theme-color" content="#4f46e5">\n<meta name="apple-mobile-web-app-title" content="Daily Ops">\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">\n<script type="module" src="/src/main.js"></script>'),
   ('<script>\nvar S={me:null', SHIM + '<script>\nvar S={me:null'),
   # 2. foto: Supabase Storage (path) atau ID Google Drive lama
   ("function fotoUrl(id,w){return 'https://drive.google.com/thumbnail?id='+id+'&sz=w'+(w||800);}",

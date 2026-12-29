@@ -3,6 +3,8 @@ import { CONFIGURED, photoUrl, fileUrl, serverNow } from './db.js';
 import { buildXlsx, downloadBytes, readTable } from './xlsx.js';
 import { api, logoutToken, ping, A, BACA } from './server/index.js';
 import { pantau } from './pembaruan.js';
+import './versi.js';
+import './pasang.js';
 
 const token = () => (window.S && window.S.me && window.S.me.token) || '';
 const toastSafe = (m, err) => { try { window.toast(m, err); } catch (e) { alert(m); } };

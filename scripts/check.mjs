@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { execSync } from 'node:child_process';
 let fail = 0;
 const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) fail++; };
-for (const f of ['src/main.js', 'src/pembaruan.js', 'scripts/migrasi.mjs', 'src/db.js', 'src/xlsx.js', 'src/server/index.js', 'src/server/core.js', 'src/server/report.js', 'src/server/admin.js', 'src/server/util.js', 'src/server/ctx.js', 'src/server/period.js', 'src/server/sales.js']) {
+for (const f of ['src/main.js', 'src/pembaruan.js', 'src/versi.js', 'src/riwayat.js', 'src/pasang.js', 'scripts/migrasi.mjs', 'src/db.js', 'src/xlsx.js', 'src/server/index.js', 'src/server/core.js', 'src/server/report.js', 'src/server/admin.js', 'src/server/util.js', 'src/server/ctx.js', 'src/server/period.js', 'src/server/sales.js']) {
   try { execSync('node --check ' + f, { stdio: 'pipe' }); ok(true, 'sintaks ' + f); } catch (e) { ok(false, 'sintaks ' + f + ': ' + e.stderr); }
 }
 try {
@@ -29,6 +29,8 @@ ok(!/serviceWorker\.register\(/.test(html), 'aplikasi tidak memasang service wor
 // File SQL berisi target/sales perusahaan tidak boleh masuk repo
 const rahasia = (function cari(d) { return fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (/^(node_modules|\.git|dist)$/.test(e.name) ? [] : e.isDirectory() ? cari(d + '/' + e.name) : /jangan_ke_github|JANGAN_KE_GITHUB/i.test(e.name) ? [d + '/' + e.name] : [])); })('.');
 ok(!rahasia.length, 'tidak ada file data perusahaan di repo' + (rahasia.length ? ': ' + rahasia.join(', ') + '. Hapus file ini dari repo sekarang' : ''));
+const versi = JSON.parse(fs.readFileSync('package.json', 'utf8')).version, { RIWAYAT } = await import('../src/riwayat.js');
+ok(RIWAYAT[0].v === versi, 'riwayat versi teratas (' + RIWAYAT[0].v + ') = package.json (' + versi + ')' + (RIWAYAT[0].v === versi ? '' : '. Tambahkan catatan versi baru di src/riwayat.js'));
 const wf = fs.readFileSync('.github/workflows/deploy.yml', 'utf8');
 // Hanya PERINGATAN (tidak menggagalkan build): file workflow lama tetap bisa membangun aplikasi.
 const warn = (c, m) => console.log((c ? 'OK   ' : 'WARN ') + m);

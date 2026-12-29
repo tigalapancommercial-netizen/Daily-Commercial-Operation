@@ -1,0 +1,20 @@
+/* ===== v10.13: nomor versi ===== */
+.vs-btn{border:0;background:transparent;font:inherit;font-size:12px;font-weight:700;cursor:pointer;color:inherit;padding:6px 10px;border-radius:8px;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px}
+.vs-btn:hover,.vs-btn:focus-visible{text-decoration-color:currentColor}
+#vLogin .vs-btn{color:#64748b;min-height:44px;margin-top:-10px}
+aside .me .vs-btn{display:block;color:#a5b4cf;font-size:11.5px;padding:5px 0 0;margin:0;text-align:left}
+.v6-sheet .vs-btn{display:block;width:100%;min-height:44px;color:#64748b;text-align:center}
+.vs-box{max-width:440px}.vs-box h3{margin:0 0 6px}.vs-box h4{margin:14px 0 6px;font-size:13px}
+.vs-st{margin:0 0 2px;font-weight:700;font-size:13.5px;color:#475569}.vs-st.ok{color:#15803d}.vs-st.baru{color:#b45309}
+.vs-box p.mu{margin:0;font-size:12px}
+.vs-list{max-height:min(46vh,380px);overflow:auto;border:1px solid #e2e8f0;border-radius:12px}
+.vs-item{padding:10px 12px}.vs-item+.vs-item{border-top:1px solid #e2e8f0}
+.vs-j{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}.vs-j .mu{font-size:12px}
+.vs-pakai{font-size:11px;font-weight:700;color:#15803d;background:#dcfce7;border-radius:999px;padding:2px 8px}
+.vs-item ul{margin:4px 0 0;padding-left:18px;font-size:12.5px;color:#475569}
+.vs-kaki{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}.vs-kaki .btn{min-height:44px}.vs-kaki [hidden]{display:none}
+.vs-dua{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px}
+aside .me .vs-dua{justify-content:flex-start;gap:0 12px;margin:0!important}
+.dco-terpasang [data-pasang]{display:none!important}
+.vs-langkah{margin:8px 0 0;padding-left:20px;font-size:13.5px;line-height:1.6}
+.v6-sheet .vs-dua .vs-btn{width:auto}

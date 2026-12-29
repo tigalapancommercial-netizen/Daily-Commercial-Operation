@@ -5,6 +5,10 @@
 <title>Assignment Checklist Store</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/ikon-apple-180.png">
+<meta name="theme-color" content="#4f46e5">
+<meta name="apple-mobile-web-app-title" content="Daily Ops">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
@@ -862,6 +866,27 @@ button.btn[onclick^="S.rt.frekuensi"] small{white-space:normal;line-height:1.3}
 .sk-n{display:inline-block;min-width:20px;border-radius:99px;background:#b91c1c;color:#fff;font-size:11px;line-height:20px;text-align:center;padding:0 5px;margin-left:5px}
 @media(max-width:700px){.sk-lapf{grid-template-columns:1fr!important}.sk-simpan{bottom:64px}.sk-simpan .btn{flex:1}.sk-peta select{min-width:128px}}
 .sk-pil{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}.sk-br{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--bd);border-radius:10px;padding:5px 6px 5px 12px}.sk-br.mati b{color:#94a3b8;text-decoration:line-through}.sk-tmb{margin-bottom:0!important}
+
+/* ===== v10.13: nomor versi ===== */
+.vs-btn{border:0;background:transparent;font:inherit;font-size:12px;font-weight:700;cursor:pointer;color:inherit;padding:6px 10px;border-radius:8px;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px}
+.vs-btn:hover,.vs-btn:focus-visible{text-decoration-color:currentColor}
+#vLogin .vs-btn{color:#64748b;min-height:44px;margin-top:-10px}
+aside .me .vs-btn{display:block;color:#a5b4cf;font-size:11.5px;padding:5px 0 0;margin:0;text-align:left}
+.v6-sheet .vs-btn{display:block;width:100%;min-height:44px;color:#64748b;text-align:center}
+.vs-box{max-width:440px}.vs-box h3{margin:0 0 6px}.vs-box h4{margin:14px 0 6px;font-size:13px}
+.vs-st{margin:0 0 2px;font-weight:700;font-size:13.5px;color:#475569}.vs-st.ok{color:#15803d}.vs-st.baru{color:#b45309}
+.vs-box p.mu{margin:0;font-size:12px}
+.vs-list{max-height:min(46vh,380px);overflow:auto;border:1px solid #e2e8f0;border-radius:12px}
+.vs-item{padding:10px 12px}.vs-item+.vs-item{border-top:1px solid #e2e8f0}
+.vs-j{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}.vs-j .mu{font-size:12px}
+.vs-pakai{font-size:11px;font-weight:700;color:#15803d;background:#dcfce7;border-radius:999px;padding:2px 8px}
+.vs-item ul{margin:4px 0 0;padding-left:18px;font-size:12.5px;color:#475569}
+.vs-kaki{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}.vs-kaki .btn{min-height:44px}.vs-kaki [hidden]{display:none}
+.vs-dua{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px}
+aside .me .vs-dua{justify-content:flex-start;gap:0 12px;margin:0!important}
+.dco-terpasang [data-pasang]{display:none!important}
+.vs-langkah{margin:8px 0 0;padding-left:20px;font-size:13.5px;line-height:1.6}
+.v6-sheet .vs-dua .vs-btn{width:auto}
 </style>
 </head>
 <body>
@@ -895,12 +920,13 @@ button.btn[onclick^="S.rt.frekuensi"] small{white-space:normal;line-height:1.3}
    <p class="lg-help">Lupa PIN? Hubungi Master atau SPV Area untuk reset.</p>
   </div>
   <p class="lg-foot">🔒 Sesi aman · Data tersimpan di cloud · Zona waktu WITA</p>
+  <div class="vs-dua"><button type="button" class="vs-btn" data-versi></button><button type="button" class="vs-btn" data-pasang>Pasang aplikasi</button></div>
  </section>
 </div>
 
 <div id="vApp" class="app hid">
 <aside><div class="logo"><i>⚡</i><span>Daily Operation<small>Commercial</small></span></div><div id="sideNav" style="display:contents"></div>
-  <div class="me"><b id="meNama"></b><span id="meRole"></span><div style="margin-top:6px"><a style="cursor:pointer;color:#93c5fd" onclick="openPin()">Ganti PIN</a> · <a style="cursor:pointer;color:#fca5a5" onclick="logout()">Keluar</a></div></div></aside>
+  <div class="me"><b id="meNama"></b><span id="meRole"></span><div style="margin-top:6px"><a style="cursor:pointer;color:#93c5fd" onclick="openPin()">Ganti PIN</a> · <a style="cursor:pointer;color:#fca5a5" onclick="logout()">Keluar</a></div><div class="vs-dua"><button type="button" class="vs-btn" data-versi></button><button type="button" class="vs-btn" data-pasang>Pasang aplikasi</button></div></div></aside>
 <div style="min-width:0">
   <div class="top"><button class="btn ic" id="btnSide" onclick="toggleSide()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
     <h1 id="pageTitle">Dashboard</h1><span class="date" id="topDate"></span>
@@ -982,6 +1008,7 @@ R.prototype.withFailureHandler=function(fn){return new R(this.s,fn);};
 R.prototype.api=function(a,p,t){var s=this.s,f=this.f;function run(){window.__dcoApi(a,p,t).then(function(r){if(s)s(r);},function(e){if(f)f(e);});}if(window.__dcoApi)run();else q.push(run);};
 window.__dcoFlush=function(){while(q.length)q.shift()();};
 window.google={script:{run:new R(null,null)}};
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__dcoPasang=e;});
 var _open=window.open;window.open=function(u){if(typeof u==='string'&&u.indexOf('#dco-backup:')===0){if(window.__dcoBackup)window.__dcoBackup(u.slice(12));return null;}return _open.apply(window,arguments);};
 document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href^="#dco-backup:"]');if(a){e.preventDefault();e.stopPropagation();if(window.__dcoBackup)window.__dcoBackup(a.getAttribute('href').slice(12));}},true);
 })();
@@ -2927,7 +2954,7 @@ function v6NavOn(){var b=$('bnav'),m=$('v6MnB'),x=b.querySelector('button.on.v6-
 function v6Sheet(on){var s=$('v6Sheet');if(!on){if(s)s.remove();return;}if(s)return;
   var bt=[].slice.call($('sideNav').children).map(function(e){return e.id==='skSub'?'':e.tagName==='BUTTON'?'<button data-t="'+e.dataset.t+'" class="'+(e.classList.contains('on')?'on':'')+'" style="'+esc(e.getAttribute('style')||'')+'" onclick="v6Sheet(false);go(\''+e.dataset.t+'\')">'+e.innerHTML+'</button>':'<h4>'+esc(e.textContent)+'</h4>';}).join('');
   document.body.insertAdjacentHTML('beforeend','<div id="v6Sheet" class="v6-sheet" onclick="if(event.target===this)v6Sheet(false)"><div role="dialog" aria-label="Semua menu"><div class="v6-sh"><b>'+esc(S.me.nama)+'</b><button class="btn s" onclick="v6Sheet(false)">Tutup ✕</button></div><div class="v6-sg">'+bt+'</div>'
-    +'<div class="v6-sf"><button class="btn" onclick="v6Sheet(false);openPin()">🔑 Ganti PIN</button><button class="btn r" onclick="v6Sheet(false);logout()">Keluar</button></div></div></div>');}
+    +'<div class="v6-sf"><button class="btn" onclick="v6Sheet(false);openPin()">🔑 Ganti PIN</button><button class="btn r" onclick="v6Sheet(false);logout()">Keluar</button></div><div class="vs-dua"><button type="button" class="vs-btn" data-versi>Versi '+esc((window.DCO_VERSI||'').slice(1))+'</button><button type="button" class="vs-btn" data-pasang>Pasang aplikasi</button></div></div></div>');}
 var v6GoBase=go;go=function(t){if(t!==S.tab)S.v6All=0;var c=$('filterCard');if(c)c.classList.remove('open');var r=v6GoBase.apply(this,arguments);try{v6NavOn();}catch(e){}return r;};
 
 // ---------- Foto yang sudah pindah ke Google Drive ----------

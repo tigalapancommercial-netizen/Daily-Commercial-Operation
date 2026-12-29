@@ -16,6 +16,6 @@ const build = h.digest('hex').slice(0, 16), versi = JSON.parse(fs.readFileSync('
 export default defineConfig(({ command }) => ({
   base: process.env.GITHUB_PAGES_BASE || '/',
   define: { __DCO_BUILD__: JSON.stringify(command === 'build' ? build : ''), __DCO_VERSI__: JSON.stringify(versi) },
-  plugins: [{ name: 'dco-versi', generateBundle() { this.emitFile({ type: 'asset', fileName: 'versi.json', source: JSON.stringify({ v: build, versi }) }); } }],
+  plugins: [{ name: 'dco-versi', generateBundle() { this.emitFile({ type: 'asset', fileName: 'versi.json', source: JSON.stringify({ v: build, versi, terbit: new Date().toISOString() }) }); } }],
   build: { target: 'es2019', sourcemap: false, chunkSizeWarningLimit: 900 },
 }));
