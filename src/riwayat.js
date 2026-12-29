@@ -1,6 +1,7 @@
 // Riwayat versi yang tampil di aplikasi (tekan nomor versi). Terbaru di atas; baris pertama wajib sama dengan "version" di package.json
 // (diperiksa scripts/check.mjs). Repo ini publik: jangan menulis target, angka sales, atau data perusahaan lain di sini.
 export const RIWAYAT = [
+  { v: '10.19.0', tgl: '30 Des 2026', isi: ['Status pengisian menampilkan semua tanggal sales yang belum terisi sejak awal bulan'] },
   { v: '10.18.0', tgl: '30 Des 2026', isi: ['Filter Hari ini di dashboard sales', 'Angka sales tampil penuh tanpa singkatan', 'Traffic, loss sales, komplain, dan catatan bisa diisi di menu Import', 'Import beberapa tanggal sekaligus dengan satu tabel isian'] },
   { v: '10.17.0', tgl: '29 Des 2026', isi: ['Dashboard sales untuk akun toko: grafik, brand, dan KPI toko sendiri'] },
   { v: '10.16.0', tgl: '29 Des 2026', isi: ['Tanggal buka toko: toko yang belum buka tidak ditagih', 'Tabel brand menampilkan semua brand dan baris total', 'Batas akses akun toko diperketat'] },

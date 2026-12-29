@@ -3,17 +3,16 @@
 const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 export const PERIODIK = { WEEKLY_SALES: 'Weekly Sales', MONTHLY_SALES: 'Monthly Sales', WEEKLY_GENSET: 'Weekly Genset', MONTHLY_APAR: 'Monthly APAR' };
 export const MALAM = '19:30';   // checklist dan briefing baru dianggap terlambat mulai jam ini (WITA)
-const tgl = (s) => +s.slice(8) + ' ' + BLN[+s.slice(5, 7) - 1];
-export function rentang(a) {   // ['2026-12-26','2026-12-27','2026-12-29'] -> "26-27 Des, 29 Des"
+export function rentang(a) {   // ['2026-12-21','2026-12-22','2026-12-25','2027-01-02'] -> "21-22, 25 Des, 2 Jan": hanya tanggal yang ada di daftar
   const o = [];
-  a.forEach((s) => { const k = o[o.length - 1]; if (k && Date.parse(s) - Date.parse(k[1]) === 86400000) k[1] = s; else o.push([s, s]); });
-  return o.map(([x, y]) => (x === y ? tgl(x) : x.slice(0, 7) === y.slice(0, 7) ? +x.slice(8) + '-' + tgl(y) : tgl(x) + '-' + tgl(y))).join(', ');
+  a.forEach((s) => { const b = s.slice(0, 7), h = +s.slice(8), k = o[o.length - 1]; if (!k || k.b !== b) o.push({ b, r: [[h, h]] }); else if (k.r[k.r.length - 1][1] === h - 1) k.r[k.r.length - 1][1] = h; else k.r.push([h, h]); });
+  return o.map((k) => k.r.map(([x, y]) => (x === y ? x : x + '-' + y)).join(', ') + ' ' + BLN[+k.b.slice(5) - 1]).join(', ');
 }
 // Yang perlu diisi sekarang oleh satu toko
 export function butir(t, jam) {
   if (t.belum) return [];   // toko belum buka
   const o = [], add = (k, teks, x) => o.push(Object.assign({ k, teks, toko: t.toko }, x));
-  if (t.sales.kosong.length) add('sales', 'Sales ' + rentang(t.sales.kosong), { tgl: t.sales.kosong[0] });
+  if (t.sales.kosong.length) add('sales', 'Sales ' + rentang(t.sales.kosong), { tgl: t.sales.kosong[0], n: t.sales.kosong.length });
   const telat = t.dso.filter((f) => f.telat), tolak = t.dso.filter((f) => f.tolak);
   if (telat.length) add('dso', 'DSO ' + telat.map((f) => f.nama.replace(/ ?Report ?/i, ' ').trim()).join(', '), { form: telat[0].id });
   if (tolak.length) add('dso', 'DSO ditolak: ' + tolak.map((f) => f.nama.replace(/ ?Report ?/i, ' ').trim()).join(', '), { form: tolak[0].id });

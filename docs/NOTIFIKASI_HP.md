@@ -5,7 +5,7 @@ Pengingat dikirim sekitar jam **10.00** dan **20.00 WITA**, hanya ke akun yang m
 ## Yang ditagih
 | Isian | Kapan dianggap belum diisi |
 | --- | --- |
-| Sales harian | tanggal kemarin sampai 7 hari ke belakang yang masih kosong (hari tutup diisi 0) |
+| Sales harian | semua tanggal bulan ini yang masih kosong sampai kemarin, dan bulan lalu sampai tanggal 7 (hari tutup diisi 0) |
 | DSO | lewat batas jam tiap form di Pengaturan, atau ditolak SPV |
 | Laporan mingguan | Sabtu dan Minggu |
 | Laporan bulanan | 3 hari terakhir bulan |

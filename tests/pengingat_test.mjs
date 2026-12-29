@@ -10,7 +10,7 @@ const ece = createRequire(import.meta.url)('http_ece'), DB = process.argv[2]; le
 const ok = (c, m, x) => { console.log((c ? 'OK   ' : 'FAIL ') + m + (c || x === undefined ? '' : ' -> ' + JSON.stringify(x))); if (!c) salah++; };
 const c = new pg.Client({ host: '/var/run/postgresql', database: DB, user: 'postgres' }); await c.connect();
 const q = async (s, v) => (await c.query(s, v)).rows, isian = async (t, k) => (await q('select dco.isian($1, $2) r', [t, k]))[0].r;
-ok(rentang(['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-03']) === '30 Des-1 Jan, 3 Jan' && rentang(['2026-12-26', '2026-12-27']) === '26-27 Des', 'rentang tanggal');
+ok(rentang(['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-03']) === '30-31 Des, 1, 3 Jan' && rentang(['2026-12-26', '2026-12-27']) === '26-27 Des' && rentang(['2026-12-01', '2026-12-05', '2026-12-06', '2026-12-29']) === '1, 5-6, 29 Des', 'rentang tanggal');
 // ---- jadwal checklist SQL = aplikasi ----
 await c.query("insert into dco.rutin(id, judul, frekuensi, hari, toko, aktif, \"interval\", mulai, akhir) values ('u1','a','Mingguan','1,3','SEMUA','Y','',''  ,''),('u2','b','Bulanan','5, 31','MAMU BTP|MAMU GOWA','Y','','',''),('u3','c','Tahunan','25-12','SEMUA','Y','','',''),('u4','d','Periodik','','SEMUA','Y','3','2026-12-01',''),('u5','e','Harian','','SEMUA','N','','','2026-12-20'),('u6','f','Harian','','SEMUA','N','','',''),('u7','g','Harian','','','Y','','2026-12-28',''),('u8','h','Periodik','','SEMUA','Y','','','')");
 const R = await q('select r.*, to_jsonb(r) j from dco.rutin r'); let beda = 0, n = 0;
@@ -18,15 +18,15 @@ for (let i = 0; i < 45; i++) { const t = new Date(Date.UTC(2026, 10, 25 + i)).to
   const S = new Map((await q('select r.id, dco.rutin_berlaku(r, $1::date, $2) b from dco.rutin r', [t, toko])).map((x) => [x.id, x.b])); R.forEach((r) => { n++; if (S.get(r.id) !== rutinBerlaku_(r, t, toko)) { beda++; console.log(r.id, r.frekuensi, t, toko); } }); } }
 ok(!beda, 'jadwal checklist sama dengan aplikasi (' + n + ' kombinasi)', beda);
 // ---- status ----
-await c.query("update dco.toko set _created = '2026-11-01'; delete from dco.sales_harian; delete from dco.dso where tanggal = '2026-12-29'; insert into dco.sales_harian(toko, tanggal, sales) select 'MAMU BTP', g, 0 from generate_series('2026-12-20'::date, '2026-12-26', '1 day') g; insert into dco.sales_harian(toko, tanggal, transaksi) values ('MAMU BTP', '2026-12-27', 5)");
+await c.query("update dco.toko set _created = '2026-11-01'; delete from dco.sales_harian; delete from dco.dso where tanggal = '2026-12-29'; insert into dco.sales_harian(toko, tanggal, sales) select 'MAMU BTP', g, 0 from generate_series('2026-12-02'::date, '2026-12-26', '1 day') g; insert into dco.sales_harian(toko, tanggal, transaksi) values ('MAMU BTP', '2026-12-27', 5)");
 const pagi = '2026-12-29T10:00:00+08:00', malam = '2026-12-29T20:00:00+08:00';
 let d = await isian('MAMU BTP', pagi), t = d.toko[0], b = butir(t, d.jam);
-ok(d.toko.length === 1 && t.sales.kosong.join() === '2026-12-27,2026-12-28', 'sales kosong: hari bernilai 0 terisi, tanpa sales belum terisi', t.sales);
+ok(d.toko.length === 1 && t.sales.kosong.join() === '2026-12-01,2026-12-27,2026-12-28', 'sales kosong sejak awal bulan: hari bernilai 0 terisi, tanpa sales belum terisi', t.sales);
 ok(t.dso.filter((f) => f.telat).map((f) => f.id).join() === 'OPENING', 'pagi: hanya DSO Opening lewat batas', t.dso);
-ok(b.map((x) => x.k).join() === 'sales,dso,periodik,periodik' && b[0].teks === 'Sales 27-28 Des' && b[1].teks === 'DSO Opening', 'pagi: checklist dan briefing belum ditagih', b);
+ok(b.map((x) => x.k).join() === 'sales,dso,periodik,periodik' && b[0].teks === 'Sales 1, 27-28 Des' && b[1].teks === 'DSO Opening', 'pagi: checklist dan briefing belum ditagih', b);
 d = await isian('MAMU BTP', malam); b = butir(d.toko[0], d.jam); ok(b.some((x) => x.k === 'briefing') && d.toko[0].dso.filter((f) => f.telat).length === 3, 'malam: briefing dan 3 DSO ditagih', b);
-d = await isian('MAMU BTP', '2027-01-05T10:00:00+08:00'); ok(d.toko[0].kpi && d.toko[0].kpi.bulan === '2026-12' && d.toko[0].kpi.kurang === d.toko[0].kpi.total && d.toko[0].sales.kosong[0] === '2026-12-29', 'awal Januari: KPI Desember ditagih, sales lintas tahun', d.toko[0]);
-d = await isian('MAMU BTP', '2027-01-08T10:00:00+08:00'); ok(d.toko[0].kpi === null, 'mulai tanggal 8 KPI tidak ditagih');
+d = await isian('MAMU BTP', '2027-01-05T10:00:00+08:00'); ok(d.toko[0].kpi && d.toko[0].kpi.bulan === '2026-12' && d.toko[0].kpi.kurang === d.toko[0].kpi.total && d.toko[0].sales.kosong[0] === '2026-12-01' && d.toko[0].sales.kosong.includes('2026-12-29') && d.toko[0].sales.kosong.at(-1) === '2027-01-04', 'awal Januari: KPI Desember ditagih, sales lintas tahun', d.toko[0]);
+d = await isian('MAMU BTP', '2027-01-08T10:00:00+08:00'); ok(d.toko[0].kpi === null && d.toko[0].sales.kosong[0] === '2027-01-01', 'mulai tanggal 8 KPI dan sales bulan lalu tidak ditagih');
 d = await isian('MAMU BTP', '2027-01-09T10:00:00+08:00'); ok(d.toko[0].periodik.filter((p) => p.tagih).map((p) => p.jenis).join() === 'WEEKLY_SALES,WEEKLY_GENSET', 'Sabtu: laporan mingguan ditagih', d.toko[0].periodik);
 // ---- hak akses ----
 const login = async (u, p) => (await q('select public.dco_login($1, $2) r', [u, p]))[0].r.data.token, anon = async (s, v) => { await c.query('begin'); try { await c.query('set local role anon'); const r = await c.query(s, v); await c.query('commit'); return r.rows[0].r; } catch (e) { await c.query('rollback'); return 'ERR ' + e.message; } };
@@ -56,7 +56,7 @@ ok(/Di luar jadwal/.test(await jalan('2026-12-29T15:00:00+08:00')) && !masuk.len
 const [a1, a2] = await Promise.all([jalan(pagi), jalan(pagi)]); const buka = (e, h) => { const m = masuk.find((x) => x.u === e); return m && JSON.parse(ece.decrypt(m.b, { version: 'aes128gcm', privateKey: h.e, authSecret: h.auth }).toString()); };
 ok(masuk.filter((x) => x.u === '/toko').length === 1 && masuk.filter((x) => x.u === '/bos').length === 1, 'dua pengirim bersamaan: tiap HP tetap 1 notifikasi', [a1, a2]);
 const m1 = buka('/toko', H[0]), m2 = buka('/bos', H[1]); console.log('     toko :', JSON.stringify(m1)); console.log('     master:', JSON.stringify(m2));
-ok(m1 && /MAMU BTP: Sales 27-28 Des · DSO Opening/.test(m1.isi) && m1.tab === 'skpi', 'isi untuk toko'); ok(m2 && /toko belum lengkap/.test(m2.judul) && m2.tab === 'dash' && !/Rp/.test(m2.isi), 'isi untuk Master'); ok(/^vapid t=/.test(masuk[0].h.authorization) && +masuk[0].h.ttl === 14400, 'tanda tangan VAPID ada');
+ok(m1 && /MAMU BTP: Sales 1, 27-28 Des · DSO Opening/.test(m1.isi) && m1.tab === 'skpi', 'isi untuk toko'); ok(m2 && /toko belum lengkap/.test(m2.judul) && m2.tab === 'dash' && !/Rp/.test(m2.isi), 'isi untuk Master'); ok(/^vapid t=/.test(masuk[0].h.authorization) && +masuk[0].h.ttl === 14400, 'tanda tangan VAPID ada');
 ok(!(await q("select 1 from dco.push_langganan where endpoint like '%/hilang'")).length, 'HP yang sudah menghapus aplikasi dilepas'); ok(!/localhost|MAMU|master/.test(a1 + a2), 'log tidak memuat data', a1 + a2);
 masuk.length = 0; await jalan('2026-12-29T10:30:00+08:00'); ok(!masuk.length, 'jadwal ulang: tidak dikirim dua kali');
 status = { '/toko': 500 }; await jalan(malam); status = {}; masuk.length = 0; await jalan('2026-12-29T20:30:00+08:00'); ok(masuk.map((x) => x.u).join() === '/toko', 'gagal terkirim: dicoba lagi hanya untuk yang gagal', masuk.map((x) => x.u)); ok(/Briefing hari ini/.test((buka('/toko', H[0]) || {}).isi), 'malam: briefing ikut');
