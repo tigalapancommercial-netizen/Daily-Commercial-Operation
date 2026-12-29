@@ -20,6 +20,7 @@ setup_db() {
   psql_ $1 supabase/migrations/20261229_015_v10_9_sales_kpi.sql
   psql_ $1 supabase/migrations/20261229_016_v10_10_sales_store.sql
   psql_ $1 supabase/migrations/20261229_017_v10_11_import_sales.sql
+  psql_ $1 supabase/migrations/20261229_018_v10_15_pengingat.sql
   if [ -f supabase/data_import/20261112_007_import_data.sql ]; then psql_ $1 supabase/data_import/20261112_007_import_data.sql; else psql_ $1 tests/sql/05_fixture_impor.sql; fi
 }
 setup_db $DB
@@ -69,3 +70,13 @@ MOCK=$!
 sleep 1.5
 echo "K. v10.4 — Issue SPV, lampiran, export, kompres ulang"
 E2E_URL=http://localhost:$PORT DB=${DB}_v104 python3 tests/ui_v104_probe.py
+# Uji v10.15: status pengisian, peringatan, notifikasi HP
+kill $MOCK 2>/dev/null || true; sleep 0.5
+setup_db ${DB}_v1015
+node tests/mock_supabase.mjs $PORT ${DB}_v1015 dist > /tmp/dco_mock_v1015.log 2>&1 &
+MOCK=$!
+sleep 1.5
+echo "L. v10.15 — status pengisian & notifikasi HP"
+E2E_URL=http://localhost:$PORT DB=${DB}_v1015 python3 tests/ui_v1015_probe.py
+setup_db ${DB}_push
+node tests/pengingat_test.mjs ${DB}_push

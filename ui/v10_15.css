@@ -1,0 +1,22 @@
+/* ===== v10.15: status pengisian & notifikasi HP ===== */
+#isPan{padding:16px 18px;margin-bottom:14px}
+.is-h{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:12px}.is-h>b{font-size:16px}.is-h .mu{margin-left:auto;font-size:12px}
+.is-n{font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 10px}.is-n.r{background:var(--rl);color:#991b1b}.is-n.g{background:var(--gl);color:#14532d}
+.is-ks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.is-k{font:inherit;text-align:left;border:1px solid var(--bd);border-radius:12px;background:#fff;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0;color:var(--tx)}
+.is-k span,.is-k i{font-size:12px;color:#526077;font-style:normal}.is-k b{font-size:19px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.is-k small{font-size:12px;font-weight:600;color:#526077}
+.is-k.r{background:#fff7f7;border-color:#fecaca}.is-k.g{background:#f3fcf6;border-color:#bbf7d0}
+.is-l{border:1px solid var(--bd);border-radius:12px;overflow:hidden}
+.is-br{display:grid;grid-template-columns:minmax(210px,1fr) 2.2fr;gap:8px 14px;align-items:center;padding:10px 12px;background:#fff}.is-br+.is-br{border-top:1px solid var(--bd)}.is-br.x{background:#fffafa}
+.is-tk{display:flex;flex-direction:column;font-size:13px}.is-tk span{font-size:12px;color:#526077;font-variant-numeric:tabular-nums}.is-tk span b{color:var(--tx)}
+.is-chips{display:flex;flex-wrap:wrap;gap:6px}
+.is-chip{font:inherit;font-size:12.5px;font-weight:700;border-radius:9px;border:1px solid transparent;padding:6px 10px;min-height:34px;cursor:pointer;text-align:left}
+.is-chip.r{background:var(--rl);color:#991b1b;border-color:#fca5a5}.is-chip.g{background:var(--gl);color:#14532d}.is-chip.n{background:#f1f5f9;color:#475569}
+.is-all{margin-top:10px;min-height:44px}
+.is-ban{background:#fff1f1;border:1px solid #fca5a5;border-radius:14px;padding:12px 14px;margin-bottom:12px;color:#7f1d1d}.is-ban>b{display:block;margin-bottom:8px;font-size:14px}.is-ban .is-chip{background:#fff;min-height:44px}
+.is-aj{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#eef2ff;border:1px solid #c7d2fe;border-radius:14px;padding:10px 14px;margin-bottom:12px;font-size:13px;color:#312e81}.is-aj span{flex:1 1 220px}.is-aj .btn{min-height:44px}#isPan .is-aj{margin:12px 0 0}
+.is-lo{display:flex;align-items:center;gap:10px;border-top:1px solid var(--bd);padding:12px 14px;font-size:13px}.is-lo>div{flex:1;min-width:0}.is-lo span{display:block;font-size:12px;color:#526077;margin-top:2px}.is-lo .btn{min-height:44px}.is-m{color:#991b1b}
+.is-chip:focus-visible,.is-k:focus-visible{outline:2px solid var(--p);outline-offset:2px}
+@media(max-width:900px){.is-ks{grid-template-columns:1fr 1fr}.is-br{grid-template-columns:1fr}.is-chip{min-height:40px}#isPan{padding:14px 12px}.is-h .mu{margin-left:0}.is-k b{font-size:17px}}
+/* Lonceng: daftar panjang digulir, pengaturan notifikasi tetap terlihat */
+.notif.on{display:flex;flex-direction:column;max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px)}.notif #nList{overflow:auto;min-height:0;flex:0 1 auto;overscroll-behavior:contain}

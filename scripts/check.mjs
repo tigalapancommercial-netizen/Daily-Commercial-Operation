@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { execSync } from 'node:child_process';
 let fail = 0;
 const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) fail++; };
-for (const f of ['src/main.js', 'src/pembaruan.js', 'src/versi.js', 'src/riwayat.js', 'src/pasang.js', 'scripts/migrasi.mjs', 'src/db.js', 'src/xlsx.js', 'src/server/index.js', 'src/server/core.js', 'src/server/report.js', 'src/server/admin.js', 'src/server/util.js', 'src/server/ctx.js', 'src/server/period.js', 'src/server/sales.js']) {
+for (const f of ['src/main.js', 'src/pembaruan.js', 'src/versi.js', 'src/riwayat.js', 'src/pasang.js', 'src/notif.js', 'src/isian.js', 'public/opr-notif.js', 'scripts/koneksi.mjs', 'scripts/pengingat.mjs', 'scripts/migrasi.mjs', 'src/db.js', 'src/xlsx.js', 'src/server/index.js', 'src/server/core.js', 'src/server/report.js', 'src/server/admin.js', 'src/server/util.js', 'src/server/ctx.js', 'src/server/period.js', 'src/server/sales.js', 'src/notif.js']) {
   try { execSync('node --check ' + f, { stdio: 'pipe' }); ok(true, 'sintaks ' + f); } catch (e) { ok(false, 'sintaks ' + f + ': ' + e.stderr); }
 }
 try {
@@ -18,7 +18,7 @@ const used = new Set([...src.matchAll(/'(dco_[a-z_]+)'/g)].map((m) => m[1]));
 for (const fn of used) ok(new RegExp('function public\\.' + fn + '\\(').test(sql), 'RPC ' + fn + ' ada di migrasi SQL');
 const html = fs.readFileSync('index.html', 'utf8');
 const actions = [...html.matchAll(/call\('([a-zA-Z]+)'/g)].map((m) => m[1]);
-for (const f of ['ui/v10_core.js', 'ui/v10_pages.js', 'ui/v10_backup.js', 'ui/v10_week.js', 'ui/v10_lampiran.js', 'ui/v10_issue.js', 'ui/v10_periodik.js', 'ui/v10_6.js', 'ui/v10_6_laporan.js', 'ui/v10_7.js', 'ui/v10_8.js', 'ui/v10_9.js', 'ui/v10_11.js']) ok(!/\bconsole\.log\(/.test(fs.readFileSync(f, 'utf8')), 'tanpa console.log di ' + f);
+for (const f of ['ui/v10_core.js', 'ui/v10_pages.js', 'ui/v10_backup.js', 'ui/v10_week.js', 'ui/v10_lampiran.js', 'ui/v10_issue.js', 'ui/v10_periodik.js', 'ui/v10_6.js', 'ui/v10_6_laporan.js', 'ui/v10_7.js', 'ui/v10_8.js', 'ui/v10_9.js', 'ui/v10_11.js', 'ui/v10_15.js']) ok(!/\bconsole\.log\(/.test(fs.readFileSync(f, 'utf8')), 'tanpa console.log di ' + f);
 const disp = fs.readFileSync('src/server/index.js', 'utf8');
 for (const a of new Set(actions)) ok(a === 'login' || new RegExp('\\b' + a + ':').test(disp), 'aksi UI "' + a + '" ditangani server');
 ok(!/service_role|SERVICE_ROLE|sb_secret_/.test(src + html), 'tidak ada kunci rahasia di frontend');
@@ -26,6 +26,8 @@ ok(!/@import\s+url/i.test(html), 'tanpa @import CSS di index.html (font dimuat l
 const sw = fs.existsSync('public/dco-sw.js') ? fs.readFileSync('public/dco-sw.js', 'utf8') : '';
 ok(sw && /unregister\(\)/.test(sw) && !/addEventListener\(['"]fetch/.test(sw), 'public/dco-sw.js = penonaktif service worker lama (tanpa cache halaman)');
 ok(!/serviceWorker\.register\(/.test(html), 'aplikasi tidak memasang service worker baru');
+const sn = fs.readFileSync('public/opr-notif.js', 'utf8');
+ok(!/addEventListener\(['"]fetch/.test(sn) && !/caches\b/.test(sn), 'public/opr-notif.js hanya untuk notifikasi (tanpa cache halaman)');
 // File SQL berisi target/sales perusahaan tidak boleh masuk repo
 const rahasia = (function cari(d) { return fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (/^(node_modules|\.git|dist)$/.test(e.name) ? [] : e.isDirectory() ? cari(d + '/' + e.name) : /jangan_ke_github|JANGAN_KE_GITHUB/i.test(e.name) ? [d + '/' + e.name] : [])); })('.');
 ok(!rahasia.length, 'tidak ada file data perusahaan di repo' + (rahasia.length ? ': ' + rahasia.join(', ') + '. Hapus file ini dari repo sekarang' : ''));

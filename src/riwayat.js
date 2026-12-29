@@ -1,6 +1,7 @@
 // Riwayat versi yang tampil di aplikasi (tekan nomor versi). Terbaru di atas; baris pertama wajib sama dengan "version" di package.json
 // (diperiksa scripts/check.mjs). Repo ini publik: jangan menulis target, angka sales, atau data perusahaan lain di sini.
 export const RIWAYAT = [
+  { v: '10.15.0', tgl: '29 Des 2026', isi: ['Status pengisian semua toko di dashboard utama', 'Peringatan di aplikasi untuk isian yang belum lengkap', 'Pengingat ke HP sekitar jam 10.00 dan 20.00 WITA'] },
   { v: '10.14.0', tgl: '29 Des 2026', isi: ['Ikon dan logo baru: OPR Daily Operation Store'] },
   { v: '10.13.0', tgl: '29 Des 2026', isi: ['Nomor versi tampil di halaman login dan menu', 'Riwayat pembaruan dan tombol Cek pembaruan', 'Aplikasi bisa dipasang di Android, iPhone, dan laptop'] },
   { v: '10.12.0', tgl: '29 Des 2026', isi: ['Aplikasi memuat ulang sendiri saat ada versi baru', 'File SQL baru dijalankan otomatis ke Supabase'] },
