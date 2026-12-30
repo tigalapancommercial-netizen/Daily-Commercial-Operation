@@ -17,6 +17,7 @@ export const DEFAULT_CFG = {
   bobot: { ceklis: 25, lapor: 15, dso: 30, visit: 20, masalah: 10 },
   minIssueVisit: 15,
   contoh: {},
+  fotoBaru: { menit: 30 },
   otomatis: { aktif: true, dataHari: 30, fotoAktif: true, fotoLangsung: true, fotoHari: 45, fotoMB: 600 },
 };
 

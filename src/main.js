@@ -45,6 +45,7 @@ window.__dcoXlsx = (sheets, name) => downloadBytes(buildXlsx(sheets), name);
 window.__dcoTabel = (file) => file.arrayBuffer().then((b) => readTable(new Uint8Array(b)));
 window.__dcoShrink = (file) => import('./shrink.js').then((m) => m.shrinkFile(file));
 // Tanggal hari ini WITA dari jam server (dipakai pergantian tanggal otomatis)
+window.__dcoJam = serverNow;
 window.__dcoToday = () => new Date(serverNow() + 8 * 3600000).toISOString().slice(0, 10);
 window.__dcoBackup = (id) => {
   toastSafe('Mengunduh backup…');

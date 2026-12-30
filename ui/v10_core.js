@@ -53,10 +53,10 @@ function v10CompressP(f){return v10LoadImgP(f).then(function(img){return v10Enco
 compress=function(f,cb){if(!f)return;v10CompressP(f).then(cb,function(e){toast(e.message||'Foto gagal diproses',true);});};
 // Kolase 2–4 foto jadi 1 gambar 1280px (satu file ringan, tetap jelas)
 function v10CollageP(files){var fs=Array.prototype.slice.call(files,0,4);if(fs.length===1)return v10CompressP(fs[0]);
-  return Promise.all(fs.map(v10LoadImgP)).then(function(imgs){var cell=V10_CELL,cols=2,rows=Math.ceil(imgs.length/cols),c=document.createElement('canvas');c.width=cell*cols;c.height=cell*rows;
+  return Promise.all([Promise.all(fs.map(v10LoadImgP)),capSiap(fs)]).then(function(r){var imgs=r[0];var cell=V10_CELL,cols=2,rows=Math.ceil(imgs.length/cols),c=document.createElement('canvas');c.width=cell*cols;c.height=cell*rows;
     var x=c.getContext('2d');x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
     imgs.forEach(function(im,i){var s=Math.max(cell/im.width,cell/im.height),w=im.width*s,h=im.height*s,cx=(i%cols)*cell,cy=Math.floor(i/cols)*cell;
-      x.save();x.beginPath();x.rect(cx+2,cy+2,cell-4,cell-4);x.clip();x.drawImage(im,cx+(cell-w)/2,cy+(cell-h)/2,w,h);x.restore();});
+      x.save();x.beginPath();x.rect(cx+2,cy+2,cell-4,cell-4);x.clip();x.drawImage(im,cx+(cell-w)/2,cy+(cell-h)/2,w,h);x.restore();if(fs[i].__cap)capGambar(x,fs[i].__cap,cx+2,cy+2,cell-4,cell-4);});
     if(imgs.length===3){x.fillStyle='#f1f5f9';x.fillRect(cell+2,cell+2,cell-4,cell-4);}
     return v10Encode(c);});}
 collage=function(files,cb){v10CollageP(files).then(cb,function(e){toast(e.message||'Foto gagal diproses',true);});};
