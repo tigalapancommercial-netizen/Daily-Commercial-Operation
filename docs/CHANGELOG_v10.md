@@ -175,3 +175,9 @@
 - Stempel digambar saat foto dikecilkan, jadi tidak ada library atau unggahan tambahan. GPS atau alamat yang lambat tidak menahan foto: stempel keluar tanpa bagian itu.
 - Alamat dari Nominatim (OpenStreetMap), satu panggilan per tempat (radius 50 m), disimpan di HP 90 hari. Yang dikirim hanya koordinat. Aturan layanan: https://operations.osmfoundation.org/policies/nominatim/ (pakai seperlunya, wajib menyebut sumber, bisa dihentikan sewaktu-waktu). Untuk mematikan atau mengganti layanan, ubah `CAP_URL` di `ui/v10_20.js`.
 - Uji baru: `tests/ui_v1020_probe.py`.
+
+# v10.21 — 30 Desember 2026 (Foto dari HP lain, batas 24 jam)
+
+- Batas umur foto bawaan menjadi 24 jam (`fotoUmur`, menggantikan `fotoBaru`), tetap bisa diubah Master di **Pengaturan > Umum**.
+- Foto tanpa catatan waktu kamera (kiriman WhatsApp) diterima. Umurnya dihitung dari waktu file tersimpan di HP atau tanggal di nama file, mana yang lebih lama, dan stempelnya bertanda **Kiriman**.
+- Batas: foto lama yang dikirim ulang lewat WhatsApp hari ini tidak bisa dibedakan dari foto baru.

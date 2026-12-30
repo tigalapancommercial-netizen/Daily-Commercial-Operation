@@ -4070,8 +4070,9 @@ document.addEventListener('keydown',function(e){var t=e.target;if(e.key!=='Enter
 
 // =======================================================================
 // v10.20: STEMPEL FOTO + PENGAMAN FOTO BARU. Foto dicap tanggal, jam (jam server, WITA), toko, alamat, dan koordinat.
-//  Foto (Kamera maupun Galeri) harus baru diambil: umurnya dihitung dari catatan waktu kamera di dalam file (EXIF), batasnya cfg.fotoBaru.menit.
-//  Foto Galeri tanpa catatan waktu (kiriman WhatsApp, hasil unduh) ditolak. Screenshot memakai waktu file dan diberi tanda Screenshot.
+//  Foto (Kamera maupun Galeri) harus baru diambil: umurnya dihitung dari catatan waktu kamera di dalam file (EXIF), batasnya cfg.fotoUmur.menit.
+//  v10.21: batas bawaan 24 jam (cfg.fotoUmur). Foto tanpa catatan waktu (kiriman WhatsApp) memakai waktu tersimpan di HP ini atau tanggal di nama filenya,
+//  mana yang lebih lama, dan dicap "Kiriman". Screenshot juga memakai waktu file dan diberi tanda Screenshot.
 //  Digambar di kanvas yang memang sudah dipakai untuk mengecilkan foto: tanpa library, tanpa unggahan tambahan.
 //  Alamat: Nominatim (OpenStreetMap), https://operations.osmfoundation.org/policies/nominatim/ : hanya saat orang mengunggah foto,
 //  satu panggilan per tempat lalu disimpan di HP, jarak antar panggilan > 1 detik, hanya koordinat yang dikirim.
@@ -4114,25 +4115,27 @@ function capExif(u){var n=u.length,p=-1,i;for(i=0;i<n-20;i++)if((u[i]===69&&u[i+
 
 // ---------- pengaman: foto harus baru ----------
 var capLonggar=false;
-function capMenit(){var c=S.meta&&cfg().fotoBaru;return c&&c.menit!=null?+c.menit:30;}
+function capMenit(){var c=S.meta&&cfg().fotoUmur;return c&&c.menit!=null?+c.menit:1440;}
 function capLama(m){return m<60?m+' menit':m%1440?m/60+' jam':m/1440*24+' jam';}
 function capSs(f){return f.__capSs||/png/i.test(f.type||'')||/screen.?shot|tangkapan/i.test(f.name||'');}
+// Tanggal di nama file: IMG-20261230-WA0012.jpg (hari saja: dihitung sampai akhir hari itu), IMG_20261230_093011.jpg, WhatsApp Image 2026-12-30 at 09.30.11.jpeg
+function capNama(n){var m=/(?:^|\D)(20\d\d)[-_.]?([01]\d)[-_.]?([0-3]\d)(?:(?:[-_ ]| at )([0-2]\d)[-_.:]?([0-5]\d)[-_.:]?([0-5]\d))?(?!\d)/.exec(n||'');if(!m||+m[2]<1||m[2]>12||+m[3]<1||m[3]>31)return null;
+  return Date.UTC(m[1],m[2]-1,m[3],m[4]||23,m[5]||59,m[6]||59)-8*3600000;}
 function capCek(f,s){return f.slice(0,262144).arrayBuffer().then(function(b){return capExif(new Uint8Array(b));},function(){return null;}).then(function(x){
     var kini=capJam(),geser=kini-Date.now(),bts=capMenit(),umur;s.jenis=s.kam?'kamera':capSs(f)?'ss':'galeri';
     // Kamera: dibanding jam HP itu sendiri. Galeri: dibanding jam server, supaya memundurkan jam HP tidak meloloskan foto lama
-    if(x!=null)umur=(s.kam?Date.now():kini)-x;else if(s.jenis!=='galeri')umur=Date.now()-(f.lastModified||Date.now());
-    else{if(bts)s.tolakFoto=['Foto ini tidak punya catatan waktu pengambilan','Biasanya karena foto dikirim lewat WhatsApp, diunduh, atau diedit.'];else s.lewat=1;return;}
-    s.t=kini-(s.kam?Math.max(0,umur):umur);if(!bts)return;
-    if(umur>bts*60000)s.tolakFoto=['Foto diambil '+capWaktu(s.t),'Batasnya '+capLama(bts)+' sejak foto diambil.'];
-    else if(umur<-300000&&!s.kam)s.tolakFoto=['Jam foto lebih maju dari jam sebenarnya','Jam foto: '+capWaktu(s.t)+'.'];
+    if(x!=null)umur=(s.kam?Date.now():kini)-x;else{umur=Date.now()-(f.lastModified||Date.now());if(s.jenis==='galeri'){s.jenis='kiriman';var nm=capNama(f.name);if(nm)umur=Math.max(umur,kini-nm);}}
+    s.t=kini-Math.max(0,umur);if(!bts)return;
+    if(umur>bts*60000)s.tolakFoto=[(s.jenis==='kiriman'||s.jenis==='ss'?'File foto tertanggal ':'Foto diambil ')+capWaktu(s.t),'Batasnya '+capLama(bts)+'.'];
+    else if(umur<-7200000&&!s.kam)s.tolakFoto=['Jam foto lebih maju dari jam sebenarnya','Jam foto: '+capWaktu(s.t)+'.'];
     if(s.tolakFoto&&Math.abs(geser)>300000)s.tolakFoto[1]+=' Jam HP ini berbeda '+Math.round(Math.abs(geser)/60000)+' menit dari jam sebenarnya. Nyalakan tanggal dan waktu otomatis di pengaturan HP, lalu foto ulang.';});}
 function capPesan(f,s){var ada=$('capTolak'),li='<li><b>'+esc(s.tolakFoto[0])+'</b><br><span class="mu">'+esc(s.tolakFoto[1])+'</span></li>';if(ada){ada.insertAdjacentHTML('beforeend',li);return;}
-  v10Modal({title:'🚫 Foto ditolak, harus foto baru',okText:'Mengerti',noCancel:true,html:'<ul id="capTolak" class="v6-ol">'+li+'</ul><p>Ambil foto baru dengan tombol <b>Kamera</b>, atau pilih dari Galeri foto yang baru saja diambil dengan kamera HP ini.</p>'});}
+  v10Modal({title:'🚫 Foto ditolak, harus foto baru',okText:'Mengerti',noCancel:true,html:'<ul id="capTolak" class="v6-ol">'+li+'</ul><p>Ambil foto baru dengan tombol <b>Kamera</b>, atau pilih foto lain yang umurnya masih dalam batas. Foto dari HP lain juga boleh.</p>'});}
 
 // ---------- tandai foto yang dipilih ----------
 var capFilesBase=v10Files;v10Files=function(inp){var kam=!!inp&&inp.hasAttribute&&inp.hasAttribute('capture'),L=capFilesBase.apply(this,arguments);L.forEach(function(f){if(v10IsImgFile(f))capTandai(f,kam);});return L;};
 function capTandai(f,kam){var s={kam:kam,t:capJam(),up:capJam(),toko:(S.me&&(S.me.toko||S.me.nama))||''};f.__cap=s;if(capLonggar)f.__capSs=1;
-  s.siap=Promise.resolve().then(function(){if(f.__cap===s)return capCek(f,s);}).then(function(){if(f.__cap!==s)return;if(s.lewat){delete f.__cap;return;}if(s.tolakFoto)return capPesan(f,s);if(s.jenis==='ss')return;
+  s.siap=Promise.resolve().then(function(){if(f.__cap===s)return capCek(f,s);}).then(function(){if(f.__cap!==s)return;if(s.tolakFoto)return capPesan(f,s);if(s.jenis==='ss')return;
     return capIzin().then(function(z){return capBatas(capLokasi(),z==='prompt'?20000:CAP_GPS);}).then(function(p){if(!p&&capPos&&Date.now()-capPos.t<300000)p=capPos;s.pos=p;s.tolak=!p&&capTolak;
       if(s.tolak&&!capIngat){capIngat=true;setTimeout(function(){toast('Izin lokasi dimatikan, jadi alamat tidak tercetak di foto. Nyalakan izin Lokasi untuk aplikasi ini di pengaturan HP / browser.',true);},3500);}
       return p?capBatas(capAlamat(p),CAP_ALM):'';}).then(function(a){s.alamat=a||'';});}).catch(function(e){console.warn('stempel foto',e);});}
@@ -4144,8 +4147,9 @@ var capKolaseBase=v10CollageP;v10CollageP=function(){return capKolaseBase.apply(
 // ---------- gambar stempel di kotak (x,y,w,h) ----------
 function capWaktu(t){var d=new Date(t+8*3600000),z=function(n){return ('0'+n).slice(-2);};
   return ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'][d.getUTCDay()]+', '+d.getUTCDate()+' '+['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'][d.getUTCMonth()]+' '+d.getUTCFullYear()+'  '+z(d.getUTCHours())+':'+z(d.getUTCMinutes())+':'+z(d.getUTCSeconds())+' WITA';}
-function capBaris(s){var p=s.pos,g=s.jenis==='galeri';if(s.jenis==='ss')return [['Screenshot  '+capWaktu(s.t)+(s.toko?'  '+s.toko:''),0]];
-  var o=[[capWaktu(s.t),1]];if(s.toko||g)o.push([s.toko+(g?'  (Galeri, diunggah '+capWaktu(s.up).slice(-13)+')':''),1]);
+function capHari(t){return Math.floor((t+8*3600000)/86400000);}
+function capBaris(s){var p=s.pos,k=s.jenis==='kiriman',g=k||s.jenis==='galeri';if(s.jenis==='ss')return [['Screenshot  '+capWaktu(s.t)+(s.toko?'  '+s.toko:''),0]];
+  var o=[[capWaktu(s.t),1]];if(s.toko||g)o.push([s.toko+(g?'  ('+(k?'Kiriman, jam di atas = jam file':'Galeri')+', diunggah '+(capHari(s.up)===capHari(s.t)?capWaktu(s.up).slice(-13):capWaktu(s.up))+')':''),1]);
   if(s.alamat)o.push([(g?'Lokasi unggah: ':'')+(p.akurat>300?'Sekitar ':'')+s.alamat,0]);
   if(p)o.push([p.lat.toFixed(6)+', '+p.lng.toFixed(6)+(p.akurat?' (±'+p.akurat+' m)':'')+(s.alamat?'  © OpenStreetMap':'  alamat belum terbaca'),0]);
   else o.push([s.tolak?'Lokasi tidak diizinkan di HP ini':'Lokasi tidak terbaca',0]);return o;}
@@ -4174,8 +4178,8 @@ document.addEventListener('click',function(e){var l=e.target.closest&&e.target.c
 var capSetBase=renderSet;renderSet=function(){var r=capSetBase.apply(this,arguments);if(S.setTab!=='umum'||!isMaster()||$('capSet'))return r;var m=capMenit();
   $('setBody').insertAdjacentHTML('afterbegin','<div class="card" id="capSet"><h3>📸 Foto harus baru</h3><div class="row"><div style="flex:0 1 260px"><label for="capMnt">Umur foto paling lama</label><select id="capMnt" onchange="capSimpan(this)">'
     +[[15,'15 menit'],[30,'30 menit'],[60,'1 jam'],[120,'2 jam'],[1440,'24 jam'],[0,'Tidak dibatasi']].map(function(x){return '<option value="'+x[0]+'"'+(x[0]===m?' selected':'')+'>'+x[1]+'</option>';}).join('')
-    +'</select></div></div><p class="mu">Berlaku untuk Kamera dan Galeri di semua menu. Foto kiriman WhatsApp atau hasil unduhan ditolak karena tidak punya catatan waktu kamera. Screenshot diterima bila baru dibuat, dan diberi tanda Screenshot.</p></div>');return r;};
-function capSimpan(el){call('cfgSave',{key:'fotoBaru',value:{menit:+el.value}}).then(function(c){S.meta.cfg.fotoBaru=c.fotoBaru;toast('Batas umur foto tersimpan','ok');}).catch(function(){el.value=capMenit();});}
+    +'</select></div></div><p class="mu">Berlaku untuk Kamera dan Galeri di semua menu. Foto dari HP lain dan kiriman WhatsApp diterima selama masih dalam batas. WhatsApp menghapus jam pengambilan, jadi untuk foto kiriman yang dihitung adalah jam file diterima, dan stempelnya bertanda Kiriman.</p></div>');return r;};
+function capSimpan(el){call('cfgSave',{key:'fotoUmur',value:{menit:+el.value}}).then(function(c){S.meta.cfg.fotoUmur=c.fotoUmur;toast('Batas umur foto tersimpan','ok');}).catch(function(){el.value=capMenit();});}
 
 (function(){try{var m=localStorage.getItem('ac_me');if(m){S.me=JSON.parse(m);boot();}}catch(e){}})();
 </script>
