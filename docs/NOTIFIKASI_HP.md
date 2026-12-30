@@ -15,7 +15,7 @@ Pengingat dikirim sekitar jam **10.00** dan **20.00 WITA**, hanya ke akun yang m
 ## Cara kerja
 - `.github/workflows/pengingat.yml` menjalankan `scripts/pengingat.mjs`. Secret yang dipakai sama dengan migrasi otomatis (`docs/DEPLOY_OTOMATIS.md`).
 - Kunci pengirim dibuat otomatis saat deploy dan disimpan di database. Jangan menghapus isi `dco.push_kunci`: semua HP harus menyalakan notifikasi lagi.
-- Jadwal GitHub bisa terlambat, jadi tiap jadwal dicoba tiga kali. Satu orang tetap menerima paling banyak satu notifikasi per jadwal.
+- Jadwal GitHub pernah terlambat 7 jam (29 Desember 2026), jadi dicoba dua kali tiap jam. Yang datang paling cepat 2,5 jam sebelum 09.45 atau 19.45 WITA menunggu sampai waktunya, dan pengiriman masih boleh sampai 13.00 atau 23.00. Satu orang tetap menerima paling banyak satu notifikasi per jadwal.
 - GitHub mematikan jadwal di repo publik yang tidak berubah selama 60 hari. Nyalakan lagi di tab **Actions** > **Pengingat isian** > **Enable workflow**. Master melihat waktu pengiriman terakhir di menu lonceng.
 - `public/opr-notif.js` hanya menampilkan notifikasi dan tidak boleh menyimpan halaman.
 

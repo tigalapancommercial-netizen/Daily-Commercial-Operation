@@ -9,6 +9,12 @@ import { sambungkan, gagal, aman } from './koneksi.mjs';
 const SITUS = 'https://tigalapancommercial-netizen.github.io/Daily-Commercial-Operation/', siapkan = process.argv.includes('--siapkan');
 // GitHub sering terlambat menjalankan jadwal, jadi tiap jadwal punya rentang dan dicoba beberapa kali
 const JADWAL = [['pagi', '09:45', '13:00'], ['malam', '19:45', '23:00']];
+// Datang lebih awal: tunggu sampai jadwal berikutnya bila tinggal 2,5 jam atau kurang (sebelum menyambung ke database)
+const tunggu = (kini) => { const w = new Date(kini + 8 * 3600000), d = w.getUTCHours() * 3600 + w.getUTCMinutes() * 60 + w.getUTCSeconds();
+  for (const [, a] of JADWAL) { const s = a.slice(0, 2) * 3600 + a.slice(3) * 60 - d; if (s > 0 && s <= 9000) return s; } return 0; };
+if (process.env.PENGINGAT_UJI_TUNGGU) { console.log(process.env.PENGINGAT_UJI_TUNGGU.split(',').map((x) => tunggu(Date.parse(x))).join(',')); process.exit(0); }   // hanya untuk uji lokal
+const lama = siapkan || process.env.PENGINGAT_UJI_KINI ? 0 : tunggu(Date.now());
+if (lama) { console.log('Menunggu jadwal, ' + Math.ceil(lama / 60) + ' menit lagi.'); await new Promise((ok) => setTimeout(ok, (lama + 5) * 1000)); }
 const c = await sambungkan('Pengingat', 'dco-pengingat');
 try {
   const satu = async (q, v) => (await c.query(q, v)).rows[0];
