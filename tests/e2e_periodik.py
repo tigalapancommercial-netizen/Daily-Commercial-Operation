@@ -2,6 +2,7 @@
 """E2E v10.5 Laporan Periodik: build asli + PostgreSQL lokal (tests/mock_supabase.mjs). Tanpa data produksi.
 Pakai: E2E_URL=http://localhost:54321 python3 tests/e2e_periodik.py"""
 import asyncio, io, json, os
+from foto_uji import foto
 from playwright.async_api import async_playwright
 from PIL import Image
 URL = os.environ.get('E2E_URL', 'http://localhost:54321')
@@ -37,7 +38,7 @@ async def main():
         await p.click('#v6MnB'); await p.click('#v6Sheet [data-t="pr_MONTHLY_APAR"]'); await p.wait_for_selector('#prContent select[data-pr-field=pressure]')
         for k in ['pressure', 'seal', 'pin', 'rust', 'placement', 'access']: await p.select_option(f'#prContent select[data-pr-field={k}]', '1')
         await p.fill('#prContent [data-pr-field=expired_date]', '2027-06-30'); await p.dispatch_event('#prContent [data-pr-field=expired_date]', 'change')
-        await p.locator('#prContent [data-ev=attachment] input[accept="image/*"][multiple]').set_input_files(files=[{'name': 'y.jpg', 'mimeType': 'image/jpeg', 'buffer': JPG}])
+        await p.locator('#prContent [data-ev=attachment] input[accept="image/*"][multiple]').set_input_files(files=[{'name': 'y.jpg', 'mimeType': 'image/jpeg', 'buffer': foto(JPG)}])
         await p.wait_for_function('()=>v10Ids(S.pr.form.evidence.attachment).length===1', timeout=20000)
         await p.evaluate('()=>submitPeriodReport()'); await p.wait_for_function('()=>S.pr.row&&S.pr.row.report_type==="MONTHLY_APAR"', timeout=15000)
         ok.append('store: Monthly APAR + foto tersimpan')

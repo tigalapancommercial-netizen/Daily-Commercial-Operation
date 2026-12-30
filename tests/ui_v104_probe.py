@@ -3,6 +3,7 @@
 Butuh server mock + database baru (lihat tests/run_e2e.sh) dan tests/fixtures (python3 tests/make_fixtures.py)."""
 import asyncio, os, subprocess, zipfile, io, json
 from playwright.async_api import async_playwright
+from foto_uji import berkas
 BASE = os.environ.get('E2E_URL', 'http://localhost:54321')
 DB = os.environ.get('DB', 'dcotest')
 SHOTS = os.environ.get('E2E_SHOTS', 'tests/screenshots'); os.makedirs(SHOTS, exist_ok=True)
@@ -53,7 +54,7 @@ async def main():
         await S.select_option('#iToko', 'MAMU GOWA'); await S.fill('#iIssue', 'AC area kasir mati'); await S.fill('#iDetail', 'Sejak pagi, pelanggan mengeluh panas')
         await S.select_option('#iPrio', 'Tinggi'); await S.fill('#iPic', 'GA'); await S.fill('#iDue', await S.evaluate('() => S.meta.today'))
         att = S.locator('#v10IsuMdl .v10-isu-grid .full').nth(3)
-        await att.locator('label.gal input').set_input_files(fx('foto_besar.jpg'))
+        await att.locator('label.gal input').set_input_files(berkas(fx('foto_besar.jpg')))
         await wait_ids(S, '#iFoto .v10-th', 1)
         await att.locator('label.file input').set_input_files(fx('scan_besar.pdf'))
         await wait_ids(S, '#iFoto .v10-th', 2, 90000)

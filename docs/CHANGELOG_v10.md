@@ -166,3 +166,12 @@
 ## Database
 - Jalankan `supabase/migrations/20261208_008_v10.sql` di Supabase SQL Editor (aman dijalankan ulang). Tanpa file ini aplikasi tetap
   jalan, tetapi multi-foto, Galeri, dan Kualitas Data belum aktif (Master melihat pengingat di atas halaman).
+
+# v10.20 — 30 Desember 2026 (Stempel foto dan pengaman foto baru)
+
+- Foto dicap hari, tanggal, jam (jam server, WITA), toko, alamat, dan koordinat. Foto dari **Galeri** memakai waktu pengambilan dari catatan kamera, ditandai Galeri, dan alamatnya ditulis sebagai lokasi unggah.
+- Foto harus baru diambil. Umur dihitung dari EXIF `DateTimeOriginal`; bawaan 30 menit, diatur Master di **Pengaturan > Umum** (`fotoBaru`, tanpa SQL baru). Foto Galeri tanpa catatan waktu (kiriman WhatsApp, unduhan) ditolak. Foto Galeri dibandingkan dengan jam server, jadi memundurkan jam HP tidak meloloskan foto lama.
+- Screenshot tetap diterima bila filenya baru, dengan tanda Screenshot di bawah gambar. Batas: screenshot dari foto lama dan EXIF yang sengaja diubah dengan aplikasi khusus tidak bisa dideteksi. Pemeriksaan berjalan di aplikasi, bukan di server.
+- Stempel digambar saat foto dikecilkan, jadi tidak ada library atau unggahan tambahan. GPS atau alamat yang lambat tidak menahan foto: stempel keluar tanpa bagian itu.
+- Alamat dari Nominatim (OpenStreetMap), satu panggilan per tempat (radius 50 m), disimpan di HP 90 hari. Yang dikirim hanya koordinat. Aturan layanan: https://operations.osmfoundation.org/policies/nominatim/ (pakai seperlunya, wajib menyebut sumber, bisa dihentikan sewaktu-waktu). Untuk mematikan atau mengganti layanan, ubah `CAP_URL` di `ui/v10_20.js`.
+- Uji baru: `tests/ui_v1020_probe.py`.
