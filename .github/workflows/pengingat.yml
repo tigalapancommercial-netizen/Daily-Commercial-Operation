@@ -1,12 +1,10 @@
 name: Pengingat isian (notifikasi HP)
 
-# Sekitar 10.00 dan 20.00 WITA. Jadwal GitHub bisa terlambat, jadi dicoba beberapa kali; satu orang tetap hanya menerima satu notifikasi per jadwal.
+# Pagi 09.45 dan malam 19.45 WITA. Jadwal GitHub pernah terlambat 7 jam, jadi dicoba dua kali tiap jam sepanjang hari:
+# yang datang sebelum waktunya menunggu (paling lama 2,5 jam), yang datang di luar itu langsung selesai. Satu orang tetap hanya menerima satu notifikasi per jadwal.
 on:
   schedule:
-    - cron: '50 1 * * *'    # 09.50 WITA
-    - cron: '20,50 2 * * *' # 10.20 dan 10.50 WITA
-    - cron: '50 11 * * *'   # 19.50 WITA
-    - cron: '20,50 12 * * *' # 20.20 dan 20.50 WITA
+    - cron: '13,43 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -19,7 +17,7 @@ concurrency:
 jobs:
   kirim:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 175
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
