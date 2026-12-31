@@ -24,10 +24,13 @@ async function data_(ctx, opt) {
   return { masalah, rutin, ceklis, dso: dsoAll, visit, jadwal };
 }
 
-// Checklist satu toko per hari. Item yang sudah dicentang tetap dihitung walau routine-nya kemudian dimatikan/dihapus, sehingga tidak lebih dari 100%.
+// Checklist satu toko per hari: hanya item yang terjadwal hari itu, sama dengan layar Detail. Centang milik routine yang periodenya selesai,
+// nonaktif, atau dihapus tidak ikut dihitung (datanya tetap tersimpan), sehingga tidak pernah lebih dari 100%. Satu item dihitung sekali.
 function ck_(D, tgl, toko) {
-  const jadwal = new Set(D.rutin.filter((r) => rutinBerlaku_(r, tgl, toko)).map((r) => r.id)), selesai = D.ceklis.filter((c) => c.tanggal === tgl && c.toko === toko && c.status === 'Selesai');
-  return { tot: jadwal.size + selesai.filter((c) => !jadwal.has(c.rutinId)).length, done: selesai.length };
+  const jadwal = new Set(D.rutin.filter((r) => rutinBerlaku_(r, tgl, toko)).map((r) => r.id)), isi = {};
+  D.ceklis.forEach((c) => { if (c.tanggal === tgl && c.toko === toko && jadwal.has(c.rutinId)) isi[c.rutinId] = c; });
+  const v = Object.values(isi);
+  return { tot: jadwal.size, done: v.filter((c) => c.status === 'Selesai').length, valid: v.filter((c) => c.validasi === 'Y').length };
 }
 export async function tracking_(ctx, from, to, tokoF) {
   const me = ctx.me, cfg = await getCfg_(ctx), td = today_(); to = to || td; from = from || addDays_(to, -6); if (daysBetween_(from, to) > 31) from = addDays_(to, -30);
@@ -132,10 +135,10 @@ export async function storeSummary_(ctx, date) {
   const f = { tanggal: day };
   const [D, issues] = await Promise.all([data_(ctx, { masalah: f, ceklis: f, dso: f, visit: f, jadwal: f }), me.isMgr ? ctx.read('VISIT_ISSUE', { belumTuntas: true, cols: ['toko', 'status', 'validasi'] }) : []]), cfg = await getCfg_(ctx);
   return stores.map((t) => {
-    const c = D.ceklis.filter((x) => x.tanggal === day && x.toko === t), { tot, done } = ck_(D, day, t);
+    const { tot, done, valid } = ck_(D, day, t);
     const dso = D.dso.filter((x) => x.tanggal === day && x.toko === t), ms = D.masalah.filter((x) => x.tanggal === day && x.toko === t && String(x.masalah || '').trim());
     const visits = D.visit.filter((x) => x.tanggal === day && x.toko === t), plans = D.jadwal.filter((x) => x.tanggal === day && x.toko === t && x.status !== 'Batal');
-    return { toko: t, tanggal: day, checklist: { total: tot, done, valid: c.filter((x) => x.validasi === 'Y').length },
+    return { toko: t, tanggal: day, checklist: { total: tot, done, valid },
       dso: { total: cfg.dsoForms.length, submitted: dso.length, approved: dso.filter((x) => x.validasi === 'Approved').length },
       masalah: { lapor: ms.length, nihil: ms.some((x) => /^nihil$/i.test(String(x.masalah).trim())), open: ms.filter((x) => x.status !== 'Selesai' && x.status !== 'Dibatalkan').length },
       visit: { planned: plans.length, completed: visits.length }, issues: { pending: issues.filter((x) => x.toko === t && x.status !== 'Dibatalkan' && (x.status !== 'Selesai' || x.validasi !== 'Y')).length } };

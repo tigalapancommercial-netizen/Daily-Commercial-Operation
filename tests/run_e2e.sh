@@ -23,6 +23,7 @@ setup_db() {
   psql_ $1 supabase/migrations/20261229_018_v10_15_pengingat.sql
   psql_ $1 supabase/migrations/20261229_019_v10_16_toko_buka.sql
   psql_ $1 supabase/migrations/20261230_020_v10_19_tanggal_kosong.sql
+  psql_ $1 supabase/migrations/20261231_021_v10_23_item_rutin.sql
   if [ -f supabase/data_import/20261112_007_import_data.sql ]; then psql_ $1 supabase/data_import/20261112_007_import_data.sql; else psql_ $1 tests/sql/05_fixture_impor.sql; fi
 }
 setup_db $DB
@@ -98,3 +99,11 @@ MOCK=$!
 sleep 1.5
 echo "N. v10.22 — lebih ringan dan tahan sinyal putus"
 E2E_URL=http://localhost:$PORT DB=${DB}_v1022 python3 tests/ui_v1022_probe.py
+# Uji v10.23: routine yang periodenya selesai tidak ikut dihitung
+kill $MOCK 2>/dev/null || true; sleep 0.5
+setup_db ${DB}_v1023
+node tests/mock_supabase.mjs $PORT ${DB}_v1023 dist > /tmp/dco_mock_v1023.log 2>&1 &
+MOCK=$!
+sleep 1.5
+echo "O. v10.23 — item rutin yang periodenya selesai"
+E2E_URL=http://localhost:$PORT DB=${DB}_v1023 python3 tests/ui_v1023_probe.py

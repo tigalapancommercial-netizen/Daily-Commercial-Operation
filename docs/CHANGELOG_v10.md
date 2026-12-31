@@ -1,3 +1,9 @@
+# v10.23 — 31 Desember 2026 (Item rutin yang periodenya selesai)
+
+- Jumlah Item Rutin, Selesai, dan Validasi per toko hanya menghitung routine yang terjadwal pada tanggal itu, sama dengan layar Detail. Sebelumnya centang milik routine yang periodenya selesai, dinonaktifkan, atau dihapus masih ikut terhitung.
+- Berlaku juga untuk dashboard, tracking, skor checklist, dan status pengisian. Skor hari di dalam periode routine tidak berubah.
+- Data centang tidak dihapus. SQL baru: `20261231_021_v10_23_item_rutin.sql` (satu fungsi baca). Uji baru: `tests/ui_v1023_probe.py`.
+
 # v10.22 — 31 Desember 2026 (Lebih ringan dan tahan sinyal putus)
 
 - Unduhan pertama lebih kecil: hanya bagian Supabase yang dipakai (`postgrest-js`, `storage-js`) yang ikut, dan skrip di `index.html` dirapatkan saat build.
