@@ -1,6 +1,7 @@
 // Riwayat versi yang tampil di aplikasi (tekan nomor versi). Terbaru di atas; baris pertama wajib sama dengan "version" di package.json
 // (diperiksa scripts/check.mjs). Repo ini publik: jangan menulis target, angka sales, atau data perusahaan lain di sini.
 export const RIWAYAT = [
+  { v: '10.22.0', tgl: '31 Des 2026', isi: ['Aplikasi lebih ringan saat pertama dibuka dan daftar panjang di HP tampil lebih cepat', 'Data dimuat ulang sendiri saat sinyal putus sesaat'] },
   { v: '10.21.0', tgl: '30 Des 2026', isi: ['Foto dari HP lain dan kiriman WhatsApp diterima selama umurnya tidak lewat 24 jam'] },
   { v: '10.20.0', tgl: '30 Des 2026', isi: ['Foto dicap tanggal, jam, toko, alamat, dan koordinat', 'Foto lama ditolak, juga yang dipilih dari Galeri. Batas umur foto diatur Master'] },
   { v: '10.19.0', tgl: '30 Des 2026', isi: ['Status pengisian menampilkan semua tanggal sales yang belum terisi sejak awal bulan'] },

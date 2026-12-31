@@ -1,14 +1,20 @@
 // Lapisan akses Supabase: RPC dco_* + Storage foto. Tidak ada kunci rahasia di sini.
-import { createClient } from '@supabase/supabase-js';
+// v10.22: hanya dua bagian Supabase yang dipakai (RPC dan Storage), supaya unduhan pertama lebih kecil.
+import { PostgrestClient } from '@supabase/postgrest-js';
+import { StorageClient } from '@supabase/storage-js';
 
 export const SUPABASE_URL = String(import.meta.env.VITE_SUPABASE_URL || '').replace(/\/+$/, '');
 export const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY || '';
 export const CONFIGURED = !!(SUPABASE_URL && SUPABASE_KEY);
 export const BUCKET = 'dco-foto';
 
-export const sb = CONFIGURED ? createClient(SUPABASE_URL, SUPABASE_KEY, {
-  auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'dco-v9-auth' },
-}) : null;
+const kirim = (url, init) => {
+  const h = new Headers((init || {}).headers);
+  if (!h.has('apikey')) h.set('apikey', SUPABASE_KEY);
+  if (!h.has('Authorization')) h.set('Authorization', 'Bearer ' + SUPABASE_KEY);
+  return fetch(url, Object.assign({}, init, { headers: h }));
+};
+export const sb = CONFIGURED ? { rest: new PostgrestClient(SUPABASE_URL + '/rest/v1', { schema: 'public', fetch: kirim }), storage: new StorageClient(SUPABASE_URL + '/storage/v1', {}, kirim) } : null;
 
 // Kolom angka (di spreadsheet tersimpan sebagai angka)
 const NUMERIC = { progress: 1, urutan: 1, minggu: 1, finalScore: 1, totalPass: 1, totalDinilai: 1 };
@@ -37,6 +43,7 @@ export function toSnake(row) {
 
 function friendly(err) {
   const msg = String((err && (err.message || err.error_description || err.error)) || err || '');
+  if (/AbortError|aborted/i.test(msg)) return 'Koneksi internet terlalu lambat. Coba lagi beberapa saat.';
   if (/Failed to fetch|NetworkError|Load failed|fetch failed/i.test(msg)) return 'Server tidak terhubung. Periksa koneksi internet lalu coba lagi.';
   if ((err && err.code === 'PGRST202') || /Could not find the function/i.test(msg)) {
     const fn = (msg.match(/function\s+public\.(\w+)/i) || [])[1];
@@ -49,10 +56,25 @@ function friendly(err) {
   return msg || 'Server tidak dapat memproses permintaan';
 }
 
+// v10.22: permintaan yang hanya membaca dicoba lagi sendiri saat sinyal putus sesaat, server sibuk, atau jawaban tidak kunjung datang.
+// Penyimpanan tidak pernah diulang otomatis supaya tidak ada data ganda.
+const BACA_RPC = new Set(['dco_ping', 'dco_whoami', 'dco_rows', 'dco_rows_batch', 'dco_isian', 'dco_skpi_load', 'dco_period_list', 'dco_period_summary', 'dco_photo_list', 'dco_foto_lokasi']);
+const BATAS_MS = 45000, JEDA = [700, 2000], tidur = (ms) => new Promise((ok) => setTimeout(ok, ms));
+async function panggil(fn, args) {
+  if (!BACA_RPC.has(fn)) return sb.rest.rpc(fn, args);
+  for (let n = 0; ; n++) {
+    const c = new AbortController(), T = setTimeout(() => c.abort(), BATAS_MS);
+    let res; try { res = await sb.rest.rpc(fn, args).abortSignal(c.signal); } catch (e) { res = { error: e, status: 0 }; } finally { clearTimeout(T); }
+    const sementara = res.error && (!res.status || [502, 503, 504, 520, 522, 524].indexOf(res.status) >= 0);
+    if (!sementara || n >= (c.signal.aborted ? 1 : JEDA.length) || navigator.onLine === false) return res;
+    await tidur(JEDA[n]);
+  }
+}
+
 export async function rpc(fn, args) {
   if (!CONFIGURED) throw new Error('Aplikasi belum dikonfigurasi: isi VITE_SUPABASE_URL dan VITE_SUPABASE_PUBLISHABLE_KEY.');
   let res;
-  try { res = await sb.rpc(fn, args || {}); } catch (e) { throw new Error(friendly(e)); }
+  try { res = await panggil(fn, args || {}); } catch (e) { throw new Error(friendly(e)); }
   if (res.error) throw new Error(friendly(res.error));
   return res.data;
 }

@@ -90,3 +90,11 @@ MOCK=$!
 sleep 1.5
 echo "M. v10.18 — Hari ini, angka penuh, import beberapa tanggal"
 E2E_URL=http://localhost:$PORT DB=${DB}_v1018 python3 tests/ui_v1018_probe.py
+# Uji v10.22: buka lebih ringan, baca data diulang saat sinyal putus, penyimpanan tidak diulang
+kill $MOCK 2>/dev/null || true; sleep 0.5
+setup_db ${DB}_v1022
+node tests/mock_supabase.mjs $PORT ${DB}_v1022 dist > /tmp/dco_mock_v1022.log 2>&1 &
+MOCK=$!
+sleep 1.5
+echo "N. v10.22 — lebih ringan dan tahan sinyal putus"
+E2E_URL=http://localhost:$PORT DB=${DB}_v1022 python3 tests/ui_v1022_probe.py

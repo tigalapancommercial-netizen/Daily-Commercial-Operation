@@ -1,3 +1,11 @@
+# v10.22 — 31 Desember 2026 (Lebih ringan dan tahan sinyal putus)
+
+- Unduhan pertama lebih kecil: hanya bagian Supabase yang dipakai (`postgrest-js`, `storage-js`) yang ikut, dan skrip di `index.html` dirapatkan saat build.
+- Halaman login tidak lagi menunggu server huruf Google. Sambungan ke Supabase dibuka lebih awal.
+- Daftar panjang di HP digambar seperlunya (`content-visibility`), paling terasa di Issue Visit dan Issue SPV.
+- Permintaan yang hanya membaca data dicoba lagi sendiri (maks. 3 kali) saat sinyal putus atau server sibuk, dan dibatalkan bila 45 detik tidak dijawab. Penyimpanan tidak pernah diulang otomatis supaya tidak ada data ganda.
+- Tidak ada fitur yang berubah dan tidak ada SQL baru. Uji baru: `tests/ui_v1022_probe.py`.
+
 # v10.8 — 29 Desember 2026 (Contoh visual & kecepatan menu)
 
 - Tiap foto yang diminta di Weekly/Monthly Sales, Weekly Genset, Monthly APAR, dan keempat form Daily Store Operation punya tombol **Lihat contoh**: gambar contoh, apa yang harus terlihat, dan apa yang dihindari. Tombol **Lihat contoh laporan** menampilkan semua contoh sekaligus contoh isiannya.
