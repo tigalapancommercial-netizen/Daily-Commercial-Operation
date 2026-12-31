@@ -1,0 +1,3 @@
+
+/* v10.22: di HP, kartu yang belum terlihat di layar tidak digambar dulu sehingga daftar panjang terbuka cepat. Isi tetap ada (bisa dicari dan dipilih). */
+@media(max-width:900px){.v6-t tbody tr{content-visibility:auto;contain-intrinsic-size:auto 230px}}

@@ -12,3 +12,5 @@ insert into dco.rutin(id, judul, deskripsi, kategori, prioritas, frekuensi, toko
 values ('RT-0001', 'Story WA Focus Selling', 'Posting story WhatsApp produk fokus', 'Marketing & Promo', 'Tinggi', 'Harian', 'SEMUA', 'Y', 'Master') on conflict do nothing;
 insert into dco.ceklis(id, tanggal, toko, rutin_id, judul, status, jam)
 values ('CK-000002', '2026-11-11', 'MAMU GOWA', 'RT-0001', 'Story WA Focus Selling', 'Selesai', '09:00') on conflict do nothing;
+-- Tanggal contoh di atas makin lama makin tua. Tanpa baris ini arsip otomatis memindahkannya ke arsip saat Master masuk, sehingga jumlah yang diharapkan uji tidak lagi cocok.
+update dco.auto_state set last_run_at = now(), sisa = false where id = 1;

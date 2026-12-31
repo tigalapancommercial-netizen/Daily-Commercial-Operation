@@ -7,7 +7,7 @@ for(const file of ['index.html','src/main.js','src/data.js','src/constants.js','
  if(!existsSync(resolve(root,file))){console.error('MISSING',file);failure++;}
 }
 const pkg=JSON.parse(readFileSync(resolve(root,'package.json')));
-if(!pkg.dependencies['@supabase/supabase-js']){console.error('Missing Supabase client');failure++;}
+if(!pkg.dependencies['@supabase/postgrest-js']||!pkg.dependencies['@supabase/storage-js']){console.error('Missing Supabase client');failure++;}
 for(const file of ['src/main.js','src/data.js']){
  const t=readFileSync(resolve(root,file),'utf-8');
  if(/google\.script\.run|SpreadsheetApp|DriveApp/.test(t)){console.error('Unexpected Google Apps Script runtime in',file);failure++;}

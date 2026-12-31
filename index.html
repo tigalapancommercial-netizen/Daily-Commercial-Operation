@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="OPR Daily">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" media="print" onload="this.media=&quot;all&quot;" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <script type="module" src="/src/main.js"></script>
 <style>
 :root{--p:#4f46e5;--p2:#4338ca;--pl:#e0e7ff;--g:#16a34a;--gl:#dcfce7;--r:#dc2626;--rl:#fee2e2;--y:#d97706;--yl:#fef3c7;--c:#0891b2;--cl:#cffafe;--v:#7c3aed;--vl:#ede9fe;--pk:#db2777;--pkl:#fce7f3;--bg:#eef2ff;--bd:#e2e8f0;--tx:#0f172a;--mu:#64748b;--sb:#111827;--sh:0 2px 6px rgba(15,23,42,.06),0 8px 24px rgba(79,70,229,.08);--sbw:228px}
@@ -928,6 +928,10 @@ aside .logo span img{display:block;height:30px;width:auto;margin:0}
 #pSkpi .v6-tile b{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.sk-lap .sk-h4{margin-top:14px}.sk-lap .sk-lapx{margin-bottom:12px}
 @media(max-width:700px){#pSkpi .v6-tile{padding:10px}#pSkpi .v6-tile b{font-size:15.5px}.sk-plot,.sk-sb{margin-left:96px}.sk-plot .gr span{left:-96px;width:91px;font-size:10px}}
 .sk-lipat>summary{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;cursor:pointer;font-size:14px;min-height:30px}.sk-lipat>summary b{margin-right:auto}.sk-lipat>summary::before{content:'▸';color:#64748b}.sk-lipat[open]>summary::before{content:'▾'}.sk-lipat[open]>summary{margin-bottom:12px}.sk-lipat .sk-lap-h .mu{overflow-wrap:anywhere}#skImpTbl .jml td{background:#f1f5f9}#skImpTbl td.tx input{text-align:left;min-width:220px}#skImpTbl input::placeholder{color:#64748b;opacity:.75}
+
+
+/* v10.22: di HP, kartu yang belum terlihat di layar tidak digambar dulu sehingga daftar panjang terbuka cepat. Isi tetap ada (bisa dicari dan dipilih). */
+@media(max-width:900px){.v6-t tbody tr{content-visibility:auto;contain-intrinsic-size:auto 230px}}
 </style>
 </head>
 <body>
