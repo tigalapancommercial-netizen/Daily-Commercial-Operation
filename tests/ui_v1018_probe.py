@@ -68,7 +68,7 @@ with sync_playwright() as p:
                 g.click('#skImpSimpan'); kosong(g); r = hsl(); ok([int(v.split('|')[0]) for v in r] == hrp and '|101|' in r[0], T + ': ' + nmf + ', sales per hari benar dan isian lama tetap', r)
             g.set_input_files('#skFile', [berkas('Report - %s sampai %s - %s.xlsx' % (dm(H[0]), dm(H[2]), toko), lap([('HOODIE MAMU', 2, 0, 9)]))]); g.wait_for_selector('.sk-lap'); ok('gabungan beberapa hari' in g.inner_text('.sk-lap') and g.is_disabled('#skImpSimpan'), T + ': gabungan tanpa tanggal ditolak dengan petunjuk'); g.click('.sk-lap >> text=Hapus')
             # tanpa file, tanggal bulan lalu
-            lalu = K.replace(day=1) - datetime.timedelta(2); kunci = u != 'master' and K.day > 7
+            lalu = K.replace(day=1) - datetime.timedelta(5); kunci = u != 'master' and K.day > 7
             g.fill('#skImpForm input[type=date]', str(lalu)); g.wait_for_function("b=>S.sk.bulan===b&&!!skD()", arg=str(lalu)[:7]); g.wait_for_selector('#skImpForm')
             if kunci: ok(g.locator('#skImpForm [data-sk]:disabled').count() == 9, T + ': bulan terkunci tidak bisa diisi')
             else: g.fill('#skImpForm [data-sk=tcs]', '77'); g.keyboard.press('Tab'); kosong(g); ok(sql("select traffic_cs,sales::int from dco.sales_harian where toko='%s' and tanggal='%s'" % (toko, lalu)) == '77|123456789', T + ': isi tanpa file, tanggal lain')

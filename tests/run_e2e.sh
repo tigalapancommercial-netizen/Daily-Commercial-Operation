@@ -107,3 +107,11 @@ MOCK=$!
 sleep 1.5
 echo "O. v10.23 — item rutin yang periodenya selesai"
 E2E_URL=http://localhost:$PORT DB=${DB}_v1023 python3 tests/ui_v1023_probe.py
+# Uji v10.24: salin pemberitahuan ke WhatsApp
+kill $MOCK 2>/dev/null || true; sleep 0.5
+setup_db ${DB}_v1024
+node tests/mock_supabase.mjs $PORT ${DB}_v1024 dist > /tmp/dco_mock_v1024.log 2>&1 &
+MOCK=$!
+sleep 1.5
+echo "P. v10.24 — salin pemberitahuan ke WhatsApp"
+E2E_URL=http://localhost:$PORT DB=${DB}_v1024 python3 tests/ui_v1024_probe.py

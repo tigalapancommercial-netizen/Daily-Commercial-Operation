@@ -34,3 +34,23 @@ export function pesan(d, mgr) {
   [['sales', 'Sales'], ['dso', 'DSO'], ['periodik', 'Laporan periodik'], ['kpi', 'KPI'], ['ceklis', 'Checklist'], ['briefing', 'Briefing']].forEach(([k, n]) => { const a = per(k); if (a.length) s.push(n + ': ' + singkat(a, 3)); });
   return { judul: L.length + ' dari ' + d.toko.filter((t) => !t.belum).length + ' toko belum lengkap', isi: s.join('\n'), tab: 'dash' };
 }
+// v10.24: teks siap tempel ke WhatsApp. Tidak memuat angka sales. o: {toko:[nama] | kosong = semua, jenis:{k:1}, susun:'toko'|'jenis', masalah:{toko:jumlah}, link}
+export const JENIS = [['sales', 'Sales'], ['dso', 'DSO'], ['periodik', 'Laporan periodik'], ['kpi', 'KPI bulan lalu'], ['ceklis', 'Checklist'], ['briefing', 'Briefing'], ['masalah', 'Masalah lewat due date']];
+const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+export function teksWa(d, o) {
+  const T = d.toko.filter((t) => !t.belum && (!o.toko || o.toko.includes(t.toko))), M = o.masalah || {}, [y, b, h] = d.hari.split('-').map(Number);
+  const L = T.map((t) => ({ t: t.toko, b: butir(t, '23:59').concat(M[t.toko] ? [{ k: 'masalah', teks: M[t.toko] + ' masalah lewat due date' }] : []).filter((x) => o.jenis[x.k]) })).filter((x) => x.b.length);
+  const kepala = '*PENGINGAT LAPORAN TOKO*\n' + HARI[new Date(Date.UTC(y, b - 1, h)).getUTCDay()] + ', ' + h + ' ' + BULAN[b - 1] + ' ' + y + ', pukul ' + d.jam.replace(':', '.') + ' WITA\n\n';
+  const satu = o.toko && o.toko.length === 1;
+  if (!L.length) return { n: 0, teks: kepala + (satu ? '*' + o.toko[0] + '* sudah lengkap.' : 'Semua toko sudah lengkap.') + ' Terima kasih 🙏' };
+  let isi;
+  if (satu) isi = '*' + L[0].t + '*, yang belum lengkap:\n' + L[0].b.map((x) => '- ' + x.teks).join('\n');
+  else {
+    isi = L.length + ' dari ' + T.length + ' toko belum lengkap.\n\n';
+    if (o.susun === 'jenis') isi += JENIS.map(([k, n]) => [n, L.map((x) => [x.t, x.b.filter((z) => z.k === k)]).filter((x) => x[1].length)]).filter((x) => x[1].length)
+      .map(([n, a]) => '*' + n + '* (' + a.length + ' toko)\n' + a.map(([t, z]) => '- ' + t + ': ' + z.map((q) => q.teks.replace(/^(Sales|DSO|KPI|Checklist) /, '').replace(/^Briefing hari ini$/, 'belum lapor hari ini')).join('; ')).join('\n')).join('\n\n');
+    else isi += L.map((x, i) => '*' + (i + 1) + '. ' + x.t + '*\n' + x.b.map((z) => '- ' + z.teks).join('\n')).join('\n\n');
+  }
+  return { n: L.length, teks: kepala + isi + '\n\nMohon segera dilengkapi di aplikasi OPR Daily' + (o.link ? ':\n' + o.link + '\n' : '. ') + 'Terima kasih 🙏' };
+}

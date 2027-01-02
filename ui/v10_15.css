@@ -11,7 +11,7 @@
 .is-tk{display:flex;flex-direction:column;font-size:13px}.is-tk span{font-size:12px;color:#526077;font-variant-numeric:tabular-nums}.is-tk span b{color:var(--tx)}
 .is-chips{display:flex;flex-wrap:wrap;gap:6px}
 .is-chip{font:inherit;font-size:12.5px;font-weight:700;border-radius:9px;border:1px solid transparent;padding:6px 10px;min-height:34px;cursor:pointer;text-align:left}
-.is-chip.r{background:var(--rl);color:#991b1b;border-color:#fca5a5}.is-chip.g{background:var(--gl);color:#14532d}.is-chip.n{background:#f1f5f9;color:#475569}
+.is-chip.r{background:var(--rl);color:#991b1b;border-color:#fca5a5}.is-chip.g{background:var(--gl);color:#14532d}.is-chip.wa{background:#fff;color:#334155;border-color:#cbd5e1}.is-chip.n{background:#f1f5f9;color:#475569}
 .is-all{margin-top:10px;min-height:44px}
 .is-ban{background:#fff1f1;border:1px solid #fca5a5;border-radius:14px;padding:12px 14px;margin-bottom:12px;color:#7f1d1d}.is-ban>b{display:block;margin-bottom:8px;font-size:14px}.is-ban .is-chip{background:#fff;min-height:44px}
 .is-aj{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#eef2ff;border:1px solid #c7d2fe;border-radius:14px;padding:10px 14px;margin-bottom:12px;font-size:13px;color:#312e81}.is-aj span{flex:1 1 220px}.is-aj .btn{min-height:44px}#isPan .is-aj{margin:12px 0 0}
