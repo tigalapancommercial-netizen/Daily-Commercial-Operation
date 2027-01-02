@@ -1,3 +1,9 @@
+# v10.24 — 2 Januari 2027 (Salin pemberitahuan ke WhatsApp)
+
+- Tombol **Salin ke WA** di Status pengisian toko (dashboard), di tiap toko yang belum lengkap, dan di lonceng. Hanya SPV dan Master.
+- Teks berisi sales (dengan tanggalnya), DSO lewat batas atau ditolak, laporan periodik, KPI bulan lalu, checklist, briefing, dan masalah lewat due date. Bisa dipilih jenisnya, disusun per toko atau per jenis, dan diubah sebelum disalin. Angka sales tidak ikut.
+- Tidak ada SQL baru. Uji baru: `tests/ui_v1024_probe.py`.
+
 # v10.23 — 31 Desember 2026 (Item rutin yang periodenya selesai)
 
 - Jumlah Item Rutin, Selesai, dan Validasi per toko hanya menghitung routine yang terjadwal pada tanggal itu, sama dengan layar Detail. Sebelumnya centang milik routine yang periodenya selesai, dinonaktifkan, atau dihapus masih ikut terhitung.

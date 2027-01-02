@@ -1,8 +1,8 @@
 // v10.15: notifikasi HP (Web Push). Service worker public/opr-notif.js hanya menampilkan notifikasi, tidak menyimpan halaman.
 // Izin diminta hanya saat tombol [data-notif] ditekan. Keluar dari akun = HP ini berhenti menerima notifikasi akun itu.
 import { rpc } from './db.js';
-import { butir, rentang } from './isian.js';
-window.__dcoIsian = { butir, rentang };
+import { butir, rentang, teksWa, JENIS, MALAM } from './isian.js';
+window.__dcoIsian = { butir, rentang, teksWa, JENIS, MALAM };
 const BASE = import.meta.env.BASE_URL || '/', FILE = 'opr-notif.js', K = 'opr_notif';
 const ada = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);

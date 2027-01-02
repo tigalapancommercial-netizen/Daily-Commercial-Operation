@@ -908,7 +908,7 @@ aside .logo span img{display:block;height:30px;width:auto;margin:0}
 .is-tk{display:flex;flex-direction:column;font-size:13px}.is-tk span{font-size:12px;color:#526077;font-variant-numeric:tabular-nums}.is-tk span b{color:var(--tx)}
 .is-chips{display:flex;flex-wrap:wrap;gap:6px}
 .is-chip{font:inherit;font-size:12.5px;font-weight:700;border-radius:9px;border:1px solid transparent;padding:6px 10px;min-height:34px;cursor:pointer;text-align:left}
-.is-chip.r{background:var(--rl);color:#991b1b;border-color:#fca5a5}.is-chip.g{background:var(--gl);color:#14532d}.is-chip.n{background:#f1f5f9;color:#475569}
+.is-chip.r{background:var(--rl);color:#991b1b;border-color:#fca5a5}.is-chip.g{background:var(--gl);color:#14532d}.is-chip.wa{background:#fff;color:#334155;border-color:#cbd5e1}.is-chip.n{background:#f1f5f9;color:#475569}
 .is-all{margin-top:10px;min-height:44px}
 .is-ban{background:#fff1f1;border:1px solid #fca5a5;border-radius:14px;padding:12px 14px;margin-bottom:12px;color:#7f1d1d}.is-ban>b{display:block;margin-bottom:8px;font-size:14px}.is-ban .is-chip{background:#fff;min-height:44px}
 .is-aj{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#eef2ff;border:1px solid #c7d2fe;border-radius:14px;padding:10px 14px;margin-bottom:12px;font-size:13px;color:#312e81}.is-aj span{flex:1 1 220px}.is-aj .btn{min-height:44px}#isPan .is-aj{margin:12px 0 0}
@@ -932,6 +932,12 @@ aside .logo span img{display:block;height:30px;width:auto;margin:0}
 
 /* v10.22: di HP, kartu yang belum terlihat di layar tidak digambar dulu sehingga daftar panjang terbuka cepat. Isi tetap ada (bisa dicari dan dipilih). */
 @media(max-width:900px){.v6-t tbody tr{content-visibility:auto;contain-intrinsic-size:auto 230px}}
+
+/* ===== v10.24: salin pemberitahuan ke WhatsApp ===== */
+.is-wa{min-height:40px}.wa-f{display:flex;gap:10px;flex-wrap:wrap}.wa-f label{flex:1 1 180px;min-width:0}.wa-f label[hidden]{display:none}.wa-f span{display:block;font-size:12px;color:#526077;margin-bottom:4px}.wa-f select{width:100%;min-height:44px}
+.wa-j{display:flex;flex-wrap:wrap;gap:0 16px;margin:10px 0 4px}.wa-j label{display:flex;align-items:center;gap:7px;min-height:40px;font-size:13.5px;cursor:pointer}.wa-j input{width:18px;height:18px;margin:0;flex:none}
+#waT{width:100%;height:min(300px,36vh);margin-top:8px;font:inherit;font-size:16px;line-height:1.45;resize:vertical}
+.wa-a{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.wa-a .btn{flex:1 1 150px;min-height:46px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 </style>
 </head>
 <body>
@@ -3933,13 +3939,14 @@ function isiBaris(t){var B=isiButir(t),j=function(k){return B.filter(function(b)
    +(ck.total?isiChip(ck.isi>=ck.total?'g':j('ceklis')?'r':'n','Checklist '+ck.isi+'/'+ck.total,'ceklis',t.toko):'')+isiChip(t.briefing?'g':j('briefing')?'r':'n',t.briefing?'Briefing ✓':'Briefing belum','briefing',t.toko)
    +isiChip(pj?'r':pn>=t.periodik.length?'g':'n','Periodik '+pn+'/'+t.periodik.length,'periodik',t.toko);
   if(t.kpi&&t.kpi.total)h+=isiChip(t.kpi.kurang?'r':'g','KPI bulan lalu '+(t.kpi.total-t.kpi.kurang)+'/'+t.kpi.total,'kpi',t.toko,{bulan:t.kpi.bulan});
+  if(B.length)h+='<button type="button" class="is-chip wa" aria-label="Salin ke WA '+esc(t.toko)+'" onclick=\'waBuka('+esc(JSON.stringify(t.toko))+')\'>📋 Salin</button>';
   return '<div class="is-br'+(B.length?' x':'')+'"><div class="is-tk"><b>'+esc(t.toko)+'</b><span>Kemarin <b>'+(s.kemarin==null?'belum ada':skRp(s.kemarin))+'</b></span><span>Bulan ini <b>'+(s.bulan==null?'—':skRp(s.bulan))+'</b>'+(s.target&&s.bulan!=null?' · '+skPct(s.bulan/s.target)+' target':'')+'</span></div><div class="is-chips">'+h+'</div></div>';}
 function isiKartu(l,a,n,k,sub){return '<button type="button" class="is-k '+(a>=n?'g':'r')+'" onclick="isiKe(\''+k+'\',\'\')"><span>'+l+'</span><b>'+a+'<small> / '+n+' toko</small></b><i>'+sub+'</i></button>';}
 function isiPanel(){var old=$('isPan');if(!S.me||!isMgr()||S.tab!=='dash'||!$('pDash')||(S.dashTab&&S.dashTab!=='ringkasan')){if(old)old.remove();return;}
   var P=S.isi,d=P.d,h='',n;
   if(!d)h='<div class="is-h"><b>Status pengisian toko</b></div>'+(P.err==='sql'?'<div class="mu">Belum aktif: file <b>20261229_018_v10_15_pengingat.sql</b> belum dijalankan di Supabase.</div>':P.err?'<div class="mu">Belum bisa memuat. <button type="button" class="btn s" onclick="isiAmbil(1)">Coba lagi</button></div>':'<div class="skel"></div>');
   else{n=d.toko.filter(function(t){return !t.belum;}).length;var hit=function(f){return d.toko.filter(function(t){return !t.belum&&f(t);}).length;},sum=function(k){return d.toko.reduce(function(a,t){return a+(Number(t.sales[k])||0);},0);},TB=d.toko.filter(function(t){return t.belum;}),DT=d.toko.filter(function(t){return !t.belum;}),L=DT.map(function(t,i){return {t:t,n:isiButir(t).length,i:i};}).sort(function(a,b){return b.n-a.n||a.i-b.i;}),bm=L.filter(function(x){return x.n;}).length,tg=sum('target'),kmr=prAdd(d.hari,-1);
-    h='<div class="is-h"><b>Status pengisian toko</b><span class="is-n '+(bm?'r':'g')+'">'+(bm?bm+' toko perlu mengisi':'Semua sudah terisi')+'</span><span class="mu">Diperbarui '+esc(d.jam)+' WITA</span></div>'
+    h='<div class="is-h"><b>Status pengisian toko</b><span class="is-n '+(bm?'r':'g')+'">'+(bm?bm+' toko perlu mengisi':'Semua sudah terisi')+'</span><span class="mu">Diperbarui '+esc(d.jam)+' WITA</span><button type="button" class="btn is-wa" onclick="waBuka()">📋 Salin ke WA</button></div>'
      +'<div class="is-ks">'+isiKartu('Sales '+fmtTgl(kmr).replace(/ \d{4}$/,''),hit(function(t){return t.sales.kemarin!=null;}),n,'sales',skRp(sum('kemarin')))
      +isiKartu('DSO hari ini lengkap',hit(function(t){return t.dso.every(function(f){return f.isi;});}),n,'dso',hit(function(t){return t.dso.some(function(f){return f.telat;});})+' toko lewat batas jam')
      +isiKartu('Briefing hari ini',hit(function(t){return t.briefing;}),n,'briefing','sudah lapor')
@@ -3959,7 +3966,7 @@ function isiAjak(){var s=isiSt();if(!S.isi.d||!S.isi.d.kunci||(s!=='mati'&&s!=='
   return '<div class="is-aj"><span>🔔 '+(s==='pasang'?'Pasang aplikasi ke layar utama iPhone dulu supaya bisa menerima pengingat di HP.':'Terima pengingat di HP ini bila ada isian yang belum lengkap.')+'</span>'+isiTombol()+'<button type="button" class="btn" onclick="isiNanti()">Nanti</button></div>';}
 // Pengaturan notifikasi selalu ada di bagian bawah lonceng
 function isiLonceng(){var b=$('notifBox');if(!b)return;var el=$('isLo'),s=isiSt(),d=S.isi.d,j=d&&d.jalan,h;if(!el){b.insertAdjacentHTML('beforeend','<div id="isLo"></div>');el=$('isLo');}
-  h='<div class="is-lo"><div><b>Notifikasi HP</b><span>'+({aktif:'Menyala di perangkat ini, sekitar jam 10.00 dan 20.00 WITA',mati:'Belum menyala di perangkat ini',blokir:'Diblokir. Izinkan notifikasi di pengaturan HP atau browser',pasang:'iPhone: pasang aplikasi ke layar utama dulu',tidak:'Browser ini tidak mendukung notifikasi'}[s])+'</span>'
+  h=(d&&isMgr()?'<div class="is-lo"><div><b>Pemberitahuan toko</b><span>Daftar yang belum lapor, siap tempel ke WhatsApp</span></div><button type="button" class="btn" onclick="waBuka()">📋 Salin ke WA</button></div>':'')+'<div class="is-lo"><div><b>Notifikasi HP</b><span>'+({aktif:'Menyala di perangkat ini, sekitar jam 10.00 dan 20.00 WITA',mati:'Belum menyala di perangkat ini',blokir:'Diblokir. Izinkan notifikasi di pengaturan HP atau browser',pasang:'iPhone: pasang aplikasi ke layar utama dulu',tidak:'Browser ini tidak mendukung notifikasi'}[s])+'</span>'
     +(j?'<span>Pengingat terakhir '+esc(new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Makassar',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(+j.waktu)))+': '+j.terkirim+' terkirim'+(+j.gagal?', '+j.gagal+' gagal':'')+' · '+j.pengguna+' akun aktif'+(Date.now()-j.waktu>2*86400000?'. <b class="is-m">Pengirim berhenti, periksa tab Actions di GitHub.</b>':'')+'</span>':'')+'</div>'
     +(s==='aktif'?'<button type="button" class="btn" data-notif="mati">Matikan</button>':d&&!d.kunci?'':isiTombol())+'</div>';if(el._h!==h){el._h=h;el.innerHTML=h;}}
 document.addEventListener('opr-notif',function(){if(S.me)isiGambar();});
@@ -4184,6 +4191,29 @@ var capSetBase=renderSet;renderSet=function(){var r=capSetBase.apply(this,argume
     +[[15,'15 menit'],[30,'30 menit'],[60,'1 jam'],[120,'2 jam'],[1440,'24 jam'],[0,'Tidak dibatasi']].map(function(x){return '<option value="'+x[0]+'"'+(x[0]===m?' selected':'')+'>'+x[1]+'</option>';}).join('')
     +'</select></div></div><p class="mu">Berlaku untuk Kamera dan Galeri di semua menu. Foto dari HP lain dan kiriman WhatsApp diterima selama masih dalam batas. WhatsApp menghapus jam pengambilan, jadi untuk foto kiriman yang dihitung adalah jam file diterima, dan stempelnya bertanda Kiriman.</p></div>');return r;};
 function capSimpan(el){call('cfgSave',{key:'fotoUmur',value:{menit:+el.value}}).then(function(c){S.meta.cfg.fotoUmur=c.fotoUmur;toast('Batas umur foto tersimpan','ok');}).catch(function(){el.value=capMenit();});}
+
+// =======================================================================
+// v10.24: SALIN KE WA. Menyusun daftar toko yang belum lengkap menjadi teks siap tempel ke WhatsApp (SPV & Master). Isi dari S.isi, disusun src/isian.js.
+// =======================================================================
+var WA={susun:'toko',jenis:null,toko:'',ubah:false};
+function waMasalah(){var sc=S.tr&&S.tr.score,d=S.isi.d,o={};if(!sc||!d)return null;var T=d.toko.filter(function(t){return !t.belum;});
+  if(!T.every(function(t){return sc[t.toko];}))return null;T.forEach(function(t){if(sc[t.toko].msOverdue)o[t.toko]=sc[t.toko].msOverdue;});return o;}   // dashboard sedang difilter: tidak lengkap, jadi tidak ditawarkan
+function waSusun(){var d=S.isi.d,m=waMasalah();return window.__dcoIsian.teksWa(d,{toko:WA.toko?[WA.toko]:null,jenis:WA.jenis,susun:WA.susun,masalah:m,link:location.origin+location.pathname});}
+function waIsi(paksa){var t=$('waT');if(!t||(WA.ubah&&!paksa))return;WA.ubah=false;t.value=waSusun().teks;waLink();}
+function waLink(){$('waB').href='https://wa.me/?text='+encodeURIComponent($('waT').value);}
+function waBuka(toko){var d=S.isi.d;if(!d||!isMgr())return;$('notifBox').classList.remove('on');var m=waMasalah(),malam=d.jam>=window.__dcoIsian.MALAM;
+  WA.toko=toko||'';WA.ubah=false;WA.jenis={sales:1,dso:1,periodik:1,kpi:1,ceklis:malam?1:0,briefing:malam?1:0,masalah:m?1:0};
+  v10Modal({title:'Salin pemberitahuan ke WhatsApp',okText:'Tutup',okClass:'wa-t',noCancel:true,html:'<div class="wa-f"><label><span>Toko</span><select id="waK" onchange="WA.toko=this.value;waPilih()"><option value="">Semua toko</option>'
+      +d.toko.filter(function(t){return !t.belum;}).map(function(t){return '<option'+(t.toko===toko?' selected':'')+'>'+esc(t.toko)+'</option>';}).join('')+'</select></label>'
+      +'<label id="waS"><span>Urutkan</span><select onchange="WA.susun=this.value;waPilih()"><option value="toko">Per toko</option><option value="jenis"'+(WA.susun==='jenis'?' selected':'')+'>Per jenis laporan</option></select></label></div>'
+      +'<div class="wa-j" role="group" aria-label="Jenis yang ikut">'+window.__dcoIsian.JENIS.filter(function(j){return j[0]!=='masalah'||m;}).map(function(j){return '<label><input type="checkbox" value="'+j[0]+'"'+(WA.jenis[j[0]]?' checked':'')+' onchange="WA.jenis[this.value]=this.checked?1:0;waPilih()"> '+esc(j[1])+'</label>';}).join('')+'</div>'
+      +(malam?'':'<p class="mu">Checklist dan briefing belum dicentang karena baru ditagih mulai 19.30. Centang bila tetap ingin disertakan.</p>')
+      +'<textarea id="waT" aria-label="Teks pemberitahuan" oninput="WA.ubah=true;waLink()"></textarea><div class="wa-a"><button type="button" class="btn p" onclick="waSalin()">📋 Salin teks</button><a class="btn" id="waB" target="_blank" rel="noopener">Buka WhatsApp</a></div>'});
+  waPilih();isiAmbil();}
+function waPilih(){$('waS').hidden=!!WA.toko;waIsi(1);}
+function waSalin(){var t=$('waT'),ya=function(){toast('Teks disalin, tinggal tempel di WhatsApp','ok');},cara=function(){t.focus();t.select();t.setSelectionRange(0,t.value.length);var k=false;try{k=document.execCommand('copy');}catch(e){}if(k)ya();else toast('Belum tersalin. Teks sudah dipilih, tekan lama lalu Salin',true);};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.value).then(ya,cara);else cara();}
+var waGambar=isiGambar;isiGambar=function(){var r=waGambar.apply(this,arguments);waIsi();return r;};
 
 (function(){try{var m=localStorage.getItem('ac_me');if(m){S.me=JSON.parse(m);boot();}}catch(e){}})();
 </script>
