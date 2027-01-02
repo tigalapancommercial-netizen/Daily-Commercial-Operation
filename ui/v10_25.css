@@ -1,0 +1,6 @@
+/* ===== v10.25: lebih ringan di HP. Efek kabur di belakang bilah dan jendela (dihitung ulang tiap layar digulir) dilepas; latarnya sudah hampir penuh.
+   Hiasan halaman login diam, dan lonceng berdenyut tiga kali saja, bukan terus-menerus. Urutan dan isi layar tidak berubah. ===== */
+.badge,#vLogin .lg-btn:after{animation-iteration-count:3}
+@media(max-width:900px){.top,.modal,.bnav,.v10-mdl,#vLogin .lg-eyebrow,#vLogin .lg-feat li{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.bnav{background:#fff}#vLogin .lg-blob,#vLogin .lg-dot{animation:none}}
+/* Tombol di dalam lonceng ikut warna putih bilah atas sehingga tulisannya tidak terbaca */
+.top .notif .btn:not(.p){color:var(--tx);background:#fff;border-color:var(--bd)}.top .notif .btn:not(.p):hover{background:#f5f3ff}

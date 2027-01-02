@@ -1,6 +1,7 @@
 // Riwayat versi yang tampil di aplikasi (tekan nomor versi). Terbaru di atas; baris pertama wajib sama dengan "version" di package.json
 // (diperiksa scripts/check.mjs). Repo ini publik: jangan menulis target, angka sales, atau data perusahaan lain di sini.
 export const RIWAYAT = [
+  { v: '10.25.0', tgl: '2 Jan 2027', isi: ['Lebih ringan di HP: efek kabur dan animasi yang terus berjalan dilepas, permintaan data yang sama tidak dikirim dua kali', 'Tulisan tombol di dalam lonceng sekarang terbaca'] },
   { v: '10.24.0', tgl: '2 Jan 2027', isi: ['SPV dan Master bisa menyalin daftar toko yang belum lapor sebagai teks siap tempel ke WhatsApp'] },
   { v: '10.23.0', tgl: '31 Des 2026', isi: ['Item rutin yang periodenya sudah selesai tidak lagi terhitung di checklist, dashboard, dan skor'] },
   { v: '10.22.0', tgl: '31 Des 2026', isi: ['Aplikasi lebih ringan saat pertama dibuka dan daftar panjang di HP tampil lebih cepat', 'Data dimuat ulang sendiri saat sinyal putus sesaat'] },
