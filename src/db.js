@@ -71,7 +71,17 @@ async function panggil(fn, args) {
   }
 }
 
-export async function rpc(fn, args) {
+// v10.25: dua bagian layar yang meminta data baca yang sama pada saat yang sama memakai satu permintaan. Tidak ada jawaban yang disimpan setelah selesai,
+// dan setiap penyimpanan memutus pemakaian bersama supaya data sesudahnya selalu dibaca baru.
+const BAGI_RPC = new Set(['dco_rows', 'dco_rows_batch', 'dco_isian', 'dco_period_summary']), jalan = new Map();
+export function rpc(fn, args) {
+  if (!BACA_RPC.has(fn)) { jalan.clear(); return kirimRpc(fn, args).finally(() => jalan.clear()); }
+  if (!BAGI_RPC.has(fn)) return kirimRpc(fn, args);
+  const k = fn + JSON.stringify(args || {}); let p = jalan.get(k);
+  if (!p) { p = kirimRpc(fn, args); jalan.set(k, p); const lepas = () => { if (jalan.get(k) === p) jalan.delete(k); }; p.then(lepas, lepas); }
+  return p;
+}
+async function kirimRpc(fn, args) {
   if (!CONFIGURED) throw new Error('Aplikasi belum dikonfigurasi: isi VITE_SUPABASE_URL dan VITE_SUPABASE_PUBLISHABLE_KEY.');
   let res;
   try { res = await panggil(fn, args || {}); } catch (e) { throw new Error(friendly(e)); }

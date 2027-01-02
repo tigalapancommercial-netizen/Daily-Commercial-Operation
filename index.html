@@ -938,6 +938,13 @@ aside .logo span img{display:block;height:30px;width:auto;margin:0}
 .wa-j{display:flex;flex-wrap:wrap;gap:0 16px;margin:10px 0 4px}.wa-j label{display:flex;align-items:center;gap:7px;min-height:40px;font-size:13.5px;cursor:pointer}.wa-j input{width:18px;height:18px;margin:0;flex:none}
 #waT{width:100%;height:min(300px,36vh);margin-top:8px;font:inherit;font-size:16px;line-height:1.45;resize:vertical}
 .wa-a{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.wa-a .btn{flex:1 1 150px;min-height:46px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+
+/* ===== v10.25: lebih ringan di HP. Efek kabur di belakang bilah dan jendela (dihitung ulang tiap layar digulir) dilepas; latarnya sudah hampir penuh.
+   Hiasan halaman login diam, dan lonceng berdenyut tiga kali saja, bukan terus-menerus. Urutan dan isi layar tidak berubah. ===== */
+.badge,#vLogin .lg-btn:after{animation-iteration-count:3}
+@media(max-width:900px){.top,.modal,.bnav,.v10-mdl,#vLogin .lg-eyebrow,#vLogin .lg-feat li{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.bnav{background:#fff}#vLogin .lg-blob,#vLogin .lg-dot{animation:none}}
+/* Tombol di dalam lonceng ikut warna putih bilah atas sehingga tulisannya tidak terbaca */
+.top .notif .btn:not(.p){color:var(--tx);background:#fff;border-color:var(--bd)}.top .notif .btn:not(.p):hover{background:#f5f3ff}
 </style>
 </head>
 <body>

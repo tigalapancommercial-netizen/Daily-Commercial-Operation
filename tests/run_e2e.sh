@@ -115,3 +115,11 @@ MOCK=$!
 sleep 1.5
 echo "P. v10.24 — salin pemberitahuan ke WhatsApp"
 E2E_URL=http://localhost:$PORT DB=${DB}_v1024 python3 tests/ui_v1024_probe.py
+# Uji v10.25: lebih ringan di HP
+kill $MOCK 2>/dev/null || true; sleep 0.5
+setup_db ${DB}_v1025
+node tests/mock_supabase.mjs $PORT ${DB}_v1025 dist > /tmp/dco_mock_v1025.log 2>&1 &
+MOCK=$!
+sleep 1.5
+echo "Q. v10.25 — lebih ringan di HP"
+E2E_URL=http://localhost:$PORT DB=${DB}_v1025 python3 tests/ui_v1025_probe.py

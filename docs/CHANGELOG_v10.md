@@ -1,3 +1,11 @@
+# v10.25 — 2 Januari 2027 (Lebih ringan di HP)
+
+- Angka di lonceng berdenyut tiga kali, tidak lagi terus-menerus. Animasi kecil ini membuat HP menggambar ulang layar sepanjang aplikasi terbuka.
+- Di HP (lebar ≤900px) efek kabur di belakang bilah atas, menu bawah, dan jendela dilepas, dan hiasan halaman login diam.
+- Dua bagian layar yang meminta data baca yang sama pada saat bersamaan memakai satu permintaan. Setelah ada penyimpanan, data selalu dibaca baru.
+- Perbaikan: tulisan tombol putih di dalam lonceng (Salin ke WA, Matikan) sekarang terbaca.
+- Tidak ada fitur yang dihapus dan tidak ada SQL baru. Uji baru: `tests/ui_v1025_probe.py`.
+
 # v10.24 — 2 Januari 2027 (Salin pemberitahuan ke WhatsApp)
 
 - Tombol **Salin ke WA** di Status pengisian toko (dashboard), di tiap toko yang belum lengkap, dan di lonceng. Hanya SPV dan Master.
